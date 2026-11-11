@@ -35,7 +35,13 @@ class Product extends Model implements ProductContract
         'attribute_family_id',
         'sku',
         'parent_id',
+        'supplier_url',
     ];
+
+    /**
+     * Keep sourcing information out of public product serialization.
+     */
+    protected $hidden = ['supplier_url'];
 
     /**
      * The attributes that should be cast.

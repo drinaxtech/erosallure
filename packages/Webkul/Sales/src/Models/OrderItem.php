@@ -29,7 +29,13 @@ class OrderItem extends Model implements OrderItemContract
         'children',
         'created_at',
         'updated_at',
+        'supplier_url',
     ];
+
+    /**
+     * Keep supplier snapshots private in customer APIs and serialized orders.
+     */
+    protected $hidden = ['supplier_url'];
 
     /**
      * Casts the additional column to the model.

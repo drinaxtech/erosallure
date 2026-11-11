@@ -1,5 +1,6 @@
 <?php
 
+use App\ErosAllure\ImageCarousel;
 use Webkul\Theme\Enums\SectionTypeEnum;
 
 return [
@@ -67,7 +68,7 @@ return [
                 */
 
                 'sections' => [
-                    SectionTypeEnum::IMAGE_CAROUSEL,
+                    ImageCarousel::class,
                     SectionTypeEnum::PRODUCT_CAROUSEL,
                     SectionTypeEnum::CATEGORY_CAROUSEL,
                     SectionTypeEnum::FOOTER_LINKS,

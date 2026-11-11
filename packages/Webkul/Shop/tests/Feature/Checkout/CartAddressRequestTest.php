@@ -2,6 +2,10 @@
 
 use function Pest\Laravel\postJson;
 
+// ============================================================================
+// State Validation
+// ============================================================================
+
 beforeEach(function () {
     $this->addProductToCart($this->createSimpleProduct()->id);
 });
@@ -9,8 +13,8 @@ beforeEach(function () {
 it('should fail the validation when the billing state belongs to another country', function () {
     postJson(route('shop.checkout.onepage.addresses.store'), [
         'billing' => $this->storefrontAddress([
-            'country' => 'IN',
-            'state' => 'CA',
+            'country' => 'US',
+            'state' => 'DL',
             'use_for_shipping' => true,
         ]),
     ])
@@ -26,8 +30,8 @@ it('should fail the validation when the shipping state belongs to another countr
             'use_for_shipping' => false,
         ]),
         'shipping' => $this->storefrontAddress([
-            'country' => 'IN',
-            'state' => 'CA',
+            'country' => 'US',
+            'state' => 'DL',
         ]),
     ])
         ->assertUnprocessable()
@@ -38,7 +42,7 @@ it('should fail the validation when the shipping state belongs to another countr
 it('should fail the validation when the state is not in the state list of the selected country', function () {
     postJson(route('shop.checkout.onepage.addresses.store'), [
         'billing' => $this->storefrontAddress([
-            'country' => 'IN',
+            'country' => 'US',
             'state' => 'XX',
             'use_for_shipping' => true,
         ]),
@@ -47,13 +51,15 @@ it('should fail the validation when the state is not in the state list of the se
         ->assertJsonValidationErrorFor('billing.state');
 });
 
-it('should store the address when the state belongs to the selected country or the country has no state list', function (string $country, string $state) {
+it('should store valid billing states with a US delivery address', function (string $country, string $state) {
     postJson(route('shop.checkout.onepage.addresses.store'), [
         'billing' => $this->storefrontAddress([
             'country' => $country,
             'state' => $state,
-            'use_for_shipping' => true,
+            'postcode' => $country === 'GB' ? 'SW1A 1AA' : '90001',
+            'use_for_shipping' => $country === 'US',
         ]),
+        'shipping' => $this->storefrontAddress(),
     ])
         ->assertOk();
 

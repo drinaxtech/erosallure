@@ -43,7 +43,7 @@ function taxedProduct(float $price, float $rate, string $country): Product
 }
 
 /**
- * Put a product taxed at 10% for India in a customer's cart shipping to India, apply a 10% coupon
+ * Put a product taxed at 10% in a customer's cart shipping to the United States, apply a 10% coupon
  * under the given tax settings, and return the cart the coupon left behind.
  */
 function taxedCartWithCoupon(float $price, string $productPrices, string $applyTaxOn): TestResponse
@@ -54,7 +54,7 @@ function taxedCartWithCoupon(float $price, string $productPrices, string $applyT
         'sales.taxes.calculation.apply_tax_on' => $applyTaxOn,
     ]);
 
-    $product = taxedProduct($price, 10, 'IN');
+    $product = taxedProduct($price, 10, 'US');
 
     test()->createCouponCartRule('TAXTEST10', ['action_type' => 'by_percent', 'discount_amount' => 10]);
 
@@ -64,9 +64,9 @@ function taxedCartWithCoupon(float $price, string $productPrices, string $applyT
 
     postJson(route('shop.checkout.onepage.addresses.store'), [
         'billing' => test()->storefrontAddress([
-            'country' => 'IN',
-            'state' => 'DL',
-            'postcode' => '110001',
+            'country' => 'US',
+            'state' => 'CA',
+            'postcode' => '90001',
             'use_for_shipping' => true,
         ]),
     ])->assertOk();
