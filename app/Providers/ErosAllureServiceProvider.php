@@ -40,6 +40,12 @@ class ErosAllureServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->loadRoutesFrom(base_path('routes/erosallure.php'));
+        $this->loadRoutesFrom(base_path('routes/erosallure-import.php'));
+        $this->app['config']->set('menu.admin', array_merge(array_values(array_filter(config('menu.admin', []), fn ($item) => $item['key'] !== 'catalog.aliexpress')), [[
+            'key' => 'catalog.aliexpress', 'name' => 'erosallure-import.title',
+            'route' => 'admin.catalog.aliexpress.index', 'sort' => 5, 'icon' => '',
+        ]]));
+        $this->app['config']->set('acl', array_merge(array_values(array_filter(config('acl', []), fn ($item) => ! in_array($item['key'], ['catalog.aliexpress', 'catalog.aliexpress.settings'], true))), require base_path('config/erosallure-import-acl.php')));
 
         Event::listen('checkout.order.save.after', [ErosAllure\SupplierRepository::class, 'snapshot']);
         Event::listen('checkout.order.save.before', [ErosAllure\Delivery::class, 'validate']);

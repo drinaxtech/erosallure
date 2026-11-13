@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "ErosAllure AliExpress Capture",
+  "version": "1.0.0",
+  "description": "Review AliExpress product data, collect exact variants and export captures for your ErosAllure dashboard.",
+  "permissions": ["activeTab", "scripting", "storage"],
+  "host_permissions": ["https://*.aliexpress.com/*", "https://*.aliexpress.us/*"],
+  "background": {"service_worker": "background.js"},
+  "action": {"default_title": "Capture for ErosAllure", "default_popup": "popup.html"}
+}
