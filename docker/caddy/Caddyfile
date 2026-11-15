@@ -1,0 +1,7 @@
+erosallure.com, www.erosallure.com {
+    @www host www.erosallure.com
+    redir @www https://erosallure.com{uri} permanent
+
+    encode zstd gzip
+    reverse_proxy nginx:80
+}

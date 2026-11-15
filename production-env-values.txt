@@ -1,0 +1,31 @@
+# Merge these settings into shop/.env, preserving other application-specific keys.
+# NEVER commit shop/.env to GitHub.
+# Generate TWO different passwords using: openssl rand -hex 24
+APP_NAME=ErosAllure
+APP_ENV=production
+APP_DEBUG=false
+APP_DEBUG_ALLOWED_IPS=
+APP_URL=https://erosallure.com
+APP_TIMEZONE=Europe/Tirane
+APP_ADMIN_URL=admin
+
+DB_CONNECTION=mysql
+DB_HOST=mysql
+DB_PORT=3306
+DB_DATABASE=erosallure
+DB_USERNAME=erosallure
+DB_PASSWORD=REPLACE_WITH_RANDOM_HEX_PASSWORD
+MYSQL_ROOT_PASSWORD=REPLACE_WITH_ANOTHER_RANDOM_HEX_PASSWORD
+
+REDIS_CLIENT=phpredis
+REDIS_HOST=redis
+REDIS_PASSWORD=null
+REDIS_PORT=6379
+CACHE_STORE=redis
+QUEUE_CONNECTION=redis
+SESSION_DRIVER=database
+RESPONSE_CACHE_DRIVER=redis
+SESSION_SECURE_COOKIE=true
+
+# Must be configured with a real mail service before taking orders:
+MAIL_MAILER=bagisto-dynamic-smtp
