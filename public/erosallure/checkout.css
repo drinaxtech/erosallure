@@ -1,0 +1,84 @@
+.ea-checkout-grid > *,
+.ea-checkout-steps,
+.ea-checkout-actions {
+    min-width: 0;
+}
+
+.ea-checkout-actions {
+    display: grid;
+    justify-items: end;
+    gap: 12px;
+}
+
+.ea-checkout-wallet,
+.ea-checkout-payment-title {
+    width: 100%;
+}
+
+.ea-checkout-wallet {
+    min-height: 150px;
+}
+
+.ea-checkout-payment-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.ea-checkout-error {
+    margin-block: 12px;
+    color: #a01d41;
+}
+
+@media (max-width: 767px), (pointer: coarse) {
+    .ea-store :is(input:not([type="radio"], [type="checkbox"], [type="hidden"], [type="submit"], [type="button"]), select, textarea) {
+        font-size: max(16px, 1rem);
+    }
+}
+
+@media (max-width: 767px), (max-width: 1023px) and (pointer: coarse) {
+    .ea-checkout .ea-checkout-mobile-summary {
+        display: block;
+    }
+
+    .ea-checkout .ea-checkout-desktop-summary {
+        display: none;
+    }
+
+    .ea-checkout {
+        padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .ea-checkout-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ea-checkout-steps {
+        display: grid;
+        gap: 16px;
+    }
+
+    .ea-checkout-aside {
+        position: static;
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .ea-checkout .ea-checkout-step,
+    .ea-checkout .ea-checkout-actions {
+        scroll-margin-block-start: 18px;
+    }
+
+    .ea-checkout-actions {
+        justify-items: stretch;
+    }
+
+    .ea-checkout :is(input:not([type="checkbox"], [type="radio"], [type="hidden"]), textarea, select, button[type="submit"]) {
+        min-height: 44px;
+    }
+
+    .ea-checkout button,
+    .ea-checkout label[for] {
+        touch-action: manipulation;
+    }
+}

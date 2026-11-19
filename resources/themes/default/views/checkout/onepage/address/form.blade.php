@@ -15,7 +15,7 @@
             </x-shop::form.control-group>
 
             <!-- Company Name -->
-            <x-shop::form.control-group v-if="controlName !== 'billing'">
+            <x-shop::form.control-group>
                 <x-shop::form.control-group.label ::for="controlName + '_company_name'">
                     @lang('shop::app.checkout.onepage.address.company-name')
                 </x-shop::form.control-group.label>
@@ -25,6 +25,7 @@
                     ::name="controlName + '.company_name'"
                     ::value="address.company_name"
                     :placeholder="trans('shop::app.checkout.onepage.address.company-name')"
+                    ::autocomplete="controlName + ' organization'"
                     ::id="controlName + '_company_name'"
                 />
             </x-shop::form.control-group>
@@ -45,6 +46,7 @@
                         rules="required"
                         :label="trans('shop::app.checkout.onepage.address.first-name')"
                         :placeholder="trans('shop::app.checkout.onepage.address.first-name')"
+                        ::autocomplete="controlName + ' given-name'"
                         ::id="controlName + '_first_name'"
                     />
 
@@ -66,6 +68,7 @@
                         rules="required"
                         :label="trans('shop::app.checkout.onepage.address.last-name')"
                         :placeholder="trans('shop::app.checkout.onepage.address.last-name')"
+                        ::autocomplete="controlName + ' family-name'"
                         ::id="controlName + '_last_name'"
                     />
 
@@ -88,6 +91,7 @@
                     rules="required|email"
                     :label="trans('shop::app.checkout.onepage.address.email')"
                     placeholder="email@example.com"
+                    ::autocomplete="controlName + ' email'"
                     ::id="controlName + '_email'"
                 />
 
@@ -98,7 +102,7 @@
 
             <!-- Vat ID -->
             <template v-if="controlName=='billing'">
-                <x-shop::form.control-group v-if="controlName !== 'billing'">
+                <x-shop::form.control-group>
                     <x-shop::form.control-group.label ::for="controlName + '_vat_id'">
                         @lang('shop::app.checkout.onepage.address.vat-id')
                     </x-shop::form.control-group.label>
@@ -131,6 +135,7 @@
                     rules="required|address"
                     :label="trans('shop::app.checkout.onepage.address.street-address')"
                     :placeholder="trans('shop::app.checkout.onepage.address.street-address')"
+                    ::autocomplete="controlName + ' address-line1'"
                     ::id="controlName + '_address_0'"
                 />
 
@@ -147,6 +152,7 @@
                             rules="address"
                             :label="trans('shop::app.checkout.onepage.address.street-address')"
                             :placeholder="trans('shop::app.checkout.onepage.address.street-address')"
+                            ::autocomplete="{{ $i }} > 2 ? null : controlName + ' address-line{{ $i + 1 }}'"
                             ::id="controlName + '_address_{{ $i }}'"
                         />
 
@@ -174,6 +180,7 @@
                         rules="{{ core()->isCountryRequired() ? 'required' : '' }}"
                         :label="trans('shop::app.checkout.onepage.address.country')"
                         :placeholder="trans('shop::app.checkout.onepage.address.country')"
+                        ::autocomplete="controlName + ' country'"
                         ::id="controlName + '_country'"
                         @change="selectedState = ''"
                     >
@@ -233,6 +240,7 @@
                                 v-model="selectedState"
                                 :label="trans('shop::app.checkout.onepage.address.state')"
                                 :placeholder="trans('shop::app.checkout.onepage.address.state')"
+                                ::autocomplete="controlName + ' address-level1'"
                                 ::id="controlName + '_state'"
                             >
                                 <option value="">
@@ -256,6 +264,7 @@
                                 rules="{{ core()->isStateRequired() ? 'required' : '' }}"
                                 :label="trans('shop::app.checkout.onepage.address.state')"
                                 :placeholder="trans('shop::app.checkout.onepage.address.state')"
+                                ::autocomplete="controlName + ' address-level1'"
                                 ::id="controlName + '_state'"
                             />
                         </template>
@@ -281,6 +290,7 @@
                         rules="required"
                         :label="trans('shop::app.checkout.onepage.address.city')"
                         :placeholder="trans('shop::app.checkout.onepage.address.city')"
+                        ::autocomplete="controlName + ' address-level2'"
                         ::id="controlName + '_city'"
                     />
 
@@ -302,6 +312,7 @@
                         rules="{{ core()->isPostCodeRequired() ? 'required' : '' }}|postcode"
                         :label="trans('shop::app.checkout.onepage.address.postcode')"
                         :placeholder="trans('shop::app.checkout.onepage.address.postcode')"
+                        ::autocomplete="controlName + ' postal-code'"
                         ::id="controlName + '_postcode'"
                     />
 
@@ -324,6 +335,8 @@
                     rules="required|phone"
                     :label="trans('shop::app.checkout.onepage.address.phone')"
                     :placeholder="trans('shop::app.checkout.onepage.address.phone')"
+                    ::autocomplete="controlName + ' tel'"
+                    inputmode="tel"
                     ::id="controlName + '_phone'"
                 />
 
