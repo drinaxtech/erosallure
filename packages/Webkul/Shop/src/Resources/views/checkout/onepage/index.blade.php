@@ -88,12 +88,8 @@
                             @include('shop::checkout.onepage.address')
                         </template>
 
-                        <!-- Shipping Method: Hide when auto-selected -->
-                        <template
-                            v-if="cart.have_stockable_items
-                                && ['shipping', 'payment', 'review'].includes(currentStep)
-                                && !hideShippingSelection"
-                        >
+                        <!-- Included Shipping Methods Blade File -->
+                        <template v-if="cart.have_stockable_items && ['shipping', 'payment', 'review'].includes(currentStep)">
                             @include('shop::checkout.onepage.shipping')
                         </template>
 
@@ -160,8 +156,6 @@
 
                         shippingMethods: null,
 
-                        hideShippingSelection: false,
-
                         paymentMethods: null,
 
                         selectedPaymentMethod: null,
@@ -215,61 +209,15 @@
                         }
                     },
 
-                    
                     stepProcessed(data) {
                         if (this.currentStep == 'shipping') {
                             this.shippingMethods = data;
-                    
-                            // Collect all available shipping rates.
-                            const rates = Object.values(data || {}).flatMap(
-                                method => Object.values(method.rates || {})
-                            );
-                    
-                            // Automatically select the only available method.
-                            if (rates.length === 1) {
-                                this.hideShippingSelection = true;
-                    
-                                this.$axios.post(
-                                    "{{ route('shop.checkout.onepage.shipping_methods.store') }}",
-                                    {
-                                        shipping_method: rates[0].method,
-                                    }
-                                )
-                                .then(response => {
-                                    if (response.data.redirect_url) {
-                                        window.location.href = response.data.redirect_url;
-                                        return;
-                                    }
-                    
-                                    // Continue directly to payment.
-                                    this.stepForward('payment');
-                    
-                                    this.stepProcessed(
-                                        response.data.payment_methods
-                                    );
-                                })
-                                .catch(error => {
-                                    // Show shipping choices if automatic selection fails.
-                                    this.hideShippingSelection = false;
-                    
-                                    this.$emitter.emit('add-flash', {
-                                        type: 'error',
-                                        message: error.response?.data?.message
-                                            || 'Could not select shipping automatically.',
-                                    });
-                                });
-                            } else {
-                                // Show selection if multiple methods are available.
-                                this.hideShippingSelection = false;
-                            }
-                    
                         } else if (this.currentStep == 'payment') {
                             this.paymentMethods = data;
                         }
-                    
+
                         this.getCart();
                     },
-
 
                     scrollToCurrentStep() {
                         let container = document.getElementById('steps-container');
