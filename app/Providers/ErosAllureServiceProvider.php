@@ -8,7 +8,9 @@ use Illuminate\Support\ServiceProvider;
 use Webkul\Admin\DataGrids\Catalog\ProductDataGrid;
 use Webkul\Admin\DataGrids\Sales\OrderDataGrid;
 use Webkul\Admin\Http\Requests\ProductForm;
+use Webkul\FPC\CacheProfiles\FullPageCacheProfile;
 use Webkul\Product\Helpers\SEO;
+use Webkul\Product\Repositories\ProductReviewRepository;
 use Webkul\Shop\Http\Controllers\SitemapController;
 use Webkul\Shop\Http\Requests\CartAddressRequest;
 
@@ -32,6 +34,8 @@ class ErosAllureServiceProvider extends ServiceProvider
         $this->app->bind(SEO::class, ErosAllure\ProductSEO::class);
         $this->app->bind(CartAddressRequest::class, ErosAllure\CartAddressRequest::class);
         $this->app->bind(SitemapController::class, ErosAllure\SitemapController::class);
+        $this->app->bind(ProductReviewRepository::class, ErosAllure\ProductReviewRepository::class);
+        $this->app->bind(FullPageCacheProfile::class, ErosAllure\GoogleShopping\CacheProfile::class);
     }
 
     /**
@@ -41,6 +45,12 @@ class ErosAllureServiceProvider extends ServiceProvider
     {
         $this->loadRoutesFrom(base_path('routes/erosallure.php'));
         $this->loadRoutesFrom(base_path('routes/erosallure-import.php'));
+        $this->loadRoutesFrom(base_path('routes/erosallure-google.php'));
+        $this->app['config']->set('menu.admin', array_merge(config('menu.admin', []), [[
+            'key' => 'marketing.google_shopping', 'name' => 'erosallure-google.title',
+            'route' => 'admin.marketing.google_shopping.index', 'sort' => 10, 'icon' => '',
+        ]]));
+        $this->app['config']->set('acl', array_merge(config('acl', []), require base_path('config/erosallure-google-acl.php')));
         $this->app['config']->set('menu.admin', array_merge(array_values(array_filter(config('menu.admin', []), fn ($item) => $item['key'] !== 'catalog.aliexpress')), [[
             'key' => 'catalog.aliexpress', 'name' => 'erosallure-import.title',
             'route' => 'admin.catalog.aliexpress.index', 'sort' => 5, 'icon' => '',
@@ -50,9 +60,12 @@ class ErosAllureServiceProvider extends ServiceProvider
         Event::listen('checkout.order.save.after', [ErosAllure\SupplierRepository::class, 'snapshot']);
         Event::listen('checkout.order.save.before', [ErosAllure\Delivery::class, 'validate']);
         Event::listen('catalog.product.update.after', [ErosAllure\SupplierRepository::class, 'saveVariantLinks']);
+        Event::listen('catalog.product.create.after', [ErosAllure\GoogleShopping\ProductDataRepository::class, 'saved']);
+        Event::listen('catalog.product.update.after', [ErosAllure\GoogleShopping\ProductDataRepository::class, 'saved']);
 
         Event::listen('bagisto.admin.catalog.product.edit.form.after', function ($manager) {
             $manager->addTemplate('erosallure.admin.supplier-field');
+            $manager->addTemplate('erosallure.admin.google-product-fields');
         });
 
         Event::listen('bagisto.admin.sales.order.list.after', function ($manager) {

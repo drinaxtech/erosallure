@@ -33,8 +33,10 @@ class ProductOptions
      */
     public function configuration($product): array
     {
-        $helper = app(ConfigurableOption::class);
+        $helper = app(request()->integer('variant') ? GoogleShopping\VariantOptions::class : ConfigurableOption::class);
         $config = $helper->getConfigurationConfig($product);
+        $config['requested_variant'] = isset($config['index'][request()->integer('variant')]) ? request()->integer('variant') : null;
+        $config['variant_saleable'] = collect($helper->getAllowedVariants($product))->mapWithKeys(fn ($variant) => [$variant->id => (bool) $variant->isSaleable()])->all();
         $attributes = $helper->getAllowAttributes($product)->keyBy('id');
 
         foreach ($config['attributes'] as &$attribute) {

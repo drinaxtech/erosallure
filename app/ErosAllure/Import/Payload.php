@@ -2,6 +2,7 @@
 
 namespace App\ErosAllure\Import;
 
+use App\ErosAllure\GoogleShopping\Gtin;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 
@@ -12,6 +13,19 @@ class Payload
      */
     public function normalize(array $input): array
     {
+        Validator::make($input, [
+            'gtin' => 'nullable|string', 'upc' => 'nullable|string', 'ean' => 'nullable|string',
+            'variants' => 'sometimes|array', 'variants.*' => 'array',
+            'variants.*.gtin' => 'nullable|string', 'variants.*.upc' => 'nullable|string', 'variants.*.ean' => 'nullable|string',
+        ])->validate();
+        $input['gtin'] = Gtin::normalize($input['gtin'] ?? $input['upc'] ?? $input['ean'] ?? '');
+
+        foreach (($input['variants'] ?? []) as $index => $variant) {
+            if (is_array($variant)) {
+                $input['variants'][$index]['gtin'] = Gtin::normalize($variant['gtin'] ?? $variant['upc'] ?? $variant['ean'] ?? '');
+            }
+        }
+
         $url = $input['source_url'] ?? '';
         $parts = is_string($url) ? parse_url($url) : [];
 
@@ -26,6 +40,7 @@ class Payload
         }
 
         $data = array_replace([
+            'gtin' => '', 'brand' => '', 'mpn' => '', 'ai_description' => false, 'ai_title' => false,
             'name' => '', 'sku' => 'EA-AE-'.$match[1], 'currency' => '',
             'cost' => null, 'quantity' => null, 'shipping_cost' => 0, 'rate' => 1, 'weight' => 0,
             'description' => '', 'short_description' => '', 'meta_title' => '', 'meta_keywords' => '', 'meta_description' => '',
@@ -34,6 +49,7 @@ class Payload
             'channel_id' => core()->getDefaultChannel()->id, 'locale' => core()->getDefaultLocaleCodeFromDefaultChannel(),
             'inventory_source_id' => null, 'attribute_family_id' => null, 'categories' => [], 'publish' => false,
         ], array_intersect_key($input, array_flip([
+            'gtin', 'brand', 'mpn', 'ai_description', 'ai_title',
             'name', 'sku', 'currency', 'cost', 'quantity', 'shipping_cost', 'rate', 'weight', 'description', 'short_description',
             'meta_title', 'meta_keywords', 'meta_description', 'images', 'options', 'variants', 'reviews', 'specifications',
             'reviewed', 'formula', 'rounding', 'channel_id', 'locale', 'inventory_source_id', 'attribute_family_id', 'categories', 'publish',
@@ -197,7 +213,11 @@ class Payload
             }
         }
 
-        if (! is_array($rows) || count($rows) < 1 || count($rows) > 50) {
+        if (
+            ! is_array($rows)
+            || count($rows) < 1
+            || count($rows) > 50
+        ) {
             throw ValidationException::withMessages(['file' => trans('erosallure-import.invalid-file')]);
         }
 
@@ -219,6 +239,9 @@ class Payload
     protected function rules(): array
     {
         return [
+            'gtin' => ['nullable', 'string', 'max:30', new Gtin], 'brand' => 'nullable|string|max:70', 'mpn' => 'nullable|string|max:70',
+            'ai_description' => 'boolean', 'ai_title' => 'boolean',
+            'variants.*.gtin' => ['nullable', 'string', 'max:30', new Gtin], 'variants.*.brand' => 'nullable|string|max:70', 'variants.*.mpn' => 'nullable|string|max:70',
             'name' => 'present|nullable|string|max:255', 'sku' => ['required', 'string', 'max:150', 'regex:/^[a-zA-Z0-9_.-]+$/'],
             'currency' => 'present|nullable|string|max:3', 'cost' => 'nullable|numeric|min:0|max:99999999',
             'quantity' => 'nullable|integer|min:0|max:1000000', 'shipping_cost' => 'numeric|min:0|max:999999',

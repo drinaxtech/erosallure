@@ -34,7 +34,7 @@
         const content=el('div','',{className:'content'});root.append(content);
         const notice=el('div','',{className:'notice'});for(const warning of capture.warnings || [])notice.append(el('p',warning));content.append(notice);
         const fields=el('div','',{className:'fields'});
-        for(const [key,label,type] of [['name','Product name','text'],['sku','Store SKU','text'],['currency','Supplier currency','text'],['cost','Supplier unit cost','number'],['quantity','Available quantity','number'],['shipping_cost','Shipping per unit','number'],['weight','Weight (kg)','number']])fields.append(field(label,product[key],value=>product[key]=value,type));
+        for(const [key,label,type] of [['name','Product name','text'],['sku','Store SKU','text'],['gtin','Manufacturer GTIN / UPC / EAN','text'],['brand','Manufacturer brand','text'],['mpn','Manufacturer part number','text'],['currency','Supplier currency','text'],['cost','Supplier unit cost','number'],['quantity','Available quantity','number'],['shipping_cost','Shipping per unit','number'],['weight','Weight (kg)','number']])fields.append(field(label,product[key],value=>product[key]=value,type));
         content.append(fields,gallery());
         const variants=section(`Options and variants (${product.variants.length})`);
         variants.append(el('p','Only actual supplier combinations belong here. If this product has options but they were not captured, add them before import.'));
@@ -43,6 +43,7 @@
         const drawVariants=()=>{
             variantRows.replaceChildren();
             product.variants.forEach((variant,index)=>{const row=section(variant.sku || `Variant ${index+1}`);const grid=el('div','',{className:'fields'});
+                for(const key of ['gtin','mpn'])grid.append(field(key.toUpperCase(),variant[key] || '',value=>variant[key]=value));
                 for(const name of product.options)grid.append(field(name,variant.attributes[name],value=>variant.attributes[name]=value));
                 for(const [key,label,type] of [['sku','Store SKU','text'],['source_id','Supplier SKU ID','text'],['cost','Unit cost','number'],['quantity','Quantity','number'],['shipping_cost','Shipping per unit','number'],['weight','Weight (kg)','number'],['image','Image URL','url']])grid.append(field(label,variant[key],value=>variant[key]=value,type));
                 row.append(grid,action('Remove variant',()=>{product.variants.splice(index,1);dirty=true;drawVariants();}));variantRows.append(row);

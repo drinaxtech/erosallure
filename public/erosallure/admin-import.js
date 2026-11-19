@@ -156,10 +156,11 @@
                     const result=await this.request('/rewrite','POST',{provider:this.provider,payload:this.form});
                     this.original=clone(this.form);
                     for(const key of ['description','short_description','meta_title','meta_description']) if(result[key] !== undefined) this.form[key]=result[key];
+                    this.form.ai_description = result.provider !== 'template' || !!this.form.ai_description;
                     this.form.reviewed=false; this.dirty=true; this.message=this.t['ai-review'];
                 });
             },
-            undo() {if(this.original){for(const key of ['description','short_description','meta_title','meta_description'])this.form[key]=this.original[key];this.original=null;this.dirty=true;}},
+            undo() {if(this.original){for(const key of ['description','short_description','meta_title','meta_description','ai_description'])this.form[key]=this.original[key];this.original=null;this.dirty=true;}},
             async saveSettings() {
                 await this.perform(async()=>{this.settings={...await this.request('/settings','PUT',this.settings),cloudflare_key:'',groq_key:''};this.message=this.t['settings-saved'];});
             },

@@ -67,7 +67,7 @@
         const cost=number(price.skuAmount ?? price.skuPrice ?? price.price);
         const quantity=number(price.availQuantity ?? price.availableStock ?? price.stock);
         currency ||= text(price.skuAmount?.currency);
-        variants.push({source_id:text(row.skuId || row.skuID),sku:`EA-AE-${id}-${variants.length+1}`,attributes,cost,quantity:Number.isInteger(quantity)?quantity:null,shipping_cost:0,weight:0,image:variantImage});
+        variants.push({gtin:text(row.gtin || row.gtin12 || row.gtin13 || row.gtin14 || row.upc || row.ean),mpn:text(row.mpn),source_id:text(row.skuId || row.skuID),sku:`EA-AE-${id}-${variants.length+1}`,attributes,cost,quantity:Number.isInteger(quantity)?quantity:null,shipping_cost:0,weight:0,image:variantImage});
     }
     const knownImages=withKey('imagePathList')?.imagePathList || withKey('imageList')?.imageList || schema.image || [];
     const images=[...new Set([].concat(knownImages).map(img=>image(typeof img==='object'?img.url || img.imagePath:img)).filter(Boolean))].slice(0,20);
@@ -101,5 +101,5 @@
     if(!description)warnings.push('Open the description section and capture again, or enter the description manually.');
     if(!reviews.length)warnings.push('No individual reviews were available. Open the reviews section and capture again, or add verified reviews using CSV.');
     warnings.push('Confirm US shipping, standard unit costs, shipping cost and available quantity. Welcome discounts and displayed price ranges are not reliable supplier costs.');
-    return {kind:'product',warnings,product:{source_url:`https://www.aliexpress.com/item/${id}.html`,name,sku:`EA-AE-${id}`,currency,cost,quantity:Number.isInteger(quantity)?quantity:null,shipping_cost:0,weight:0,description,short_description:text(schema.description).slice(0,5000),meta_title:name,meta_keywords:meta('keywords').slice(0,255),meta_description:meta('description').slice(0,500),images,options,variants,reviews:reviews.slice(0,100),specifications,reviewed:false}};
+    return {kind:'product',warnings,product:{gtin:text(schema.gtin || schema.gtin8 || schema.gtin12 || schema.gtin13 || schema.gtin14 || schema.upc || schema.ean),brand:text(schema.brand?.name || schema.brand),mpn:text(schema.mpn),source_url:`https://www.aliexpress.com/item/${id}.html`,name,sku:`EA-AE-${id}`,currency,cost,quantity:Number.isInteger(quantity)?quantity:null,shipping_cost:0,weight:0,description,short_description:text(schema.description).slice(0,5000),meta_title:name,meta_keywords:meta('keywords').slice(0,255),meta_description:meta('description').slice(0,500),images,options,variants,reviews:reviews.slice(0,100),specifications,reviewed:false}};
 })();

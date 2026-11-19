@@ -13,6 +13,16 @@ class ProductForm extends \Webkul\Admin\Http\Requests\ProductForm
             'supplier_url' => ['nullable', 'string', 'max:2048', new SupplierUrl],
             'supplier_variants' => ['sometimes', 'array'],
             'supplier_variants.*' => ['nullable', 'string', 'max:2048', new SupplierUrl],
+            'google_products' => ['sometimes', 'array'],
+            'google_products.*' => ['array:gtin,brand,mpn,identifier_status,condition,excluded,ai_description,ai_title'],
+            'google_products.*.gtin' => ['nullable', 'string', 'max:30', new GoogleShopping\Gtin],
+            'google_products.*.brand' => ['nullable', 'string', 'max:70'],
+            'google_products.*.mpn' => ['nullable', 'string', 'max:70'],
+            'google_products.*.identifier_status' => ['required', 'in:unknown,assigned,not_assigned'],
+            'google_products.*.condition' => ['required', 'in:new,used,refurbished'],
+            'google_products.*.excluded' => ['required', 'boolean'],
+            'google_products.*.ai_description' => ['required', 'boolean'],
+            'google_products.*.ai_title' => ['required', 'boolean'],
         ]);
     }
 }

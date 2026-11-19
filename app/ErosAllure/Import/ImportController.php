@@ -158,12 +158,13 @@ class ImportController extends Controller
             'description' => '<p>Replace this with verified supplier details.</p>', 'short_description' => '<p>Example only.</p>',
             'images' => [], 'options' => [], 'variants' => [], 'reviews' => [], 'specifications' => ['Material' => 'Confirm with supplier'],
             'meta_title' => '', 'meta_keywords' => '', 'meta_description' => '',
+            'gtin' => '', 'brand' => '', 'mpn' => '', 'ai_description' => false, 'ai_title' => false,
         ];
         $configurable = array_replace($simple, [
             'source_url' => 'https://www.aliexpress.com/item/1005000000000002.html', 'sku' => 'EA-EXAMPLE-2', 'options' => ['Color', 'Size'],
             'variants' => [
-                ['sku' => 'EA-EXAMPLE-2-RS', 'source_id' => 'sku-1', 'attributes' => ['Color' => 'Rose', 'Size' => 'Small'], 'cost' => 12, 'quantity' => 10],
-                ['sku' => 'EA-EXAMPLE-2-BL', 'source_id' => 'sku-2', 'attributes' => ['Color' => 'Black', 'Size' => 'Large'], 'cost' => 14, 'quantity' => 5],
+                ['gtin' => '', 'mpn' => '', 'sku' => 'EA-EXAMPLE-2-RS', 'source_id' => 'sku-1', 'attributes' => ['Color' => 'Rose', 'Size' => 'Small'], 'cost' => 12, 'quantity' => 10],
+                ['gtin' => '', 'mpn' => '', 'sku' => 'EA-EXAMPLE-2-BL', 'source_id' => 'sku-2', 'attributes' => ['Color' => 'Black', 'Size' => 'Large'], 'cost' => 14, 'quantity' => 5],
             ],
         ]);
 

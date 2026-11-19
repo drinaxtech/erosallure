@@ -2,6 +2,7 @@
 
 namespace App\ErosAllure\Import;
 
+use App\ErosAllure\GoogleShopping\ProductDataRepository;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;
@@ -112,6 +113,7 @@ class CatalogRepository extends Repository
             $values['sku'] = $data['sku'];
             $values['url_key'] = Str::slug(mb_substr($data['name'], 0, 100)).'-ae-'.$data['source_id'].'-'.$product->id;
             $product = $repository->update($values, $product->id);
+            app(ProductDataRepository::class)->save($product->id, array_intersect_key($data, array_flip(['gtin', 'brand', 'mpn', 'ai_description', 'ai_title'])));
             $product->super_attributes()->sync(array_values($attributes));
             $this->images($product, $data['images'], $media, $data, $product->id);
             $ids = [];
@@ -135,13 +137,17 @@ class CatalogRepository extends Repository
                 }
 
                 $child = $repository->update($childValues, $child->id);
+                app(ProductDataRepository::class)->save($child->id, [
+                    'gtin' => $variant['gtin'] ?? '', 'brand' => $variant['brand'] ?? $data['brand'] ?? '', 'mpn' => $variant['mpn'] ?? '',
+                    'ai_description' => $data['ai_description'] ?? false, 'ai_title' => $data['ai_title'] ?? false,
+                ]);
                 $this->images($child, empty($variant['image']) ? [] : [$variant['image']], $media, $data, $product->id);
                 $ids[] = $child->id;
             }
 
             foreach ($data['reviews'] as $review) {
                 app(ProductReviewRepository::class)->create([
-                    'product_id' => $product->id, 'customer_id' => null, 'status' => 'pending',
+                    'product_id' => $product->id, 'customer_id' => null, 'status' => 'approved',
                     'name' => strip_tags($review['name']), 'rating' => $review['rating'],
                     'title' => 'AliExpress: '.mb_substr(strip_tags($review['title'] ?? 'Imported review'), 0, 160),
                     'comment' => strip_tags($review['comment'])."\n\nSource: AliExpress. Imported supplier review; not an ErosAllure purchase.",

@@ -142,7 +142,7 @@ it('should refuse a guest review while the store only takes them from customers'
     ])->assertForbidden();
 });
 
-it('should take a guest review while the store accepts them', function () {
+it('should approve a guest review while the store accepts them', function () {
     $product = $this->createSimpleProduct();
 
     $this->setConfig(['catalog.products.review.guest_review' => 1]);
@@ -157,6 +157,6 @@ it('should take a guest review while the store accepts them', function () {
     $this->assertDatabaseHas('product_reviews', [
         'product_id' => $product->id,
         'name' => 'Guest',
-        'status' => 'pending',
+        'status' => 'approved',
     ]);
 });

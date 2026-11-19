@@ -53,7 +53,7 @@ it('rejects duplicate and impossible option combinations', function () {
 
 // ==== Catalog Creation And Idempotency ====
 
-it('imports a simple product with stock source attribution and pending reviews exactly once', function () {
+it('imports a simple product with stock source attribution and approved reviews exactly once', function () {
     $imports = app(ImportRepository::class);
     $row = $imports->stage([aliExpressFixture(['reviews' => [['name' => 'AliExpress buyer', 'rating' => 4, 'comment' => 'Arrived as described.']]])], null)[0];
     $result = $imports->step($row['id'], $row['revision']);
@@ -62,7 +62,7 @@ it('imports a simple product with stock source attribution and pending reviews e
     expect($product->type)->toBe('simple')->and($product->name)->toBe('Wellness fixture')
         ->and((float) $product->price)->toBe(24.0)->and($product->supplier_url)->toBe('https://www.aliexpress.com/item/1005001234567890.html')
         ->and((int) $product->inventories->first()->qty)->toBe(12)->and((int) $product->status)->toBe(0)
-        ->and($product->reviews->first()->status)->toBe('pending')->and($product->reviews->first()->comment)->toContain('Source: AliExpress');
+        ->and($product->reviews->first()->status)->toBe('approved')->and($product->reviews->first()->comment)->toContain('Source: AliExpress');
     expect($imports->step($row['id'], $row['revision'])['product_id'])->toBe($result['product_id'])
         ->and($imports->stage([aliExpressFixture(['name' => 'Should not overwrite'])], null)[0]['payload']['name'])->toBe('Wellness fixture');
 });
