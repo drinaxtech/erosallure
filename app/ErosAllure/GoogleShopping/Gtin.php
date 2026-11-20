@@ -7,6 +7,30 @@ use Illuminate\Contracts\Validation\ValidationRule;
 
 class Gtin implements ValidationRule
 {
+    public const ATTRIBUTES = ['gtin', 'upc', 'ean', 'gtin12', 'gtin13', 'gtin14', 'gtin8'];
+
+    /** Append the GS1 modulo-10 check digit to an eleven-digit UPC body. */
+    public static function upc(string $body): string
+    {
+        if (! preg_match('/^[0-9]{11}$/D', $body)) {
+            throw new \InvalidArgumentException('A UPC body requires eleven digits.');
+        }
+
+        return $body.self::checkDigit($body);
+    }
+
+    /** Calculate the GS1 check digit from the rightmost body digit. */
+    private static function checkDigit(string $body): int
+    {
+        $sum = 0;
+
+        foreach (str_split(strrev($body)) as $index => $digit) {
+            $sum += (int) $digit * ($index % 2 === 0 ? 3 : 1);
+        }
+
+        return (10 - $sum % 10) % 10;
+    }
+
     /**
      * Preserve leading zeros while removing permitted barcode separators.
      */
@@ -30,14 +54,7 @@ class Gtin implements ValidationRule
             return false;
         }
 
-        $body = strrev(substr($value, 0, -1));
-        $sum = 0;
-
-        foreach (str_split($body) as $index => $digit) {
-            $sum += (int) $digit * ($index % 2 === 0 ? 3 : 1);
-        }
-
-        return (10 - $sum % 10) % 10 === (int) substr($value, -1);
+        return self::checkDigit(substr($value, 0, -1)) === (int) substr($value, -1);
     }
 
     /**

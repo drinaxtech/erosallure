@@ -9,7 +9,9 @@ use Webkul\Admin\DataGrids\Catalog\ProductDataGrid;
 use Webkul\Admin\DataGrids\Sales\OrderDataGrid;
 use Webkul\Admin\Http\Requests\ProductForm;
 use Webkul\FPC\CacheProfiles\FullPageCacheProfile;
+use Webkul\Installer\Database\Seeders\DatabaseSeeder;
 use Webkul\Product\Helpers\SEO;
+use Webkul\Product\Repositories\ProductRepository;
 use Webkul\Product\Repositories\ProductReviewRepository;
 use Webkul\Shop\Http\Controllers\SitemapController;
 use Webkul\Shop\Http\Requests\CartAddressRequest;
@@ -28,6 +30,10 @@ class ErosAllureServiceProvider extends ServiceProvider
             $loader->addPath(resource_path('erosallure/lang'));
         });
 
+        $this->app->scoped(ErosAllure\Catalog\CategoryChoices::class);
+        $this->app->bind(DatabaseSeeder::class, ErosAllure\Catalog\InstallerSeeder::class);
+        $this->app->bind(ProductRepository::class, ErosAllure\Catalog\StoreProductRepository::class);
+
         $this->app->bind(ProductForm::class, ErosAllure\ProductForm::class);
         $this->app->bind(ProductDataGrid::class, ErosAllure\ProductDataGrid::class);
         $this->app->bind(OrderDataGrid::class, ErosAllure\OrderDataGrid::class);
@@ -43,6 +49,14 @@ class ErosAllureServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        $this->app->singleton('product.search.engine.elastic', ErosAllure\Catalog\DepartmentElasticSearch::class);
+        $this->app['config']->set('core', array_merge(array_values(array_filter(config('core', []), fn ($item) => $item['key'] !== 'catalog.products.erosallure_content')), [[
+            'key' => 'catalog.products.erosallure_content', 'name' => 'erosallure-catalog.ai-title', 'info' => 'erosallure-catalog.ai-info', 'sort' => 90,
+            'fields' => [['name' => 'credentials', 'title' => 'erosallure-catalog.ai-title', 'type' => 'blade', 'path' => 'erosallure.admin.content-settings-link']],
+        ]]));
+        if ($this->app->runningInConsole()) {
+            $this->commands([ErosAllure\GoogleShopping\AssignUpcs::class]);
+        }
         $this->loadRoutesFrom(base_path('routes/erosallure.php'));
         $this->loadRoutesFrom(base_path('routes/erosallure-import.php'));
         $this->loadRoutesFrom(base_path('routes/erosallure-google.php'));

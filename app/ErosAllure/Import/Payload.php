@@ -2,9 +2,11 @@
 
 namespace App\ErosAllure\Import;
 
+use App\ErosAllure\Catalog\CategoryChoices;
 use App\ErosAllure\GoogleShopping\Gtin;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
+use Webkul\Core\Repositories\ChannelRepository;
 
 class Payload
 {
@@ -18,11 +20,11 @@ class Payload
             'variants' => 'sometimes|array', 'variants.*' => 'array',
             'variants.*.gtin' => 'nullable|string', 'variants.*.upc' => 'nullable|string', 'variants.*.ean' => 'nullable|string',
         ])->validate();
-        $input['gtin'] = Gtin::normalize($input['gtin'] ?? $input['upc'] ?? $input['ean'] ?? '');
+        $input['gtin'] = $this->barcode($input);
 
         foreach (($input['variants'] ?? []) as $index => $variant) {
             if (is_array($variant)) {
-                $input['variants'][$index]['gtin'] = Gtin::normalize($variant['gtin'] ?? $variant['upc'] ?? $variant['ean'] ?? '');
+                $input['variants'][$index]['gtin'] = $this->barcode($variant);
             }
         }
 
@@ -144,6 +146,8 @@ class Payload
             'variants.*.cost' => 'required|numeric|min:0', 'variants.*.quantity' => 'required|integer|min:0',
         ])->validate();
 
+        $root = app(ChannelRepository::class)->findOrFail($data['channel_id'])->root_category_id;
+        app(CategoryChoices::class)->validateSelection($data['categories'], $root, [], true);
         $prices = [];
 
         foreach ($data['variants'] ?: [$data] as $row) {
@@ -262,5 +266,17 @@ class Payload
             'channel_id' => 'integer', 'locale' => 'string|max:10', 'inventory_source_id' => 'nullable|integer', 'attribute_family_id' => 'nullable|integer',
             'categories' => 'array|max:30', 'categories.*' => 'integer',
         ];
+    }
+
+    /** Read the first supplied barcode, including CSV rows with an empty GTIN column. */
+    private function barcode(array $row): string
+    {
+        foreach (['gtin', 'upc', 'ean'] as $field) {
+            if (filled($row[$field] ?? null)) {
+                return Gtin::normalize($row[$field]);
+            }
+        }
+
+        return '';
     }
 }

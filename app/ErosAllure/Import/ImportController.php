@@ -2,10 +2,10 @@
 
 namespace App\ErosAllure\Import;
 
+use App\ErosAllure\Catalog\CategoryChoices;
 use Illuminate\Http\Request;
 use Webkul\Admin\Http\Controllers\Controller;
 use Webkul\Attribute\Repositories\AttributeFamilyRepository;
-use Webkul\Category\Repositories\CategoryRepository;
 use Webkul\Core\Repositories\ChannelRepository;
 use Webkul\Inventory\Repositories\InventorySourceRepository;
 use ZipArchive;
@@ -28,7 +28,12 @@ class ImportController extends Controller
             ]),
             'families' => app(AttributeFamilyRepository::class)->all()->reject(fn ($family) => str_starts_with($family->code, 'ea_ae_'))->map(fn ($family) => ['id' => $family->id, 'name' => $family->name])->values(),
             'inventories' => app(InventorySourceRepository::class)->all()->where('status', 1)->map(fn ($source) => ['id' => $source->id, 'name' => $source->name])->values(),
-            'categories' => app(CategoryRepository::class)->all()->map(fn ($category) => ['id' => $category->id, 'name' => $category->name]),
+            'categories' => app(ChannelRepository::class)->all()->mapWithKeys(function ($channel) {
+                $choices = app(CategoryChoices::class);
+                $rows = collect($choices->flatten($choices->tree($channel->root_category_id)))->where('selectable', true);
+
+                return [$channel->id => $rows->map(fn ($row) => ['id' => $row['id'], 'name' => $row['path']])->values()];
+            }),
             'currency' => core()->getBaseCurrencyCode(),
         ];
 

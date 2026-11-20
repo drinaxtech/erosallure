@@ -56,6 +56,7 @@ class Feed
                     foreach ($parent->type === 'configurable' ? $parent->variants : [$parent] as $product) {
                         $metadata = array_replace(app(ProductDataRepository::class)->defaults(), $records->get($product->id, []));
 
+                        $metadata['parent_brand'] = $product->id === $parent->id ? '' : ($records->get($parent->id)['brand'] ?? '');
                         if ($metadata['excluded'] || ! empty($records->get($parent->id)['excluded'])) {
                             continue;
                         }
@@ -129,27 +130,28 @@ class Feed
         $variant = $product->id !== $parent->id;
         $mapped = function (string $field, bool $inherit = true) use ($product, $parent, $attributes, $settings, $metadata) {
             $code = $settings['attribute_map'][$field] ?? '';
-            $value = (string) ($code ? $this->value($product, $code, $attributes, $settings) : ($metadata[$field] ?? ''));
-
-            if (
-                $field === 'gtin'
-                && $value === ''
-                && ! $code
-            ) {
-                foreach (['gtin', 'upc', 'ean', 'gtin12', 'gtin13', 'gtin14', 'gtin8'] as $candidate) {
-                    $value = $this->value($product, $candidate, $attributes, $settings);
-
-                    if ($value !== '') {
-                        break;
-                    }
-                }
+            if ($field === 'gtin') {
+                return ($metadata['gtin'] ?? '') ?: $this->firstValue($product, array_merge([$code], Gtin::ATTRIBUTES), $attributes, $settings);
             }
 
-            return $value === ''
-                && $inherit
-                && $code
-                    ? $this->value($parent, $code, $attributes, $settings)
-                    : $value;
+            $value = $code ? $this->value($product, $code, $attributes, $settings) : '';
+            if ($field === 'brand' && $value === '') {
+                $brand = (string) ($metadata['brand'] ?? '');
+                if ($brand === '' || $brand === 'ErosAllure') {
+                    $brand = $this->firstValue($product, ['brand', 'manufacturer'], $attributes, $settings) ?: $brand;
+                }
+                if ($brand === '' && $inherit && $product->id !== $parent->id) {
+                    $brand = $this->firstValue($parent, [$code, 'brand', 'manufacturer'], $attributes, $settings) ?: $metadata['parent_brand'];
+                }
+
+                return $brand;
+            }
+
+            if ($value === '') {
+                $value = (string) ($metadata[$field] ?? '');
+            }
+
+            return $value === '' && $inherit && $code ? $this->value($parent, $code, $attributes, $settings) : $value;
         };
         $title = $this->plain((string) $mapped('title'));
         $description = $this->plain((string) $mapped('description'));
@@ -313,6 +315,19 @@ class Feed
         }
 
         return [$item, array_values(array_unique($errors)), array_values(array_unique($warnings))];
+    }
+
+    /** Read the first populated mapped or conventional attribute on this particular product. */
+    private function firstValue($product, array $codes, Collection $attributes, array $settings): string
+    {
+        foreach (array_unique(array_filter($codes)) as $code) {
+            $value = $this->value($product, $code, $attributes, $settings);
+            if ($value !== '') {
+                return $value;
+            }
+        }
+
+        return '';
     }
 
     /**

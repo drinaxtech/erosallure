@@ -6,7 +6,7 @@
             return {
                 boot: window.eaImportBoot, t: window.eaImportBoot.text,
                 settings: {...window.eaImportBoot.settings, cloudflare_key: '', groq_key: ''},
-                help: false, showSettings: false, drafts: [], current: null, form: {}, tab: 'product',
+                help: false, showSettings: window.eaImportBoot.canSettings && new URLSearchParams(window.location.search).get('settings') === 'ai', drafts: [], current: null, form: {}, tab: 'product',
                 tabs: ['product', 'variants', 'images', 'description', 'reviews', 'seo', 'pricing'],
                 page: 1, lastPage: 1, total: 0, busy: false, importing: false, paused: false,
                 error: '', message: '', dirty: false, confirmDiscard: false, imageUrl: '', provider: 'template', original: null, prices: [],
@@ -36,6 +36,16 @@
         },
         beforeUnmount() { window.removeEventListener('beforeunload', this.leaveGuard); this.paused = true; },
         methods: {
+            changeChannel() {
+                const allowed = new Set((this.boot.categories[this.form.channel_id] || []).map(category => Number(category.id)));
+                this.form.categories = (this.form.categories || []).filter(id => allowed.has(Number(id)));
+                if (!this.channelLocales.some(locale => locale.code === this.form.locale)) {
+                    this.form.locale = this.channelLocales[0]?.code || '';
+                }
+                if (!this.channelInventories.some(source => source.id === this.form.inventory_source_id)) {
+                    this.form.inventory_source_id = this.channelInventories.length === 1 ? this.channelInventories[0].id : null;
+                }
+            },
             async request(path, method = 'GET', body = null) {
                 const headers = {'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest', 'X-CSRF-TOKEN': this.boot.csrf};
                 if (body && !(body instanceof FormData)) { headers['Content-Type'] = 'application/json'; body = JSON.stringify(body); }

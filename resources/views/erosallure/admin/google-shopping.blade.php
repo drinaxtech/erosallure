@@ -42,6 +42,22 @@
                     <p>@lang('erosallure-google.price-help')</p>
                 </div>
 
+                <section class="ea-google-card">
+                    <h2>@lang('erosallure-catalog.licensed-upc')</h2>
+                    <p>@lang('erosallure-catalog.range-help')</p>
+                    @if ($remainingReferences !== null)
+                        <p role="status">{{ $remainingReferences ? trans('erosallure-catalog.range-remaining', ['count' => $remainingReferences]) : trans('erosallure-catalog.range-exhausted') }}</p>
+                    @endif
+                    <input type="hidden" name="upc_enabled" value="0">
+                    <label><input type="checkbox" name="upc_enabled" value="1" @checked(old('upc_enabled', $settings['upc_enabled']))> @lang('erosallure-catalog.enable-upc')</label>
+                    <div class="ea-google-grid">
+                        <label>@lang('erosallure-catalog.prefix')<input type="text" inputmode="numeric" name="upc_prefix" maxlength="10" value="{{ old('upc_prefix', $settings['upc_prefix']) }}"></label>
+                        <label>@lang('erosallure-catalog.first')<input type="number" name="upc_first" min="0" value="{{ old('upc_first', $settings['upc_first']) }}"></label>
+                        <label>@lang('erosallure-catalog.last')<input type="number" name="upc_last" min="0" value="{{ old('upc_last', $settings['upc_last']) }}"></label>
+                    </div>
+                    @error('upc_prefix')<p role="alert">{{ $message }}</p>@enderror
+                </section>
+
                 <div class="ea-google-card">
                     <h2>@lang('erosallure-google.categories')</h2><p>@lang('erosallure-google.category-help')</p>
                     <datalist id="ea-google-taxonomy">@foreach ($taxonomy as $id => $label)<option value="{{ $id }}">{{ $label }}</option>@endforeach</datalist>
@@ -65,6 +81,7 @@
                         @endforeach
                     </div>
                 </div>
+
                 @if (bouncer()->hasPermission('marketing.google_shopping.save'))<button class="ea-google-button" type="submit">@lang('erosallure-google.save')</button>@endif
             </fieldset>
         </form>

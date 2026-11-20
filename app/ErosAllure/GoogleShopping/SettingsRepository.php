@@ -33,6 +33,7 @@ class SettingsRepository extends Repository
         $value = DB::table('ea_google_settings')->where('key', 'profile')->value('value');
 
         return array_replace([
+            'upc_enabled' => false, 'upc_prefix' => '', 'upc_first' => null, 'upc_last' => null,
             'enabled' => false, 'token' => '', 'channel_id' => core()->getDefaultChannel()->id,
             'locale' => 'en', 'base_url' => rtrim(config('app.url'), '/'),
             'category_map' => [], 'attribute_map' => $this->mappings(), 'default_category' => '',

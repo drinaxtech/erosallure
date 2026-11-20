@@ -20,9 +20,10 @@ class Controller extends \Webkul\Admin\Http\Controllers\Controller
         $categories = app(CategoryRepository::class)->all()->sortBy('_lft');
         $attributes = app(AttributeRepository::class)->all()->whereIn('type', ['text', 'textarea', 'select', 'multiselect']);
         $taxonomy = $repository->taxonomy();
+        $remainingReferences = app(UpcAllocator::class)->remainingReferences($settings);
         $feedUrl = $settings['token'] ? route('erosallure.google.feed', $settings['token']) : '';
 
-        return view('erosallure.admin.google-shopping', compact('settings', 'channels', 'categories', 'attributes', 'taxonomy', 'feedUrl'));
+        return view('erosallure.admin.google-shopping', compact('settings', 'channels', 'categories', 'attributes', 'taxonomy', 'feedUrl', 'remainingReferences'));
     }
 
     /**
@@ -41,7 +42,11 @@ class Controller extends \Webkul\Admin\Http\Controllers\Controller
             'attribute_map.*' => ['nullable', Rule::in($codes)],
             'attribute_map.title' => ['required', Rule::in($codes)], 'attribute_map.description' => ['required', Rule::in($codes)],
             'rotate_token' => 'sometimes|boolean',
+            'upc_enabled' => 'sometimes|boolean', 'upc_prefix' => 'nullable|string|max:10',
+            'upc_first' => 'nullable|integer|min:0', 'upc_last' => 'nullable|integer|min:0',
+
         ]);
+        app(UpcAllocator::class)->validateRange(array_replace($repository->settings(), $data));
         $parts = parse_url($data['base_url']);
         abort_if(
             isset($parts['user'])

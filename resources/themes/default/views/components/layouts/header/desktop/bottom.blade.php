@@ -25,6 +25,15 @@
 
         {!! view_render_event('bagisto.shop.components.layouts.header.desktop.bottom.category.before') !!}
 
+        @php
+            $departments = app(\App\ErosAllure\Catalog\CategoryChoices::class)->tree(core()->getCurrentChannel()->root_category_id);
+        @endphp
+        @if (collect($departments)->contains('managed', true))
+            @include('erosallure.storefront.category-menu')
+            @pushOnce('scripts')
+                <script type="module" src="{{ asset('erosallure/category-menu.js').'?v='.filemtime(public_path('erosallure/category-menu.js')) }}"></script>
+            @endPushOnce
+        @else
         <v-desktop-category>
             <div class="flex items-center gap-5">
                 <span
@@ -43,6 +52,7 @@
                 ></span>
             </div>
         </v-desktop-category>
+        @endif
 
         {!! view_render_event('bagisto.shop.components.layouts.header.desktop.bottom.category.after') !!}
     </div>

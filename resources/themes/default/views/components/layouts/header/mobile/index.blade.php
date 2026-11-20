@@ -315,7 +315,16 @@
                     {!! view_render_event('bagisto.shop.components.layouts.header.mobile.drawer.categories.before') !!}
 
                     <!-- Mobile category view -->
-                    <v-mobile-category ref="mobileCategory"></v-mobile-category>
+                    @php
+                        $departments = app(\App\ErosAllure\Catalog\CategoryChoices::class)->tree(core()->getCurrentChannel()->root_category_id);
+                    @endphp
+                    @if (collect($departments)->contains('managed', true))
+                        <nav v-pre class="ea-browse-mobile px-6 py-3" aria-label="@lang('erosallure-catalog.shop-categories')">
+                            @include('erosallure.storefront.category-links', ['nodes' => $departments])
+                        </nav>
+                    @else
+                        <v-mobile-category ref="mobileCategory"></v-mobile-category>
+                    @endif
 
                     {!! view_render_event('bagisto.shop.components.layouts.header.mobile.drawer.categories.after') !!}
                 </x-slot>
@@ -616,7 +625,7 @@
                  * Return the category menu to its top level when the drawer closes.
                  */
                 onDrawerClose() {
-                    this.$refs.mobileCategory.currentViewLevel = 'main';
+                    if (this.$refs.mobileCategory) this.$refs.mobileCategory.currentViewLevel = 'main';
                 }
             },
         });

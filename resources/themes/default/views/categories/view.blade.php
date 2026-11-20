@@ -15,12 +15,6 @@
             {!! app(\Webkul\Product\Helpers\SEO::class)->getCategoryJsonLd($category) !!}
         </script>
     @endif
-    <meta property="og:type" content="website">
-    <meta property="og:title" content="{{ $category->meta_title ?: $category->name }}">
-    <meta property="og:description" content="{{ $category->meta_description ?: \Illuminate\Support\Str::limit(strip_tags($category->description), 160, '') }}">
-    <meta property="og:url" content="{{ route('shop.product_or_category.index', $category->slug) }}">
-    <meta property="og:image" content="{{ $category->banner_path ? $category->banner_url : asset('erosallure/brand/social-card.png') }}">
-    <meta name="twitter:card" content="summary_large_image">
 @endPush
 
 <x-shop::layouts>
@@ -28,10 +22,6 @@
     <x-slot:title>
         {{ trim($category->meta_title) != "" ? $category->meta_title : $category->name }}
     </x-slot>
-
-    <div class="container px-15 pt-8 max-lg:px-8 max-md:px-4">
-        <h1 class="font-dmserif text-4xl max-md:text-3xl" v-pre>{{ $category->name }}</h1>
-    </div>
 
     {!! view_render_event('bagisto.shop.categories.view.banner_path.before') !!}
 
@@ -49,6 +39,8 @@
     @endif
 
     {!! view_render_event('bagisto.shop.categories.view.banner_path.after') !!}
+
+    @include('erosallure.storefront.category-heading')
 
     {!! view_render_event('bagisto.shop.categories.view.description.before') !!}
 
