@@ -18,6 +18,9 @@ class CatalogVariantRepair
     /** Do not replace the existing text attributes or modify another product family. */
     private const FAMILY_CODE = 'ea_catalog_20261121';
 
+    /** At most seven visible/sellable choices for the verified single option group. */
+    private const MAX_ACTIVE_OPTIONS = 7;
+
     /** A supplier's Color field can identify packages/models, so use dropdowns, not CSS swatches. */
     private const ATTRIBUTES = [
         'color' => ['ea_cv_color_option', 'Color / Model / Package'],
@@ -46,7 +49,7 @@ class CatalogVariantRepair
         return $data['products'];
     }
 
-    /** Safely recover the selected priced variation and stage unpriced choices as disabled children. */
+    /** Recover verified choices, using the original parent selling price for at most seven active options. */
     public function run(): void
     {
         $items = $this->manifest();
@@ -147,10 +150,15 @@ class CatalogVariantRepair
                 $optionIds[$choice['key']] = $this->option($attribute, $choice['value'], $locale)->id;
             }
 
+            // Keep the previously selected choice in the active seven, then use source order.
+            // Remaining choices are retained in Bagisto as disabled children.
+            $priority = array_values($choices);
+            usort($priority, static fn ($a, $b) => ((int) ! empty($b['selected'])) <=> ((int) ! empty($a['selected'])));
+            $enabledKeys = array_fill_keys(array_column(array_slice($priority, 0, self::MAX_ACTIVE_OPTIONS), 'key'), true);
             $createdIds = [];
 
             try {
-                DB::transaction(function () use ($repository, $parent, $source, $record, $choices, $selected, $group, $attribute, $optionIds, $channel, $locale, $owned, $savedPrice, &$createdIds) {
+                DB::transaction(function () use ($repository, $parent, $source, $record, $choices, $selected, $group, $attribute, $optionIds, $channel, $locale, $owned, $savedPrice, $enabledKeys, &$createdIds) {
                     $fresh = $repository->findOrFail($parent->id);
 
                     if ($fresh->type !== 'simple' || $fresh->variants()->exists()) {
@@ -199,10 +207,10 @@ class CatalogVariantRepair
                             'meta_title' => mb_substr($name, 0, 255),
                             'meta_description' => (string) $fresh->meta_description,
                             'meta_keywords' => (string) $fresh->meta_keywords,
-                            'price' => $isSelected ? $savedPrice : 0,
+                            'price' => $savedPrice,
                             'cost' => $isSelected ? (float) $owned->supplier_cost_usd : null,
                             'weight' => (float) ($fresh->weight ?? 0),
-                            'status' => $isSelected ? 1 : 0,
+                            'status' => isset($enabledKeys[$choice['key']]) ? 1 : 0,
                             'visible_individually' => 0,
                             'manage_stock' => 1,
                             'guest_checkout' => 1,
@@ -216,7 +224,7 @@ class CatalogVariantRepair
 
                     $this->convertParentType($fresh);
 
-                    $this->note($source, 'staged', 'One selected priced child enabled; other children disabled until each supplier cost and shipping amount is verified.', $fresh->id, count($choices));
+                    $this->note($source, 'staged', 'Up to seven single-attribute choices enabled at the original parent selling price; other choices retained disabled. Nonselected supplier costs are unverified.', $fresh->id, count($choices));
 
                     DB::afterCommit(function () use ($createdIds, $repository, $fresh) {
                         foreach ($createdIds as $id) {
@@ -256,7 +264,7 @@ class CatalogVariantRepair
             $this->reindex($children, $repository);
         }
 
-        echo 'ErosAllure staged '.($count).' configurable parents. Unpriced supplier options are DISABLED pending individual cost and shipping verification.'.PHP_EOL;
+        echo 'ErosAllure repaired '.($count).' configurable parents. Up to seven options per imported attribute enabled, all priced at their parent selling price.'.PHP_EOL;
     }
 
     /** Change only the physical product type column; reading EAV fields dirties the Product model. */

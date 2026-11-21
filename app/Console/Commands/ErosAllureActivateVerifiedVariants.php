@@ -44,6 +44,9 @@ class ErosAllureActivateVerifiedVariants extends Command
         $changes = [];
         $rejected = [];
         $seen = [];
+        $skippedAtLimit = 0;
+        $activeByParent = [];
+        $pendingByParent = [];
 
         while (($raw = fgetcsv($handle, 0, ',', '"', '')) !== false) {
             if (count($raw) !== count($head)) {
@@ -100,6 +103,20 @@ class ErosAllureActivateVerifiedVariants extends Command
                 continue;
             }
 
+            // This legacy reviewed-price command must not bypass the catalog's
+            // seven-choice cap when run after the parent-price migration.
+            $pid = (int) $parent->id;
+            if (! isset($activeByParent[$pid])) {
+                $activeByParent[$pid] = $parent->variants()->get()
+                    ->filter(fn ($variant) => (int) $variant->status === 1)
+                    ->count();
+            }
+            if ($activeByParent[$pid] + ($pendingByParent[$pid] ?? 0) >= 7) {
+                $skippedAtLimit++;
+                continue;
+            }
+            $pendingByParent[$pid] = ($pendingByParent[$pid] ?? 0) + 1;
+
             $changes[] = [
                 'child' => $child, 'cost' => (float) $costText,
                 'shipping' => (float) $shippingText,
@@ -109,6 +126,7 @@ class ErosAllureActivateVerifiedVariants extends Command
 
         fclose($handle);
         $this->info(count($changes).' disabled variants have independently supplied pricing and are ready for activation.');
+        $this->info($skippedAtLimit.' rows skipped to preserve the seven-active-choices-per-attribute limit.');
 
         if ($rejected) {
             foreach (array_slice($rejected, 0, 20) as $error) {
