@@ -155,7 +155,7 @@
         </div>
     </div>
 
-    <div class="ea-product-information-mobile container mt-6 grid gap-3 p-0! max-1180:px-5 1180:hidden">
+    <div class="ea-product-information-mobile container mt-6 grid gap-3 max-1180:px-5 1180:hidden">
         
         <x-shop::accordion
             class="max-md:border-none"
