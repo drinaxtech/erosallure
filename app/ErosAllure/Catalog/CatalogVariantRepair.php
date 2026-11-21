@@ -149,89 +149,99 @@ class CatalogVariantRepair
 
             $createdIds = [];
 
-            DB::transaction(function () use ($repository, $parent, $source, $record, $choices, $selected, $group, $attribute, $optionIds, $channel, $locale, $owned, $savedPrice, &$createdIds) {
-                $fresh = $repository->findOrFail($parent->id);
+            try {
+                DB::transaction(function () use ($repository, $parent, $source, $record, $choices, $selected, $group, $attribute, $optionIds, $channel, $locale, $owned, $savedPrice, &$createdIds) {
+                    $fresh = $repository->findOrFail($parent->id);
 
-                if ($fresh->type !== 'simple' || $fresh->variants()->exists()) {
-                    throw new RuntimeException('Concurrent product change detected for '.$fresh->sku);
-                }
-
-                $channels = $fresh->channels()->pluck('channels.id')->all();
-                $categories = $fresh->categories()->pluck('categories.id')->all();
-                $inventorySourceId = DB::table('product_inventories')->where('product_id', $fresh->id)->value('inventory_source_id');
-
-                if (! $inventorySourceId) {
-                    throw new RuntimeException('Missing existing inventory source on '.$fresh->sku);
-                }
-
-                $fresh->super_attributes()->syncWithoutDetaching([$attribute->id]);
-
-                foreach ($choices as $choice) {
-                    $isSelected = (bool) $choice['selected'];
-                    $suffix = substr(hash('sha256', $source.'|'.$group['code'].'|'.$choice['key']), 0, 16);
-                    $sku = $record['sku'].'-V-'.$suffix;
-
-                    if ($repository->findOneByField('sku', $sku)) {
-                        throw new RuntimeException('Variant SKU already exists: '.$sku);
+                    if ($fresh->type !== 'simple' || $fresh->variants()->exists()) {
+                        throw new RuntimeException('Concurrent product change detected for '.$fresh->sku);
                     }
 
-                    $child = $repository->create([
-                        'type' => 'simple', 'sku' => $sku,
-                        'parent_id' => $fresh->id,
-                        'attribute_family_id' => $fresh->attribute_family_id,
-                        'supplier_url' => $fresh->supplier_url.'#source-option='.rawurlencode($choice['source_option_code']),
-                    ]);
+                    $channels = $fresh->channels()->pluck('channels.id')->all();
+                    $categories = $fresh->categories()->pluck('categories.id')->all();
+                    $inventorySourceId = DB::table('product_inventories')->where('product_id', $fresh->id)->value('inventory_source_id');
 
-                    $name = mb_substr($fresh->name.' — '.$choice['value'], 0, 255);
-                    $values = [
-                        'sku' => $sku,
-                        'channel' => $channel->code,
-                        'locale' => $locale,
-                        'channels' => $channels,
-                        'categories' => $categories,
-                        'name' => $name,
-                        'url_key' => $fresh->url_key.'-variant-'.$suffix,
-                        'short_description' => (string) $fresh->short_description,
-                        'description' => (string) $fresh->description,
-                        'meta_title' => mb_substr($name, 0, 255),
-                        'meta_description' => (string) $fresh->meta_description,
-                        'meta_keywords' => (string) $fresh->meta_keywords,
-                        'price' => $isSelected ? $savedPrice : 0,
-                        'cost' => $isSelected ? (float) $owned->supplier_cost_usd : null,
-                        'weight' => (float) ($fresh->weight ?? 0),
-                        'status' => $isSelected ? 1 : 0,
-                        'visible_individually' => 0,
-                        'manage_stock' => 1,
-                        'guest_checkout' => 1,
-                        'inventories' => [$inventorySourceId => 2000],
-                        $attribute->code => $optionIds[$choice['key']],
-                    ];
+                    if (! $inventorySourceId) {
+                        throw new RuntimeException('Missing existing inventory source on '.$fresh->sku);
+                    }
 
-                    $child = $repository->update($values, $child->id);
-                    $this->attachLocalImage($source, $choice, $child, $name, $locale);
-                    $createdIds[] = $child->id;
-                }
+                    $fresh->super_attributes()->syncWithoutDetaching([$attribute->id]);
 
-                $fresh->update(['type' => 'configurable']);
-                $this->note($source, 'staged', 'One selected priced child enabled; other children disabled until each supplier cost and shipping amount is verified.', $fresh->id, count($choices));
+                    foreach ($choices as $choice) {
+                        $isSelected = (bool) $choice['selected'];
+                        $suffix = substr(hash('sha256', $source.'|'.$group['code'].'|'.$choice['key']), 0, 16);
+                        $sku = $record['sku'].'-V-'.$suffix;
 
-                DB::afterCommit(function () use ($createdIds, $repository, $fresh) {
-                    foreach ($createdIds as $id) {
+                        if ($repository->findOneByField('sku', $sku)) {
+                            throw new RuntimeException('Variant SKU already exists: '.$sku);
+                        }
+
+                        $child = $repository->create([
+                            'type' => 'simple', 'sku' => $sku,
+                            'parent_id' => $fresh->id,
+                            'attribute_family_id' => $fresh->attribute_family_id,
+                            'supplier_url' => $fresh->supplier_url.'#source-option='.rawurlencode($choice['source_option_code']),
+                        ]);
+
+                        $createdIds[] = $child->id;
+
+                        $name = mb_substr($fresh->name.' — '.$choice['value'], 0, 255);
+                        $values = [
+                            'sku' => $sku,
+                            'channel' => $channel->code,
+                            'locale' => $locale,
+                            'channels' => $channels,
+                            'categories' => $categories,
+                            'name' => $name,
+                            'url_key' => $fresh->url_key.'-variant-'.$suffix,
+                            'short_description' => (string) $fresh->short_description,
+                            'description' => (string) $fresh->description,
+                            'meta_title' => mb_substr($name, 0, 255),
+                            'meta_description' => (string) $fresh->meta_description,
+                            'meta_keywords' => (string) $fresh->meta_keywords,
+                            'price' => $isSelected ? $savedPrice : 0,
+                            'cost' => $isSelected ? (float) $owned->supplier_cost_usd : null,
+                            'weight' => (float) ($fresh->weight ?? 0),
+                            'status' => $isSelected ? 1 : 0,
+                            'visible_individually' => 0,
+                            'manage_stock' => 1,
+                            'guest_checkout' => 1,
+                            'inventories' => [$inventorySourceId => 2000],
+                            $attribute->code => $optionIds[$choice['key']],
+                        ];
+
+                        $child = $repository->update($values, $child->id);
+                        $this->attachLocalImage($source, $choice, $child, $name, $locale);
+                    }
+
+                    $this->convertParentType($fresh);
+
+                    $this->note($source, 'staged', 'One selected priced child enabled; other children disabled until each supplier cost and shipping amount is verified.', $fresh->id, count($choices));
+
+                    DB::afterCommit(function () use ($createdIds, $repository, $fresh) {
+                        foreach ($createdIds as $id) {
+                            try {
+                                Event::dispatch('catalog.product.create.after', $repository->find($id));
+                                Event::dispatch('catalog.product.update.after', $repository->find($id));
+                            } catch (\Throwable $error) {
+                                report($error);
+                            }
+                        }
+
                         try {
-                            Event::dispatch('catalog.product.create.after', $repository->find($id));
-                            Event::dispatch('catalog.product.update.after', $repository->find($id));
+                            Event::dispatch('catalog.product.update.after', $repository->find($fresh->id));
                         } catch (\Throwable $error) {
                             report($error);
                         }
-                    }
-
-                    try {
-                        Event::dispatch('catalog.product.update.after', $repository->find($fresh->id));
-                    } catch (\Throwable $error) {
-                        report($error);
-                    }
+                    });
                 });
-            });
+            } catch (\Throwable $exception) {
+                foreach ($createdIds as $childId) {
+                    Storage::disk('public')->deleteDirectory('products/'.$childId);
+                }
+
+                throw $exception;
+            }
 
             $children = array_merge($children, $createdIds, [$parent->id]);
             $count++;
@@ -247,6 +257,20 @@ class CatalogVariantRepair
         }
 
         echo 'ErosAllure staged '.($count).' configurable parents. Unpriced supplier options are DISABLED pending individual cost and shipping verification.'.PHP_EOL;
+    }
+
+    /** Change only the physical product type column; reading EAV fields dirties the Product model. */
+    protected function convertParentType($product): void
+    {
+        $updated = DB::table('products')
+            ->where('id', $product->id)
+            ->where('type', 'simple')
+            ->whereNull('parent_id')
+            ->update(['type' => 'configurable', 'updated_at' => now()]);
+
+        if ($updated !== 1) {
+            throw new RuntimeException('Concurrent product type change detected for '.$product->sku);
+        }
     }
 
     /** Limit direct variation attributes to the audited group types; preserve existing family groups. */
