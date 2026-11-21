@@ -6,7 +6,7 @@ return [
     'unavailable' => 'Currently unavailable',
     'no-options' => 'No options are currently available.',
     'choose-options' => 'Choose your options',
-    'shipping-note' => 'Shipping calculated at checkout. View delivery details.',
+    'shipping-note' => 'FREE SHIPPING on every order! No shipping fees at checkout. View delivery details.',
     'discreet-title' => 'Discreet packaging',
     'discreet-detail' => 'Plain packaging. Your privacy comes first.',
     'delivery-title' => 'United States delivery',
