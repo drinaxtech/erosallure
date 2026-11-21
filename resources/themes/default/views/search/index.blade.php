@@ -254,10 +254,15 @@
                     getProducts() {
                         this.isDrawerActive = {
                             toolbar: false,
-
+                    
                             filter: false,
                         };
-
+                    
+                        // Restore page scrolling after closing
+                        // the mobile Sort or Filter drawer.
+                        document.body.style.overflow = '';
+                        document.body.style.paddingRight = '';
+                    
                         const requestedQuery = this.queryString;
 
                         this.$axios.get(("{{ route('shop.api.products.index') }}"), {
