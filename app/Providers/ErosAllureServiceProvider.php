@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\ErosAllure;
+use App\Console\Commands\ErosAllureFetchCatalogImages;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Webkul\Admin\DataGrids\Catalog\ProductDataGrid;
@@ -18,9 +19,7 @@ use Webkul\Shop\Http\Requests\CartAddressRequest;
 
 class ErosAllureServiceProvider extends ServiceProvider
 {
-    /**
-     * Extend Bagisto's existing services without replacing framework files.
-     */
+    /** Extend Bagisto's existing services without replacing framework files. */
     public function register(): void
     {
         $this->app['config']->set('app.name', 'ErosAllure');
@@ -44,9 +43,7 @@ class ErosAllureServiceProvider extends ServiceProvider
         $this->app->bind(FullPageCacheProfile::class, ErosAllure\GoogleShopping\CacheProfile::class);
     }
 
-    /**
-     * Attach private sourcing controls to existing Bagisto view and order events.
-     */
+    /** Attach private sourcing controls to existing Bagisto view and order events. */
     public function boot(): void
     {
         $this->app->singleton('product.search.engine.elastic', ErosAllure\Catalog\DepartmentElasticSearch::class);
@@ -55,7 +52,7 @@ class ErosAllureServiceProvider extends ServiceProvider
             'fields' => [['name' => 'credentials', 'title' => 'erosallure-catalog.ai-title', 'type' => 'blade', 'path' => 'erosallure.admin.content-settings-link']],
         ]]));
         if ($this->app->runningInConsole()) {
-            $this->commands([ErosAllure\GoogleShopping\AssignUpcs::class]);
+            $this->commands([ErosAllure\GoogleShopping\AssignUpcs::class, ErosAllureFetchCatalogImages::class]);
         }
         $this->loadRoutesFrom(base_path('routes/erosallure.php'));
         $this->loadRoutesFrom(base_path('routes/erosallure-import.php'));
@@ -88,6 +85,7 @@ class ErosAllureServiceProvider extends ServiceProvider
 
         Event::listen('bagisto.shop.products.view.buy_now.before', function ($manager) {
             $manager->addTemplate('erosallure.storefront.continue-checkout');
+            $manager->addTemplate('erosallure.storefront.discreet-packaging');
         });
     }
 }

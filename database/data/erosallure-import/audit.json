@@ -1,0 +1,1565 @@
+{
+  "total_input": 541,
+  "matched_html": 541,
+  "kept_count": 473,
+  "excluded_count": 68,
+  "reassigned_count": 148,
+  "by_category": {
+    "Clitoral & Suction Vibrators": 26,
+    "G-Spot Vibrators": 27,
+    "Rabbit Vibrators": 16,
+    "Wand Massagers": 10,
+    "Bullet & Finger Vibrators": 9,
+    "Wearable & Egg Vibrators": 10,
+    "Thrusting Vibrators": 27,
+    "Realistic Dildos": 12,
+    "Curved & G-Spot Dildos": 5,
+    "Glass & Metal Dildos": 4,
+    "Double-Ended Dildos": 6,
+    "Strap-Ons & Harnesses": 19,
+    "Butt Plugs": 25,
+    "Anal Beads": 7,
+    "Prostate Massagers": 28,
+    "Vibrating Anal Toys": 1,
+    "Strokers & Sleeves": 8,
+    "Automatic Masturbators": 6,
+    "Penis Rings": 27,
+    "Penis Pumps": 32,
+    "App-Controlled Toys": 10,
+    "Remote-Controlled Toys": 17,
+    "Couples Vibrators": 3,
+    "Intimacy Games & Kits": 8,
+    "Cuffs & Restraints": 29,
+    "Blindfolds & Masks": 10,
+    "Paddles & Ticklers": 8,
+    "Collars & Leashes": 9,
+    "Bondage Kits": 5,
+    "Bodysuits & Teddies": 7,
+    "Bra & Panty Sets": 7,
+    "Babydolls & Chemises": 3,
+    "Hosiery & Garters": 5,
+    "Roleplay Lingerie": 3,
+    "Water-Based Lubricants": 29,
+    "Silicone Lubricants": 2,
+    "Hybrid & Oil-Based Lubricants": 5,
+    "Massage Oils & Candles": 5,
+    "Toy Cleaners": 3
+  },
+  "discreet_packaging_count": 61,
+  "at_least_5_category_count": 32,
+  "source_pricing": "HTML Product schema.org offers.price in USD; JSON lacks cost",
+  "shipping": "Product-specific .dynamic-shipping HTML section was parsed. Paid shipping is included in C+S; ambiguous/unavailable shipping was excluded.",
+  "media": "HTML contains URLs but no image binaries. Supply download step before migration.",
+  "pricing_profit_G_default_usd": 5.0,
+  "expected_daily_orders_N": 4,
+  "floor_multiplier": 2.5,
+  "sample": [
+    {
+      "source_id": "3256801542227398",
+      "name": "Clitoral Sucker Vibrator Nipple G Spot Sucking Blowjob Clitoris Erotic Stimulator Female Masturbator",
+      "category_name": "Clitoral & Suction Vibrators",
+      "supplier_cost_usd": 3.08,
+      "url_key": "clitoral-sucker-vibrator-nipple-g-spot-sucking-blowjob-clitoris-e-3256801542227398"
+    },
+    {
+      "source_id": "3256803451622269",
+      "name": "Powerful Oral Sucking Vibrator for Women Sucker Clitoris Vibrator Female Nipple Vacuum Stimulator",
+      "category_name": "Clitoral & Suction Vibrators",
+      "supplier_cost_usd": 2.08,
+      "url_key": "powerful-oral-sucking-vibrator-for-women-sucker-clitoris-vibrator-3256803451622269"
+    },
+    {
+      "source_id": "2255800581188186",
+      "name": "Clitoris Sucker Vibrator for Women Silicone Oral Stimulator",
+      "category_name": "Clitoral & Suction Vibrators",
+      "supplier_cost_usd": 6.02,
+      "url_key": "clitoris-sucker-vibrator-for-women-silicone-oral-stimulator-2255800581188186"
+    },
+    {
+      "source_id": "3256802213640723",
+      "name": "20 Modes Clitoral Sucking Vibrator Female For Women Clit Clitoris Sucker Vacuum Stimulator Dildo",
+      "category_name": "Clitoral & Suction Vibrators",
+      "supplier_cost_usd": 4.75,
+      "url_key": "20-modes-clitoral-sucking-vibrator-female-for-women-clit-clitoris-3256802213640723"
+    },
+    {
+      "source_id": "3256807606295706",
+      "name": "Powerful Sucking Vibrator for Women Vacuum Clitoris Stimulator Female Oral Nipple Clit Sucker",
+      "category_name": "Clitoral & Suction Vibrators",
+      "supplier_cost_usd": 3.3,
+      "url_key": "powerful-sucking-vibrator-for-women-vacuum-clitoris-stimulator-fe-3256807606295706"
+    }
+  ],
+  "reassignments": [
+    {
+      "id": "3256807489187861",
+      "from": "Clitoral & Suction Vibrators",
+      "to": "Wearable & Egg Vibrators",
+      "reason": "category corrected from title",
+      "title": "9 Speed APP Controlled Vaginal Vibrators G Spot Anal Vibrating Egg Massager Wearable Stimulator"
+    },
+    {
+      "id": "3256809046904318",
+      "from": "Clitoral & Suction Vibrators",
+      "to": "G-Spot Vibrators",
+      "reason": "category corrected from title",
+      "title": "Powerful AV Vibrator Magic-Wand Clitoris Stimulator Sex Toys for Women G Spot Massager Adult Female"
+    },
+    {
+      "id": "3256807467585233",
+      "from": "Clitoral & Suction Vibrators",
+      "to": "Prostate Massagers",
+      "reason": "category corrected from title",
+      "title": "Sex Toys Masturbation Tools for Gay Sexo Vibration Prostate Massager Anal Plug Men Butt Plug Remote"
+    },
+    {
+      "id": "3256804984911965",
+      "from": "Clitoral & Suction Vibrators",
+      "to": "Wand Massagers",
+      "reason": "category corrected from title",
+      "title": "Powerful AV Magic Wand Dildo Vibrator for Women Clitoris Stimulator Erotic Toys G Spot Vagina"
+    },
+    {
+      "id": "3256808924510744",
+      "from": "Clitoral & Suction Vibrators",
+      "to": "Penis Rings",
+      "reason": "category corrected from title",
+      "title": "Vibrating Cock Ring Male Prostate Massager Stimulator for Men APP Control Sex Toy for Couples Anal"
+    },
+    {
+      "id": "3256807108801482",
+      "from": "Clitoral & Suction Vibrators",
+      "to": "Prostate Massagers",
+      "reason": "category corrected from title",
+      "title": "10 Wiggling Anal Plug Butt Plug Prostate Massager Male Sex Toys for Men Sex Toy Anal Vibrator Adult"
+    },
+    {
+      "id": "3256807222466327",
+      "from": "Clitoral & Suction Vibrators",
+      "to": "Rabbit Vibrators",
+      "reason": "category corrected from title",
+      "title": "Rabbit Vibrator for Women G-Spot Stimulation"
+    },
+    {
+      "id": "3256808949869919",
+      "from": "Clitoral & Suction Vibrators",
+      "to": "Penis Rings",
+      "reason": "category corrected from title",
+      "title": "APP Control Rotation Anal Plug for Men Butt Plug Cock Ring Perineum Anal Vibrator Prostate Massager"
+    },
+    {
+      "id": "3256809808290751",
+      "from": "Clitoral & Suction Vibrators",
+      "to": "Prostate Massagers",
+      "reason": "category corrected from title",
+      "title": "APP Control Thrusting Prostate Massager for Men Telescopic Anal Vibrator for Gay Butt Plug Cock"
+    },
+    {
+      "id": "3256808720772922",
+      "from": "Clitoral & Suction Vibrators",
+      "to": "Penis Rings",
+      "reason": "category corrected from title",
+      "title": "Vibrating Anal Vibrator Prostate Massager Anal Plug Cock Ring for Men Butt Plug for Gay Penis Ring"
+    },
+    {
+      "id": "3256809591443522",
+      "from": "Clitoral & Suction Vibrators",
+      "to": "Prostate Massagers",
+      "reason": "category corrected from title",
+      "title": "Remote Control Prostate Massager for Men, Black Silicone Butt Plug"
+    },
+    {
+      "id": "3256809399861310",
+      "from": "Clitoral & Suction Vibrators",
+      "to": "Penis Rings",
+      "reason": "category corrected from title",
+      "title": "APP Control Butt Plug Cock Ring Vibrating Prostate Massager for Men Beginner Anal Vibrator Anal"
+    },
+    {
+      "id": "3256807212717284",
+      "from": "Clitoral & Suction Vibrators",
+      "to": "Penis Rings",
+      "reason": "category corrected from title",
+      "title": "4in1 Thrusting Vibrating Anal Vibrator Prostate Massager Cock Ring Anal Plug G Spot Massager Male"
+    },
+    {
+      "id": "3256809755140668",
+      "from": "Clitoral & Suction Vibrators",
+      "to": "Penis Rings",
+      "reason": "category corrected from title",
+      "title": "3 in 1 Anal Vibrator for Men Prostate Massager Male Vibrator Cock Ring Taint Stimulator Remote"
+    },
+    {
+      "id": "3256807635093409",
+      "from": "Clitoral & Suction Vibrators",
+      "to": "Prostate Massagers",
+      "reason": "category corrected from title",
+      "title": "APP Control Male Prostate Massager Butt Plug Anal Vibrator Tickling Prostate Stimulator Anal"
+    },
+    {
+      "id": "3256809548085167",
+      "from": "Clitoral & Suction Vibrators",
+      "to": "Prostate Massagers",
+      "reason": "category corrected from title",
+      "title": "Remote Control Prostate Massager with 7 Vibration Modes"
+    },
+    {
+      "id": "3256809380444246",
+      "from": "Clitoral & Suction Vibrators",
+      "to": "App-Controlled Toys",
+      "reason": "category corrected from title",
+      "title": "5IN1 Clitoris Vibrator with App Control"
+    },
+    {
+      "id": "3256809127176276",
+      "from": "Clitoral & Suction Vibrators",
+      "to": "Penis Rings",
+      "reason": "category corrected from title",
+      "title": "Prostate Massager Cock Ring Sex Toys for Men Vibrating Cock Ring Stimulator Remote Control Anal"
+    },
+    {
+      "id": "3256806798746780",
+      "from": "Clitoral & Suction Vibrators",
+      "to": "G-Spot Vibrators",
+      "reason": "category corrected from title",
+      "title": "Powerful Big Dildo Vibrator for Women G-spot Clitoral Stimulator 10 Modes Vaginal Massager Female"
+    },
+    {
+      "id": "3256809235628952",
+      "from": "Clitoral & Suction Vibrators",
+      "to": "G-Spot Vibrators",
+      "reason": "category corrected from title",
+      "title": "10 Modes Soft Silicone Vibrator Big Dildo Massager Female Masturbator for Couples G-spot Clitoral"
+    },
+    {
+      "id": "3256808127541035",
+      "from": "Clitoral & Suction Vibrators",
+      "to": "Penis Rings",
+      "reason": "category corrected from title",
+      "title": "Remote Control Dual Penis Ring Vibrator for Men Delay Time Prostate Massager Cock Rings Twisting"
+    },
+    {
+      "id": "3256809479951660",
+      "from": "Clitoral & Suction Vibrators",
+      "to": "Rabbit Vibrators",
+      "reason": "category corrected from title",
+      "title": "PulseAura 3-in-1 Rabbit Vibrator for Women"
+    },
+    {
+      "id": "3256812214516422",
+      "from": "Clitoral & Suction Vibrators",
+      "to": "Prostate Massagers",
+      "reason": "category corrected from title",
+      "title": "KUSHOR Wriggling Anal Vibrator Male Prostate Massager Vibrating Butt Plug with Remote Control Adult"
+    },
+    {
+      "id": "3256808016991079",
+      "from": "Clitoral & Suction Vibrators",
+      "to": "Prostate Massagers",
+      "reason": "category corrected from title",
+      "title": "Male Thrusting Vibartor Prostate Massager APP Control Vibrator for Men Delayed Ejaculation Cork"
+    },
+    {
+      "id": "3256806030949223",
+      "from": "Clitoral & Suction Vibrators",
+      "to": "Penis Rings",
+      "reason": "category corrected from title",
+      "title": "9 Wiggling Thrusting Beads Prostate Massager Vibrating Butt Plug with Penis Ring Vibrator Anal"
+    },
+    {
+      "id": "3256807391180746",
+      "from": "Clitoral & Suction Vibrators",
+      "to": "Penis Rings",
+      "reason": "category corrected from title",
+      "title": "Wireless Remote Cock Ring Vibrator for Men"
+    },
+    {
+      "id": "3256812504550907",
+      "from": "Clitoral & Suction Vibrators",
+      "to": "G-Spot Vibrators",
+      "reason": "category corrected from title",
+      "title": "SENSIVO 3 in 1 Tongue Licking Vibrator Couples Sex Toys for Women G Spot Dildo Stimulator Female"
+    },
+    {
+      "id": "3256811342402936",
+      "from": "Clitoral & Suction Vibrators",
+      "to": "Remote-Controlled Toys",
+      "reason": "category corrected from title",
+      "title": "Butterfly Vibrator Adult Women Sex Toy Remote Control Female Clitoral Stimulator Mini Wearable"
+    },
+    {
+      "id": "3256808107092192",
+      "from": "Wand Massagers",
+      "to": "G-Spot Vibrators",
+      "reason": "category corrected from title",
+      "title": "Powerful G-Spot Vibrator for Women"
+    },
+    {
+      "id": "3256804683029086",
+      "from": "Wand Massagers",
+      "to": "Realistic Dildos",
+      "reason": "category corrected from title",
+      "title": "Powerful Silicone Dildo Vibrator for Women USB Charge"
+    },
+    {
+      "id": "3256809356720777",
+      "from": "Bullet & Finger Vibrators",
+      "to": "G-Spot Vibrators",
+      "reason": "category corrected from title",
+      "title": "Rechargeable G-Spot Vibrator for Women - Red Silicone Sex Toy"
+    },
+    {
+      "id": "3256807272505849",
+      "from": "Wearable & Egg Vibrators",
+      "to": "App-Controlled Toys",
+      "reason": "category corrected from title",
+      "title": "Wireless Bluetooth G-Spot Vibrator for Women"
+    },
+    {
+      "id": "3256807299994476",
+      "from": "Thrusting Vibrators",
+      "to": "Remote-Controlled Toys",
+      "reason": "category corrected from title",
+      "title": "Realistic Silicone Dildo with Vibration & Remote Control"
+    },
+    {
+      "id": "3256807838259132",
+      "from": "Thrusting Vibrators",
+      "to": "Clitoral & Suction Vibrators",
+      "reason": "category corrected from title",
+      "title": "Rose-Sucking Vibrator for Women 3-in-1 G-Spot Anal Stimulator"
+    },
+    {
+      "id": "3256806811143481",
+      "from": "Thrusting Vibrators",
+      "to": "Remote-Controlled Toys",
+      "reason": "category corrected from title",
+      "title": "Realistic Remote Control Dildo with Vibration & Heating"
+    },
+    {
+      "id": "3256808778623627",
+      "from": "Thrusting Vibrators",
+      "to": "G-Spot Vibrators",
+      "reason": "category corrected from title",
+      "title": "Couple U Type Vibrator Sex Toys For Women Vagina Clitoris Stimulate Vibrator G-Spot Massage Female"
+    },
+    {
+      "id": "3256811718184652",
+      "from": "Thrusting Vibrators",
+      "to": "Remote-Controlled Toys",
+      "reason": "category corrected from title",
+      "title": "KUSHOR Black Silicone Anal Bead Vibrator with Remote Control"
+    },
+    {
+      "id": "2251832779688039",
+      "from": "Thrusting Vibrators",
+      "to": "Wand Massagers",
+      "reason": "category corrected from title",
+      "title": "Leten AV Magic Wand Vibrator 6 Speed USB Rechargeable"
+    },
+    {
+      "id": "3256808203052851",
+      "from": "Thrusting Vibrators",
+      "to": "G-Spot Vibrators",
+      "reason": "category corrected from title",
+      "title": "Powerful AV Vibrator for Women Nipple G spot Clitoris Stimulator Magic-Wand Dildo Female"
+    },
+    {
+      "id": "3256812196153256",
+      "from": "Thrusting Vibrators",
+      "to": "Strokers & Sleeves",
+      "reason": "category corrected from title",
+      "title": "KUSHOR Penis Vibrator Male Masturbator Realistic Lips & Tentacle Stimulation Stroker 360° Blowjob"
+    },
+    {
+      "id": "3256808100448174",
+      "from": "Thrusting Vibrators",
+      "to": "Rabbit Vibrators",
+      "reason": "category corrected from title",
+      "title": "Rabbit G Spot Vibrator Powerful Clitoris Stimulator Vagina Nipple Massage Female Masturbator Dildo"
+    },
+    {
+      "id": "3256811926384463",
+      "from": "Thrusting Vibrators",
+      "to": "Clitoral & Suction Vibrators",
+      "reason": "category corrected from title",
+      "title": "KUSHOR Sucking Vibrator Tapping Flapping Vibrator G Spot Clit Sucker Stimulator Vagina Massager"
+    },
+    {
+      "id": "3256811888238988",
+      "from": "Thrusting Vibrators",
+      "to": "Prostate Massagers",
+      "reason": "category corrected from title",
+      "title": "KUSHOR APP Control Male Prostate Massager Anal Vibrator Butt Plug Vibrating Rotating 360° Expanding"
+    },
+    {
+      "id": "3256804867244617",
+      "from": "Thrusting Vibrators",
+      "to": "Wand Massagers",
+      "reason": "category corrected from title",
+      "title": "Powerful Silicone Wand Vibrator with 3 Nozzles"
+    },
+    {
+      "id": "3256811871921073",
+      "from": "Thrusting Vibrators",
+      "to": "G-Spot Vibrators",
+      "reason": "category corrected from title",
+      "title": "Powerful Dildo Vibrator Sucking Vacuum Stimulator For Female G-Spot Clitoris Stimulator Vagina"
+    },
+    {
+      "id": "3256809207600368",
+      "from": "Thrusting Vibrators",
+      "to": "Butt Plugs",
+      "reason": "category corrected from title",
+      "title": "3 In 1 Dildo Rabbit Vibrator for Women G-Spot Orgasm Masturbator Anal Plug Clitoris Stimulator"
+    },
+    {
+      "id": "3256807823703477",
+      "from": "Realistic Dildos",
+      "to": "Strap-Ons & Harnesses",
+      "reason": "category corrected from title",
+      "title": "Realistic Strap-On Dildo for Women, Silicone G-Spot Vibrator"
+    },
+    {
+      "id": "3256808032020142",
+      "from": "Curved & G-Spot Dildos",
+      "to": "Prostate Massagers",
+      "reason": "category corrected from title",
+      "title": "Soft Realisti Anal Dildo Butt Plug Prostate Massager Adult Gay Anal Beads Stimulation G-spot"
+    },
+    {
+      "id": "3256808108276973",
+      "from": "Curved & G-Spot Dildos",
+      "to": "G-Spot Vibrators",
+      "reason": "category corrected from title",
+      "title": "Pink Snail Vibrator for G-Spot & Clit Stimulation"
+    },
+    {
+      "id": "3256809638043750",
+      "from": "Curved & G-Spot Dildos",
+      "to": "Double-Ended Dildos",
+      "reason": "category corrected from title",
+      "title": "Long Double Ended Dildo Lesbian Tools Realistic Penis Female Masturbator Fake Dick Vaginal Anal"
+    },
+    {
+      "id": "3256811960736498",
+      "from": "Glass & Metal Dildos",
+      "to": "Butt Plugs",
+      "reason": "category corrected from title",
+      "title": "Metal Anal Plug for Women Men Couples Butt Plug Butt Toy Dildo Adult Game Masturbator Anal Diamond"
+    },
+    {
+      "id": "3256807057998814",
+      "from": "Glass & Metal Dildos",
+      "to": "Prostate Massagers",
+      "reason": "category corrected from title",
+      "title": "3Size Stainless Steel Crystal Anal Plug Stimulator Anal Sex Toy Anal Trainer Prostate Massager"
+    },
+    {
+      "id": "3256806068874658",
+      "from": "Glass & Metal Dildos",
+      "to": "Butt Plugs",
+      "reason": "category corrected from title",
+      "title": "Crystal Glass Dildos Realistic Dildo Penis Glass Beads G-Spot Anal Butt Plug Erotic Sex toys for"
+    },
+    {
+      "id": "3256805091555217",
+      "from": "Glass & Metal Dildos",
+      "to": "Anal Beads",
+      "reason": "category corrected from title",
+      "title": "Small Size Metal Anal Beads Butt Plug Mini Rainbow Rose gold Butt Plug Crystal Jewelry Trainer Anal"
+    },
+    {
+      "id": "3256809487395322",
+      "from": "Double-Ended Dildos",
+      "to": "Realistic Dildos",
+      "reason": "category corrected from title",
+      "title": "Double Headed Silicone Dildo for G-Spot Anal Sex"
+    },
+    {
+      "id": "2255799869415198",
+      "from": "Double-Ended Dildos",
+      "to": "Anal Beads",
+      "reason": "category corrected from title",
+      "title": "Stainless Steel Double Large Butt Plug Fake Dildo G Spot Metal Anal Beads Plug P-spot Prostate"
+    },
+    {
+      "id": "2255800229543691",
+      "from": "Double-Ended Dildos",
+      "to": "Prostate Massagers",
+      "reason": "category corrected from title",
+      "title": "Heavy stainless steel double fake dildo G Spot wand anal beads butt plug metal prostate massager"
+    },
+    {
+      "id": "3256810087025805",
+      "from": "Anal Beads",
+      "to": "Butt Plugs",
+      "reason": "category corrected from title",
+      "title": "Soft Silicone Anal Plug with Suction Cup Beads for Men Women"
+    },
+    {
+      "id": "3256805698234054",
+      "from": "Anal Beads",
+      "to": "Prostate Massagers",
+      "reason": "category corrected from title",
+      "title": "Anal Butt Plug Dildo Beads Buttplug Long Dilator Dildo Prostate Massager Masturbators Adult Sexy"
+    },
+    {
+      "id": "3256810126678414",
+      "from": "Anal Beads",
+      "to": "Butt Plugs",
+      "reason": "category corrected from title",
+      "title": "Remote Control Anal Plug Vibrator for Men Women"
+    },
+    {
+      "id": "3256810306739271",
+      "from": "Prostate Massagers",
+      "to": "Butt Plugs",
+      "reason": "category corrected from title",
+      "title": "APP Control Vibrating Anal Plug for Men & Women"
+    },
+    {
+      "id": "3256811482279663",
+      "from": "Prostate Massagers",
+      "to": "Remote-Controlled Toys",
+      "reason": "category corrected from title",
+      "title": "KUSHOR Remote Control Anal Vibrator 360° Rotation"
+    },
+    {
+      "id": "3256807816780154",
+      "from": "Vibrating Anal Toys",
+      "to": "Remote-Controlled Toys",
+      "reason": "category corrected from title",
+      "title": "360° Rotating Anal Vibrator for Men, Wireless Remote Control, Medical Silicone"
+    },
+    {
+      "id": "3256810052023296",
+      "from": "Vibrating Anal Toys",
+      "to": "Butt Plugs",
+      "reason": "category corrected from title",
+      "title": "Banmardie Vibrating Anal Plug for Men Women"
+    },
+    {
+      "id": "3256808656928413",
+      "from": "Vibrating Anal Toys",
+      "to": "Prostate Massagers",
+      "reason": "category corrected from title",
+      "title": "Thrusting Anal Plug Vibrator Anal Beads Male Prostate Massager Telescopic Vibrating Butt Plug"
+    },
+    {
+      "id": "3256809260670976",
+      "from": "Vibrating Anal Toys",
+      "to": "Butt Plugs",
+      "reason": "category corrected from title",
+      "title": "Anal Plug Vibrator Remote Control Butt Plug 10 Speed Vibrating Safer Adult Products Masturbation"
+    },
+    {
+      "id": "3256812526889981",
+      "from": "Vibrating Anal Toys",
+      "to": "Prostate Massagers",
+      "reason": "category corrected from title",
+      "title": "3 in 1 Telescopic Expanding Anal Vibrator Butt Plug Prostate Massager App Control Anal Plug"
+    },
+    {
+      "id": "3256812168183887",
+      "from": "Strokers & Sleeves",
+      "to": "Thrusting Vibrators",
+      "reason": "category corrected from title",
+      "title": "KUSHOR Thrusting Male Masturbator Sucking Blowjob Machine Penis Training Vibrator Glans Stimulater"
+    },
+    {
+      "id": "3256812214842699",
+      "from": "Strokers & Sleeves",
+      "to": "Thrusting Vibrators",
+      "reason": "category corrected from title",
+      "title": "SENSIVO Thrusting Male Masturbator Sucking Blowjob Machine Penis Training Vibrator Glans Stimulater"
+    },
+    {
+      "id": "3256809336726586",
+      "from": "Strokers & Sleeves",
+      "to": "Penis Pumps",
+      "reason": "category corrected from title",
+      "title": "IPX7 Automatic Male Masterbator Cup with Sucking Rotating Modes Men Sex Toys Penis Pump Adult"
+    },
+    {
+      "id": "3256811398038365",
+      "from": "Automatic Masturbators",
+      "to": "Penis Pumps",
+      "reason": "category corrected from title",
+      "title": "Mens Automatic Masturbation Cup 3D Realistic Vaginal Penis Pump Trainer Pocket Pussy Blowjob Dicks"
+    },
+    {
+      "id": "3256811593572259",
+      "from": "Automatic Masturbators",
+      "to": "Penis Pumps",
+      "reason": "category corrected from title",
+      "title": "Automatic Male Masturbator 7 Thrusting Rotating Licking Sucking Sex Machines Penis Pump Adult Toys"
+    },
+    {
+      "id": "3256806189732963",
+      "from": "App-Controlled Toys",
+      "to": "Prostate Massagers",
+      "reason": "category corrected from title",
+      "title": "Anal Plug Vibrator 10 Speeds Butt Plug Prostate Vibrating Massager APP Remote Control Female"
+    },
+    {
+      "id": "3256808515898486",
+      "from": "App-Controlled Toys",
+      "to": "G-Spot Vibrators",
+      "reason": "category corrected from title",
+      "title": "Wireless APP Couples Vibrator Clitoris Stimulator for Women Female G-Spot Vagina Vibrating Massager"
+    },
+    {
+      "id": "3256808760092168",
+      "from": "App-Controlled Toys",
+      "to": "Penis Rings",
+      "reason": "category corrected from title",
+      "title": "APP Cock Ring Vibrator For Men Wireless Anal Beads Delay Ejaculation Prostate Massage Butt Plug"
+    },
+    {
+      "id": "3256802437860828",
+      "from": "Remote-Controlled Toys",
+      "to": "G-Spot Vibrators",
+      "reason": "category corrected from title",
+      "title": "Wireless G-Spot Vibrator for Women, Purple Silicone Clitoral Stimulator"
+    },
+    {
+      "id": "3256808655051301",
+      "from": "Couples Vibrators",
+      "to": "G-Spot Vibrators",
+      "reason": "category corrected from title",
+      "title": "3 IN 1 Mode Dildos Vibrator AV Machine Magic Love Wand Clitoris G Spot Stimulator Female Vagina"
+    },
+    {
+      "id": "3256809080488227",
+      "from": "Couples Vibrators",
+      "to": "Penis Rings",
+      "reason": "category corrected from title",
+      "title": "Remote Controlled Double Penetration Vibrator for Couple Anal Plug Vibrator with Penis Cock Ring"
+    },
+    {
+      "id": "3256807428285012",
+      "from": "Couples Vibrators",
+      "to": "Wand Massagers",
+      "reason": "category corrected from title",
+      "title": "Vibrator Magic Wand Female Clitoris Ctimulator Massager Finger Vibrator Sex Machine Vibrator"
+    },
+    {
+      "id": "3256806379034758",
+      "from": "Couples Vibrators",
+      "to": "Penis Rings",
+      "reason": "category corrected from title",
+      "title": "Couple Vibrating Cock Rings Wireless Remote Penis Ring Vibrator Vagina Stimulator Sex Toys For Men"
+    },
+    {
+      "id": "3256803253164035",
+      "from": "Intimacy Games & Kits",
+      "to": "Penis Rings",
+      "reason": "category corrected from title",
+      "title": "10/5Pcs Silicone Durable Penis Ring Adult Men Ejaculation Delay Cock Rubber Rings Penis Enlargement"
+    },
+    {
+      "id": "3256811413654581",
+      "from": "Intimacy Games & Kits",
+      "to": "Cuffs & Restraints",
+      "reason": "category corrected from title",
+      "title": "Bed Bondage Restraint Set Adjustable Wrist Ankle Cuffs Comfortable Couples Handcuffs Adult Sex SM"
+    },
+    {
+      "id": "3256807287404652",
+      "from": "Intimacy Games & Kits",
+      "to": "Strap-Ons & Harnesses",
+      "reason": "category corrected from title",
+      "title": "BDSM Sex Handcuffs Restraints Open Leg Ankle Cuffs SM Bondage Harness Bed Bandage Straps Slave Sex"
+    },
+    {
+      "id": "3256807917482820",
+      "from": "Intimacy Games & Kits",
+      "to": "Butt Plugs",
+      "reason": "category corrected from title",
+      "title": "Role-playing Sex Games, Men and Women Sex Toys,1pcs,BDSM Three Size Dog Tail Anal Plug, Animal Tail"
+    },
+    {
+      "id": "3256808356419170",
+      "from": "Intimacy Games & Kits",
+      "to": "Cuffs & Restraints",
+      "reason": "category corrected from title",
+      "title": "Bdsm Bondage Set Restraint Erotica Binding Sex Forced Split Leg Straps Neck Wrist SM Sex Toys for"
+    },
+    {
+      "id": "3256805456237198",
+      "from": "Intimacy Games & Kits",
+      "to": "Cuffs & Restraints",
+      "reason": "category corrected from title",
+      "title": "Erotic HandCuffs Mouth Gag BDSM Bondage Restraints Sex Toys for Couples Open Mouth Ball Backhand"
+    },
+    {
+      "id": "3256807954519742",
+      "from": "Intimacy Games & Kits",
+      "to": "Cuffs & Restraints",
+      "reason": "category corrected from title",
+      "title": "Sex Toy BDSM Kits Plush Bondage Set Handcuffs Sex Games Whip Gag Nipple Clamps Toys For Couples"
+    },
+    {
+      "id": "3256809007492886",
+      "from": "Intimacy Games & Kits",
+      "to": "Thrusting Vibrators",
+      "reason": "category corrected from title",
+      "title": "Realistic Dildos Sex Toys Telescopic Heating For Women Masturbation Sexy Adult Penetration Anal"
+    },
+    {
+      "id": "3256806103423374",
+      "from": "Intimacy Games & Kits",
+      "to": "Cuffs & Restraints",
+      "reason": "category corrected from title",
+      "title": "2pcs PU Leather Sex Handcuffs with Eye Mask Sex Toys for Couples Adult Games Bondage Restraints"
+    },
+    {
+      "id": "3256808274629509",
+      "from": "Intimacy Games & Kits",
+      "to": "Remote-Controlled Toys",
+      "reason": "category corrected from title",
+      "title": "Wireless Vibrator for Women with Remote Control"
+    },
+    {
+      "id": "3256810467176344",
+      "from": "Intimacy Games & Kits",
+      "to": "Cuffs & Restraints",
+      "reason": "category corrected from title",
+      "title": "Goods For Adults Set Sexy Leather Plush Handcuffs Blindfold Spanking Soft Whips Tying Cotton Rope"
+    },
+    {
+      "id": "3256808411210180",
+      "from": "Intimacy Games & Kits",
+      "to": "Strap-Ons & Harnesses",
+      "reason": "category corrected from title",
+      "title": "Strap-On Vibrating Dildo Adjustable Harness Vibrator with 10 Vibration Modes Wearable Harness Sex"
+    },
+    {
+      "id": "3256807582164086",
+      "from": "Intimacy Games & Kits",
+      "to": "Collars & Leashes",
+      "reason": "category corrected from title",
+      "title": "BDSM Back Handcuff Sex Toy Adjustable Neck Collar Backhandcuff Women SM Slave Erotic Adult Sex Game"
+    },
+    {
+      "id": "3256808888171935",
+      "from": "Intimacy Games & Kits",
+      "to": "Strap-Ons & Harnesses",
+      "reason": "category corrected from title",
+      "title": "Couples Harness Strap-on with 2 Vibrations Realistic Dildos for Anal G-spot Stimulation Prostate"
+    },
+    {
+      "id": "3256805841776253",
+      "from": "Intimacy Games & Kits",
+      "to": "Penis Rings",
+      "reason": "category corrected from title",
+      "title": "Electric Shock Cable /Wire/Line Electro to Connect Stimulation Penis Ring Anal Plug Nipple Clips"
+    },
+    {
+      "id": "3256804220522355",
+      "from": "Intimacy Games & Kits",
+      "to": "Butt Plugs",
+      "reason": "category corrected from title",
+      "title": "Sexshop Penis Enlarge Sleeve Lock Semen Anal Plug No Vibrators Erotic Sexy Toys For Men Womans"
+    },
+    {
+      "id": "3256806265871651",
+      "from": "Intimacy Games & Kits",
+      "to": "Strap-Ons & Harnesses",
+      "reason": "category corrected from title",
+      "title": "Punk Body Bondage Accessories Goth Girl Garter Set Women Sexy Harness Corset BDSM Lingerie Rave"
+    },
+    {
+      "id": "3256811771012574",
+      "from": "Intimacy Games & Kits",
+      "to": "Remote-Controlled Toys",
+      "reason": "category corrected from title",
+      "title": "Mini Remote Control Panties Vibrating Egg G-Spot Clitoral Toy Women Vagina Stimulator Masturbator"
+    },
+    {
+      "id": "3256807205344729",
+      "from": "Intimacy Games & Kits",
+      "to": "Cuffs & Restraints",
+      "reason": "category corrected from title",
+      "title": "BDSM Restraint Set Bondage Handcuffs & Ankle Fetish Cuffs Slave On The Bed Open Leg Flirt Sex Toys"
+    },
+    {
+      "id": "3256812569726398",
+      "from": "Intimacy Games & Kits",
+      "to": "Realistic Dildos",
+      "reason": "category corrected from title",
+      "title": "Noctilucent Monster Big Knot Dildo Huge Realistic Penis Monster Dick Anal Toys For Women Men"
+    },
+    {
+      "id": "3256809160816498",
+      "from": "Intimacy Games & Kits",
+      "to": "Cuffs & Restraints",
+      "reason": "category corrected from title",
+      "title": "Sexy leather BDSM plush bondage bundle set blindfold handcuffs whip sex toys for women Nipple clip"
+    },
+    {
+      "id": "3256809507788783",
+      "from": "Bondage Kits",
+      "to": "Cuffs & Restraints",
+      "reason": "category corrected from title",
+      "title": "Sex Toy Set Anal Hooks Handcuffs PU SM BDSM Bondage Anal plugs Neck Restraint Backhanded Couple"
+    },
+    {
+      "id": "2255800998016118",
+      "from": "Bondage Kits",
+      "to": "Cuffs & Restraints",
+      "reason": "category corrected from title",
+      "title": "Thierry 7 Colors Available Handcuffs Restraints Bondage Couples Adult Games Sex Toys for Women"
+    },
+    {
+      "id": "3256808780651082",
+      "from": "Bra & Panty Sets",
+      "to": "Rabbit Vibrators",
+      "reason": "category corrected from title",
+      "title": "MOYISU Rabbit Ear 32 38 AB Cup Sensual Lingerie Set | Pull-up Bra with Bow | Breathable French Lace"
+    },
+    {
+      "id": "3256809600049540",
+      "from": "Water-Based Lubricants",
+      "to": "Remote-Controlled Toys",
+      "reason": "category corrected from title",
+      "title": "Red Silicone G-Spot Vibrator with Remote Control"
+    },
+    {
+      "id": "3256812619666718",
+      "from": "Water-Based Lubricants",
+      "to": "Strap-Ons & Harnesses",
+      "reason": "category corrected from title",
+      "title": "Hands Free Dildo Chair Mount - Silicone Suction Cup Strap-On with Adjustable Straps for Riding"
+    },
+    {
+      "id": "3256809903963031",
+      "from": "Silicone Lubricants",
+      "to": "Water-Based Lubricants",
+      "reason": "category corrected from title",
+      "title": "120ml Water-Based Adult Sexual Lubricant Silicone Human Liquid Personal Product for Couples"
+    },
+    {
+      "id": "3256809748164054",
+      "from": "Silicone Lubricants",
+      "to": "Water-Based Lubricants",
+      "reason": "category corrected from title",
+      "title": "Sex Lube Anal Lubricant Silicone-Based & Water-Based Safe Personal Intimate Semen Lubrication Sexy"
+    },
+    {
+      "id": "3256809870577082",
+      "from": "Silicone Lubricants",
+      "to": "Water-Based Lubricants",
+      "reason": "category corrected from title",
+      "title": "Sex Lube Silicone-Based Semen Anal Lubricant Water-Based Safe Personal Intimate Lubrication Sexy"
+    },
+    {
+      "id": "3256805291437855",
+      "from": "Toy Cleaners",
+      "to": "Butt Plugs",
+      "reason": "category corrected from title",
+      "title": "7 Holes Metal Anal Washer Nozzles Butt Plug for Women Vaginal Shower Men Anus Cleaner Enema Douche"
+    },
+    {
+      "id": "3256809280407315",
+      "from": "Toy Cleaners",
+      "to": "Butt Plugs",
+      "reason": "category corrected from title",
+      "title": "Douche Enema Shower Cleaning Set Anal Plug Dildo Beads Anal Enema Cleaning Butt Plug Gay Sex Toy"
+    },
+    {
+      "id": "3256809804744328",
+      "from": "Clitoral & Suction Vibrators",
+      "to": "G-Spot Vibrators",
+      "reason": "category corrected from title",
+      "title": "Rotating Heating AV Vibrator for Women G-Spot Stimulator"
+    },
+    {
+      "id": "3256810323003246",
+      "from": "Clitoral & Suction Vibrators",
+      "to": "Rabbit Vibrators",
+      "reason": "category corrected from title",
+      "title": "Blue Bunny Rabbit Vibrator Dual Motor Quiet Clitoral Massager"
+    },
+    {
+      "id": "3256809427970928",
+      "from": "G-Spot Vibrators",
+      "to": "Rabbit Vibrators",
+      "reason": "category corrected from title",
+      "title": "Luna Bloom Rabbit Vibrator Triple Stimulator Purple"
+    },
+    {
+      "id": "3256807702867861",
+      "from": "Wand Massagers",
+      "to": "Clitoral & Suction Vibrators",
+      "reason": "category corrected from title",
+      "title": "3-in-1 Clitoral Sucking Vibrator for Women"
+    },
+    {
+      "id": "3256812547123563",
+      "from": "Wand Massagers",
+      "to": "G-Spot Vibrators",
+      "reason": "category corrected from title",
+      "title": "Powerful Vibrator Dildos Wand for Women 10 Modes Clitoris Stimulator G Spot Vagina Massager Female"
+    },
+    {
+      "id": "3256810191942994",
+      "from": "Bullet & Finger Vibrators",
+      "to": "G-Spot Vibrators",
+      "reason": "category corrected from title",
+      "title": "G-spot Vibrator Vagina Massager Wholesale Realistic Finger Flapping Clit Stimulator Heating"
+    },
+    {
+      "id": "3256812597626421",
+      "from": "Bullet & Finger Vibrators",
+      "to": "G-Spot Vibrators",
+      "reason": "category corrected from title",
+      "title": "Fast Orgasm G Spot AV Vibrator for Women Finger Bullet Vibrators Nipple Clitoris Anal Stimulator"
+    },
+    {
+      "id": "3256806403788732",
+      "from": "Realistic Dildos",
+      "to": "Thrusting Vibrators",
+      "reason": "category corrected from title",
+      "title": "Heating Telescopic Dildo Vibrator 21.5cm Silicone"
+    },
+    {
+      "id": "3256811704102956",
+      "from": "Curved & G-Spot Dildos",
+      "to": "Remote-Controlled Toys",
+      "reason": "category corrected from title",
+      "title": "Dildo for Women Automatic Thrusting Vibration Cushion Remote Control Licking Anal G-Spot"
+    },
+    {
+      "id": "3256812997141380",
+      "from": "Curved & G-Spot Dildos",
+      "to": "Realistic Dildos",
+      "reason": "category corrected from title",
+      "title": "Realistic Dildo with Suction Cup Huge Dildos Adult Sex Toys for Woman Men Fake Dick Big Penis"
+    },
+    {
+      "id": "3256807286066965",
+      "from": "Glass & Metal Dildos",
+      "to": "Butt Plugs",
+      "reason": "category corrected from title",
+      "title": "Dildo Sex Toys Penetration Vibrator Metal Anal Plugs Stainless Steel Butt Plug Remote Control"
+    },
+    {
+      "id": "3256810401337347",
+      "from": "Double-Ended Dildos",
+      "to": "Prostate Massagers",
+      "reason": "category corrected from title",
+      "title": "Stainless Steel Double Dildo Anal Beads Butt Plug Metal G Spot Anal Plug Prostate Massager Fake"
+    },
+    {
+      "id": "3256810582627763",
+      "from": "Double-Ended Dildos",
+      "to": "Butt Plugs",
+      "reason": "category corrected from title",
+      "title": "Jelly Blue Dildos Penis U Shape Double Head Dildo Soft Silicone Vagina Anus Massager Anal Plug Gay"
+    },
+    {
+      "id": "3256807136247550",
+      "from": "Anal Beads",
+      "to": "Prostate Massagers",
+      "reason": "category corrected from title",
+      "title": "Anal Plug Super Big Long Prostate Massage 9cm Huge Bedas Sex Toys For Men/Women Vaginal/Anus Large"
+    },
+    {
+      "id": "3256811690244456",
+      "from": "Anal Beads",
+      "to": "Butt Plugs",
+      "reason": "category corrected from title",
+      "title": "Egg Anal Plug Anal Dilation Soft Silicone Butt Plug Sex Toys for Women Men Anal Dildos Huge Beads"
+    },
+    {
+      "id": "3256812575454463",
+      "from": "Vibrating Anal Toys",
+      "to": "Prostate Massagers",
+      "reason": "category corrected from title",
+      "title": "Long and Huge Inflatable Anal Dildos Sex Toys BDSM 18+ Rectum Dilation Prostate Massage Silicone"
+    },
+    {
+      "id": "3256812388805102",
+      "from": "Vibrating Anal Toys",
+      "to": "Prostate Massagers",
+      "reason": "category corrected from title",
+      "title": "KUSHOR Thrusting Male Prostate Massager Anal Vibrator Remote Control Vibrating Butt Plug with"
+    },
+    {
+      "id": "3256807838493907",
+      "from": "Vibrating Anal Toys",
+      "to": "Penis Rings",
+      "reason": "category corrected from title",
+      "title": "Cock Ring Prostate Vibrator for Men"
+    },
+    {
+      "id": "3256812828669674",
+      "from": "Vibrating Anal Toys",
+      "to": "G-Spot Vibrators",
+      "reason": "category corrected from title",
+      "title": "Women Dildo AV Vibrator Dual Head Vibration Clit G-spot Stimulator Massager Vaginal Anal"
+    },
+    {
+      "id": "3256812235739754",
+      "from": "Automatic Masturbators",
+      "to": "Thrusting Vibrators",
+      "reason": "category corrected from title",
+      "title": "Thrusting Male Masturbator Sucking Blowjob Machine Penis Training Vibrator Glans Stimulater Male"
+    },
+    {
+      "id": "3256811344022510",
+      "from": "App-Controlled Toys",
+      "to": "Bullet & Finger Vibrators",
+      "reason": "category corrected from title",
+      "title": "Rechargeable Bullet Vibrator for Women, 7 Modes, IPX6 Waterproof"
+    },
+    {
+      "id": "3256802472199909",
+      "from": "Remote-Controlled Toys",
+      "to": "App-Controlled Toys",
+      "reason": "category corrected from title",
+      "title": "FREDORCH F21S/F22 Sex Machine with App Control"
+    },
+    {
+      "id": "3256810514441451",
+      "from": "Remote-Controlled Toys",
+      "to": "App-Controlled Toys",
+      "reason": "category corrected from title",
+      "title": "Electric Thong Panty Vibrator APP Control Clitoris Stimulation Adult Toys Novelties Vibrating Love"
+    },
+    {
+      "id": "2251832851512623",
+      "from": "Couples Vibrators",
+      "to": "Bullet & Finger Vibrators",
+      "reason": "category corrected from title",
+      "title": "Mini Bullet Vibrator for Women 10 Speed Clitoris Stimulator Dildo Vibrator Erotic Toys for Woman"
+    },
+    {
+      "id": "3256810537434825",
+      "from": "Couples Vibrators",
+      "to": "Penis Rings",
+      "reason": "category corrected from title",
+      "title": "Wearable Panty Vibrator 10-Frequency Vibration with Penis Ring Clitoral Stimulator G-Spot Anal"
+    },
+    {
+      "id": "3256808498756215",
+      "from": "Couples Vibrators",
+      "to": "Strap-Ons & Harnesses",
+      "reason": "category corrected from title",
+      "title": "Double Penetration Cock Ring Anal Plug Dildo Vibrating Butt Plug Vibrator For Men Strap On Penis"
+    },
+    {
+      "id": "3256809487613207",
+      "from": "Intimacy Games & Kits",
+      "to": "Strap-Ons & Harnesses",
+      "reason": "category corrected from title",
+      "title": "Leather BDSM Kit Handcuffs Sex Toys Games For Couples Body Harness Cuffs Bondage Straps Erotic"
+    },
+    {
+      "id": "3256809696145121",
+      "from": "Intimacy Games & Kits",
+      "to": "Cuffs & Restraints",
+      "reason": "category corrected from title",
+      "title": "6PCS BDSM Bondage Set White Maid Role Play Restraints Kit SM Fetish Toys Handcuff Slave Blindfold"
+    },
+    {
+      "id": "3256807244723421",
+      "from": "Intimacy Games & Kits",
+      "to": "Cuffs & Restraints",
+      "reason": "category corrected from title",
+      "title": "BDSM Set Sexy Handcuffs Eye Blinder Kit Soft Adjust Neck Restraint Backhandcuffs Blindfold Sex Toy"
+    },
+    {
+      "id": "3256813001081302",
+      "from": "Intimacy Games & Kits",
+      "to": "Cuffs & Restraints",
+      "reason": "category corrected from title",
+      "title": "Bdsm Collar Mouth Plug Anal Hook Bondage Kit Flirt Adults Games Sex Handcuffs Anal Hook Adjustable"
+    },
+    {
+      "id": "3256813146862884",
+      "from": "Intimacy Games & Kits",
+      "to": "Cuffs & Restraints",
+      "reason": "category corrected from title",
+      "title": "Bed Restraint Kit Under Mattress Adjustable Wrist Ankles Cuffs Bondage Straps Tie Downs SM Games"
+    },
+    {
+      "id": "3256811653582965",
+      "from": "Paddles & Ticklers",
+      "to": "Cuffs & Restraints",
+      "reason": "category corrected from title",
+      "title": "For Women And Couple Adult Sex Toys Sex Feather Tickle With Different Colors Bondage Restraint"
+    },
+    {
+      "id": "3256806538334974",
+      "from": "Collars & Leashes",
+      "to": "Cuffs & Restraints",
+      "reason": "category corrected from title",
+      "title": "Decopunk New Hot Fashion PU Leather Wrist Handcuffs Ankle Shackles Adjustable Restraint Sex Cuff"
+    },
+    {
+      "id": "3256809226447156",
+      "from": "Collars & Leashes",
+      "to": "Cuffs & Restraints",
+      "reason": "category corrected from title",
+      "title": "Couple Femdom Handcuffs Ankle Cuffs SM Bondage Alternative Bondage Buckle Handcuffs Set Sex Toys"
+    },
+    {
+      "id": "3256808484708100",
+      "from": "Bondage Kits",
+      "to": "Strap-Ons & Harnesses",
+      "reason": "category corrected from title",
+      "title": "Female BDSM Handcuff Restraint Open Leg Bar Spreader Sex Toy SM Slave Adult Sex Game Harness Neck"
+    },
+    {
+      "id": "3256808907880637",
+      "from": "Bondage Kits",
+      "to": "Cuffs & Restraints",
+      "reason": "category corrected from title",
+      "title": "BDSM Handcuffs Leg Restraint SM Bondage Gear Sex Toys Sexy Adult Female Open Thigh Bar Spreader"
+    },
+    {
+      "id": "3256804902538541",
+      "from": "Bondage Kits",
+      "to": "Cuffs & Restraints",
+      "reason": "category corrected from title",
+      "title": "Adult Games Silicone Lips O Ring Open Mouth Gag Oral Fetish Obedient Slave BDSM Bondage Restraints"
+    }
+  ],
+  "exclusions": [
+    {
+      "id": "3256808612444949",
+      "title": "3-in-1 G-Spot Vibrator for Women, Dual Motor, Silent",
+      "category": "Thrusting Vibrators",
+      "reason": "unavailable or unverified destination shipping"
+    },
+    {
+      "id": "3256809777662257",
+      "title": "Long Dildo Vibrators for Women Heating Telescopic Machine Sex Toys Super Big Dick Large Realistic",
+      "category": "Thrusting Vibrators",
+      "reason": "unavailable or unverified destination shipping"
+    },
+    {
+      "id": "3256809014697115",
+      "title": "YUKUI Silicone Masturbation Cup with Battery",
+      "category": "Automatic Masturbators",
+      "reason": "duplicate listing by primary image or normalized title",
+      "kept_id": "3256811398038365"
+    },
+    {
+      "id": "3256807278039450",
+      "title": "Permanent Thickening Formula for Men Penis Enlargement Oil Safe Size Enhancement No Side Effects",
+      "category": "Penis Pumps",
+      "reason": "unsupported medical or efficacy claim"
+    },
+    {
+      "id": "3256808026374010",
+      "title": "Electric Manual Vacuum Pump Penis Pump/Anal Pump for Adult Negative Pressure Exercise Suction",
+      "category": "Penis Pumps",
+      "reason": "duplicate listing by primary image or normalized title",
+      "kept_id": "3256808366231559"
+    },
+    {
+      "id": "3256807043150608",
+      "title": "Penis Pump Enlargement Vacuum Dick Extender Men Sex Toy Increase Length Enlarger Male Train Erotic",
+      "category": "Penis Pumps",
+      "reason": "duplicate listing by primary image or normalized title",
+      "kept_id": "3256812131301679"
+    },
+    {
+      "id": "3256812122939311",
+      "title": "Acrylic Vacuum Cylinder Replacement Set for Men, Clear Manual Pump Tubes Extender Trainer Adult",
+      "category": "Penis Pumps",
+      "reason": "duplicate listing by primary image or normalized title",
+      "kept_id": "3256807193881194"
+    },
+    {
+      "id": "3256810410070825",
+      "title": "Penis Pump Manual Penis Enlarger Sex Toy For Men Acrylic Vacuum Pump Male Masturbation Penis",
+      "category": "Penis Pumps",
+      "reason": "duplicate listing by primary image or normalized title",
+      "kept_id": "3256808461382420"
+    },
+    {
+      "id": "3256807309717583",
+      "title": "Acrylic Penis Pump Accessories Vacuum Penis Enlargement Device Masturbation Vacuum Pump Flange Pump",
+      "category": "Penis Pumps",
+      "reason": "duplicate listing by primary image or normalized title",
+      "kept_id": "3256809000124183"
+    },
+    {
+      "id": "3256807272505849",
+      "title": "Wireless Bluetooth G-Spot Vibrator for Women",
+      "category": "App-Controlled Toys",
+      "reason": "duplicate listing; stronger seller sales retained",
+      "kept_id": "3256805362218935"
+    },
+    {
+      "id": "3256809615790913",
+      "title": "Plants VS Zombies 2-Player Tabletop Shooting Battle Game, Interactive Family Educational Toy",
+      "category": "Intimacy Games & Kits",
+      "reason": "off-category general merchandise"
+    },
+    {
+      "id": "3256807781201199",
+      "title": "Kids Space Logical Thinking Board Game Matching Puzzle Party Memory Games for Children Interactive",
+      "category": "Intimacy Games & Kits",
+      "reason": "off-category general merchandise"
+    },
+    {
+      "id": "3256812125016190",
+      "title": "Party Games Magnetic Stones Game Interactive Magnet Board Strategy Game for Family Kids Adults High",
+      "category": "Intimacy Games & Kits",
+      "reason": "off-category general merchandise"
+    },
+    {
+      "id": "3256813016329508",
+      "title": "Sexy Lingerie Red Christmas Cosplay Costumes Crotchless Bodysuit Woman Underwear Cosplay",
+      "category": "Intimacy Games & Kits",
+      "reason": "off-category general merchandise"
+    },
+    {
+      "id": "3256812669023706",
+      "title": "Green Daisy Floral Lace Sheer Mesh Babydoll Lingerie Set Slip Nightdress With Matching Thong Women",
+      "category": "Bodysuits & Teddies",
+      "reason": "off-category general merchandise"
+    },
+    {
+      "id": "3256808633544786",
+      "title": "Red Lace Babydoll Set Women Sexy Lingerie",
+      "category": "Babydolls & Chemises",
+      "reason": "off-category general merchandise"
+    },
+    {
+      "id": "3256805268418881",
+      "title": "Hot Women Sexy Erotic Sling Lingerie Nightwear Robe Babydoll Attractive Sexi Sleepwear Charming",
+      "category": "Babydolls & Chemises",
+      "reason": "off-category general merchandise"
+    },
+    {
+      "id": "3256804099881412",
+      "title": "Lingerie Women's Sexy Lingerie Nurse Cosplay Uniform Costume Costume Teddy Babydoll Exotic Costume",
+      "category": "Roleplay Lingerie",
+      "reason": "off-category general merchandise"
+    },
+    {
+      "id": "3256808460372002",
+      "title": "Sexy Lingerie Woman Erotic Pajamas Lace Lingerie Sex Clothes Babydoll Erotic Transparent Dress",
+      "category": "Roleplay Lingerie",
+      "reason": "off-category general merchandise"
+    },
+    {
+      "id": "3256807979790385",
+      "title": "Men’s Penis Growth and Thickening Oil Enhance Erection Increase Size Promote Blood Flow Delayed",
+      "category": "Water-Based Lubricants",
+      "reason": "unsupported medical or efficacy claim"
+    },
+    {
+      "id": "3256807979754469",
+      "title": "Men’s Growth and Thickening Oil for Penis Enlargement Boost Stamina Strengthen Erection Maximize",
+      "category": "Water-Based Lubricants",
+      "reason": "unverified medical product"
+    },
+    {
+      "id": "2251832636299773",
+      "title": "Peineili Sex Delay Spray for Men Erection Cream Male External Use Premature Ejaculation Prolong 60",
+      "category": "Water-Based Lubricants",
+      "reason": "unsupported medical or efficacy claim"
+    },
+    {
+      "id": "3256808153672195",
+      "title": "Penis Enlargement Oil 100% Oil Base 18+ Unscented",
+      "category": "Water-Based Lubricants",
+      "reason": "unsupported medical or efficacy claim"
+    },
+    {
+      "id": "3256808633258135",
+      "title": "8Best Sellers Essential Oil Big Dick Male Penis Enlargement Oil Increase Size Erection Product",
+      "category": "Water-Based Lubricants",
+      "reason": "unsupported medical or efficacy claim"
+    },
+    {
+      "id": "3256808113920810",
+      "title": "Men’s Penis Growth and Increase Penis Size, Girth & Enhance Erection",
+      "category": "Water-Based Lubricants",
+      "reason": "unsupported medical or efficacy claim"
+    },
+    {
+      "id": "3256808043524920",
+      "title": "Penis Enlargment Oil Growth Man Big Dick Liquid Male Cock Enhancement Sex Delay Men Health Care",
+      "category": "Water-Based Lubricants",
+      "reason": "duplicate listing by primary image or normalized title",
+      "kept_id": "3256808375400916"
+    },
+    {
+      "id": "3256807978086112",
+      "title": "PAQIN Penis Thickening Oil 100000015 10PCS Fragrant Lubricant",
+      "category": "Water-Based Lubricants",
+      "reason": "unsupported medical or efficacy claim"
+    },
+    {
+      "id": "3256810346970908",
+      "title": "Best Sellers Penis Increase Thickening Es | Water-Based Lubricants",
+      "category": "Water-Based Lubricants",
+      "reason": "no reliable USD supplier offer price in HTML"
+    },
+    {
+      "id": "3256807982097106",
+      "title": "Increase Penis Oils Penis Enlargment Oil Growth Man Big Dick Liquid Male Cock Enhancement Sex Delay",
+      "category": "Water-Based Lubricants",
+      "reason": "duplicate listing by primary image or normalized title",
+      "kept_id": "3256809401367568"
+    },
+    {
+      "id": "3256803990798699",
+      "title": "Big Penis Strong Man Penis Enlargement Cream Natural Herbal Maca Ointment For Bigger Thicker Longer",
+      "category": "Water-Based Lubricants",
+      "reason": "unverified medical product"
+    },
+    {
+      "id": "3256807752200114",
+      "title": "Men Massage Oil for Sex -Sexual Enhancement Erection Cream Penisgrowth Oil Longer Thicker",
+      "category": "Water-Based Lubricants",
+      "reason": "unsupported medical or efficacy claim"
+    },
+    {
+      "id": "3256810212768882",
+      "title": "Lots White Self Adhesive Seal Courier Bags Express Mail Envelope Storage Mailing Plastic Packaging",
+      "category": "Toy Storage",
+      "reason": "off-fit generic storage product"
+    },
+    {
+      "id": "3256808365012595",
+      "title": "Transparent Mesh Zipper Toy Storage Bag - Large Capacity Puzzle and Block Organizer, Ideal for Toy",
+      "category": "Toy Storage",
+      "reason": "off-fit generic storage product"
+    },
+    {
+      "id": "3256811958007283",
+      "title": "Toy Storage Mesh Bags with Handle Clear Zipper Pouch Organizer for Kids Puzzle Building Blocks Game",
+      "category": "Toy Storage",
+      "reason": "off-fit generic storage product"
+    },
+    {
+      "id": "3256806160533888",
+      "title": "Bear Pacifier Bag Baby Soother Silicone Dust Organiser Bag Portable Baby Pacifier Chain Bag",
+      "category": "Toy Storage",
+      "reason": "off-fit generic storage product"
+    },
+    {
+      "id": "3256808117604506",
+      "title": "Foldable Storage Box with Clear Door - Spacious, Durable, and Easy-to-Assemble - Ideal for",
+      "category": "Toy Storage",
+      "reason": "off-fit generic storage product"
+    },
+    {
+      "id": "3256807871221084",
+      "title": "Mesh Zipper Pouch A4 A5 A6 Storage Bags 5PCS",
+      "category": "Toy Storage",
+      "reason": "off-fit generic storage product"
+    },
+    {
+      "id": "3256810390340054",
+      "title": "Christmas Tree Storage Bag, Fits 4FT to 9FT Artificial Trees, Waterproof Xmas Storage Box with",
+      "category": "Toy Storage",
+      "reason": "off-fit generic storage product"
+    },
+    {
+      "id": "3256810497948060",
+      "title": "Waterproof Zippered Toy Storage Bag, Transparent PVC Travel Pouch for Sand Beach Puzzles, Cosmetic",
+      "category": "Toy Storage",
+      "reason": "off-fit generic storage product"
+    },
+    {
+      "id": "3256809503997685",
+      "title": "Protable Beach Bag Anti-sand Net for Kids Beach Toy Towel Storage Mesh Travel Large Capacity Toy",
+      "category": "Toy Storage",
+      "reason": "off-fit generic storage product"
+    },
+    {
+      "id": "3256810377113454",
+      "title": "Multi Colors 1PC Custom Baby Pacifier Storage Bag Food Grade Silicone Star Shape Cute Pacifier Bag",
+      "category": "Toy Storage",
+      "reason": "off-fit generic storage product"
+    },
+    {
+      "id": "3256811611946868",
+      "title": "1/3/6PCS Foldable Clothes Storage Bag Large Capacity Blanket Storage Bag Storage Containers for",
+      "category": "Toy Storage",
+      "reason": "off-fit generic storage product"
+    },
+    {
+      "id": "3256812285060799",
+      "title": "222 243 277Threadlocker Screw Glue Thread Locking Agent Anaerobic Adhesive Quickly Cured",
+      "category": "Toy Storage",
+      "reason": "off-fit generic storage product"
+    },
+    {
+      "id": "3256812353477962",
+      "title": "2pcs Thickened Vacuum Compression Bag, Transparent Quilt Vacuum Bag , Household Clothing Storage",
+      "category": "Toy Storage",
+      "reason": "off-fit generic storage product"
+    },
+    {
+      "id": "3256812996851727",
+      "title": "B7000 Strong Adhesive, Jewelry Glue, Multi-Purpose Adhesive for DIY Crafts, Phone Screen Repair",
+      "category": "Toy Storage",
+      "reason": "off-fit generic storage product"
+    },
+    {
+      "id": "3256813188586704",
+      "title": "Kawaii Blue Cute Doll Gift Bag Non woven Multifunctional Storage Handbag Dust Bag Bear, Soothing",
+      "category": "Toy Storage",
+      "reason": "off-fit generic storage product"
+    },
+    {
+      "id": "3256808178331629",
+      "title": "5PCS A3/A4/A5/A6 Mesh Zipper Pouch Document Bag Waterproof Zip File Folders Pencil Case Storage",
+      "category": "Toy Storage",
+      "reason": "off-fit generic storage product"
+    },
+    {
+      "id": "3256812092967445",
+      "title": "3pcs/Set Kawaii HelloKitty Storage Bag Cute Cartoon Portable Shoes Socks Clothes Travel Home",
+      "category": "Toy Storage",
+      "reason": "off-fit generic storage product"
+    },
+    {
+      "id": "3256809308734178",
+      "title": "3-Compartment Shower Mesh Storage Bag , Bathtub Multi-Purpose Storage Rack, Bathroom Net Storage",
+      "category": "Toy Storage",
+      "reason": "off-fit generic storage product"
+    },
+    {
+      "id": "3256804708746833",
+      "title": "10M Honeycomb Cushioning Wrap Roll for Moving Shipping Packaging Gifts Recyclable Honeycomb Paper",
+      "category": "Toy Storage",
+      "reason": "off-fit generic storage product"
+    },
+    {
+      "id": "3256812644531661",
+      "title": "1000-100Pcs OPP Self Adhesive Clear Plastic Bag Packaging Sealing Cellophane Bag For Jewelry",
+      "category": "Toy Storage",
+      "reason": "off-fit generic storage product"
+    },
+    {
+      "id": "3256810515724613",
+      "title": "Thickened Comfortable Warm Small Cat Sleeping Cushion Skin-friendly Cute Winter Medium Dog Sofa Mat",
+      "category": "Toy Storage",
+      "reason": "off-fit generic storage product"
+    },
+    {
+      "id": "3256809377015807",
+      "title": "Waterproof Men Comestic Storage Bag High Capacity Nylon Travel Toiletry Organizer Hanging Women",
+      "category": "Toy Storage",
+      "reason": "off-fit generic storage product"
+    },
+    {
+      "id": "3256811688412448",
+      "title": "10 pcs 1.5 thick51mm 63mm 76mm OD Sanitary Butt Weld 45 Degree Elbow Bend Pipe 304 stainless steel",
+      "category": "Toy Storage",
+      "reason": "off-fit generic storage product"
+    },
+    {
+      "id": "3256812961743652",
+      "title": "Cute 10cm Doll Display Bag Zipper Closure Kawaii Clear Window Storage Pouch Charming Sweet",
+      "category": "Toy Storage",
+      "reason": "off-fit generic storage product"
+    },
+    {
+      "id": "3256812214042409",
+      "title": "8L 40L 70L Waterproof Dry Sack Storage Bag Portable Travel Carrying Pouch for Swimming Boating",
+      "category": "Toy Storage",
+      "reason": "off-fit generic storage product"
+    },
+    {
+      "id": "3256810505757407",
+      "title": "Kawaii Cartoon Strawberry Plush Transparent Bag PVC Doll Storage Case Green Apple Decoration Cute",
+      "category": "Toy Storage",
+      "reason": "off-fit generic storage product"
+    },
+    {
+      "id": "3256810007085179",
+      "title": "Christmas Pet Santa Hat Red Plush Soft Holiday Cap for Dogs and Cats Festive Party Costume",
+      "category": "Toy Storage",
+      "reason": "off-fit generic storage product"
+    },
+    {
+      "id": "3256810498860286",
+      "title": "LUSQI Christmas Tree Storage Bag For 7.5-9ft Trees Multifunctional Storage Bag Waterproof Red Green",
+      "category": "Toy Storage",
+      "reason": "off-fit generic storage product"
+    },
+    {
+      "id": "3256810530873108",
+      "title": "1PC Christmas Tree Storage Bag, Large Foldable Quilt Clothes Storage Bag, Bedroom Dormitory",
+      "category": "Toy Storage",
+      "reason": "off-fit generic storage product"
+    },
+    {
+      "id": "3256804063353658",
+      "title": "Soft Angora Stretch Knitted Wrap Newborn Photography Props Baby Swaddle Blanket Jersey Fuzzy Wrap",
+      "category": "Toy Storage",
+      "reason": "off-fit generic storage product"
+    },
+    {
+      "id": "3256812536575154",
+      "title": "6pcs Large Storage Organizer Bags - Multi-layer Striped Design, Durable Polyester Material",
+      "category": "Toy Storage",
+      "reason": "off-fit generic storage product"
+    },
+    {
+      "id": "3256812755865041",
+      "title": "4 PCS Foldable Bed Sheet Storage Bag Large Capacity for Blankets, Bedding, down Comforters",
+      "category": "Toy Storage",
+      "reason": "off-fit generic storage product"
+    },
+    {
+      "id": "3256809854247318",
+      "title": "LUSQI Christmas Tree Storage Bag Suitable For 9ft Artificial Trees Heavy-Duty Foldable Waterproof",
+      "category": "Toy Storage",
+      "reason": "off-fit generic storage product"
+    },
+    {
+      "id": "3256806038885777",
+      "title": "Glass Anal Butt Plug Christmas Gift G-spot Anal Masturbating Clear Sleek Candy Cane Dildo Christmas",
+      "category": "Glass & Metal Dildos",
+      "reason": "off-category general merchandise"
+    },
+    {
+      "id": "3256806400629935",
+      "title": "1PC Erotic Bdsm Feather Tickled Whip Bondage Punish Fetish Leather Spanking Paddle Play Flogger",
+      "category": "Paddles & Ticklers",
+      "reason": "duplicate listing by primary image or normalized title",
+      "kept_id": "3256806375517216"
+    },
+    {
+      "id": "3256810493421100",
+      "title": "Sexy Side Hollow Out Lingerie Babydoll Underwear Chemises Teddies Sleepwear Hot Sexy Dress costume",
+      "category": "Bodysuits & Teddies",
+      "reason": "off-category general merchandise"
+    },
+    {
+      "id": "3256809699994824",
+      "title": "Women Lace Bodysuit Deep V Open Bra Teddy Lingerie Set, Women Babydoll Sleepwear Hollow‑out",
+      "category": "Bodysuits & Teddies",
+      "reason": "off-category general merchandise"
+    }
+  ],
+  "color_observations": 42,
+  "size_observations": 26,
+  "media_assets_provided": 0,
+  "media_urls_requiring_server_fetch": 2365,
+  "evidence_limitations": [
+    "HTML ZIP archives contain no image binaries; visual image similarity cannot be independently established. URL identity and normalized titles were used for duplicate checks.",
+    "Shipping costs were extracted from the product-specific .dynamic-shipping element; quoted shipping and estimated delivery can change by destination and time.",
+    "No reliable purchasable color/size variant matrix could be reconstructed. Supplier-country origin selectors are not product variants. Product properties are represented as optional text attributes.",
+    "No runtime Bagisto database was provided; category ID mapping and import are checked at deployment.",
+    "Imported product source price is HTML Schema.org offer price, not a verified wholesale invoice."
+  ],
+  "free_shipping_count": 419,
+  "paid_shipping_count": 54,
+  "minimum_price_floor_violations": 0
+}
