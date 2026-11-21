@@ -158,7 +158,7 @@
     </div>
 
     <!-- Information Section -->
-    <div class="container mt-6 grid gap-3 p-0! max-1180:px-5 1180:hidden">
+    <div class="container mt-6 grid gap-3 max-1180:px-5 1180:hidden">
         <!-- Description Accordion -->
         <x-shop::accordion
             class="max-md:border-none"
