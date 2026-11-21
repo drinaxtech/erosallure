@@ -1,0 +1,258 @@
+{
+  "summary": {
+    "single_group": 343,
+    "option_rows": 2717,
+    "no_html_options": 112,
+    "multiple_groups_unverified_combinations": 18
+  },
+  "single_group_priced_only_selected": 343,
+  "multi_group_needs_matrix": 18,
+  "examples": [
+    [
+      "3256801542227398",
+      {
+        "source_id": "3256801542227398",
+        "sku": "AE-3256801542227398",
+        "state": "single_group",
+        "groups": [
+          {
+            "code": "color",
+            "label": "Color / Model / Package",
+            "options": [
+              {
+                "key": "b0bc2a9b1e6ff7e3",
+                "value": "Black",
+                "source_option_code": "14-366",
+                "selected": true,
+                "image_url": "https://ae-pic-a1.aliexpress-media.com/kf/S81fd1382368741ada7ea957b2b073a2dA.jpg"
+              },
+              {
+                "key": "bf62b6f1802cc274",
+                "value": "Black with Box",
+                "source_option_code": "14-200572147",
+                "selected": false,
+                "image_url": "https://ae-pic-a1.aliexpress-media.com/kf/S4284b9c2b82e44bc9b3d7311940bff01x.jpg"
+              },
+              {
+                "key": "2439b01063e9c664",
+                "value": "Nude",
+                "source_option_code": "14-365016",
+                "selected": false,
+                "image_url": "https://ae-pic-a1.aliexpress-media.com/kf/S6250f64e92f74609809f02988bed6b8aw.jpg"
+              },
+              {
+                "key": "05d1d65e566a606b",
+                "value": "Rose red",
+                "source_option_code": "14-200572146",
+                "selected": false,
+                "image_url": "https://ae-pic-a1.aliexpress-media.com/kf/Sadc97ce02a1c4a6f98675c7866c89c0a9.jpg"
+              },
+              {
+                "key": "b8d6ad845d1ee02a",
+                "value": "Rose red with Box",
+                "source_option_code": "14-200572148",
+                "selected": false,
+                "image_url": "https://ae-pic-a1.aliexpress-media.com/kf/Sb38ec6d3bcd64de9b04f9bfa837b4fedg.jpg"
+              },
+              {
+                "key": "0fef0c470a0d0277",
+                "value": "Purple",
+                "source_option_code": "14-29",
+                "selected": false,
+                "image_url": "https://ae-pic-a1.aliexpress-media.com/kf/Se86401eb6c50461f82e0305d92e4c970U.jpg"
+              },
+              {
+                "key": "c9b7523d5197c5c1",
+                "value": "Purple with Box",
+                "source_option_code": "14-200572149",
+                "selected": false,
+                "image_url": "https://ae-pic-a1.aliexpress-media.com/kf/S3126ee6df72d4f0583dcb681c0a675caE.jpg"
+              },
+              {
+                "key": "128292f5f8b3ad76",
+                "value": "Nude with Box",
+                "source_option_code": "14-200572150",
+                "selected": false,
+                "image_url": "https://ae-pic-a1.aliexpress-media.com/kf/S387f4fb00ad347bf8473a3d556e87512P.jpg"
+              }
+            ]
+          }
+        ],
+        "supplier_cost_selected_usd": 3.08,
+        "shipping_selected_usd": 0.0,
+        "pricing_note": "Saved HTML captured one selected-option offer; other option costs and combination availability are not verified."
+      }
+    ],
+    [
+      "3256803451622269",
+      {
+        "source_id": "3256803451622269",
+        "sku": "AE-3256803451622269",
+        "state": "single_group",
+        "groups": [
+          {
+            "code": "color",
+            "label": "Color / Model / Package",
+            "options": [
+              {
+                "key": "855f1cad20af08d4",
+                "value": "GM63-PU",
+                "source_option_code": "14-200006156",
+                "selected": true,
+                "image_url": "https://ae-pic-a1.aliexpress-media.com/kf/S6eb87f056e3b44d8b98abf4d9abc47fdK.jpg"
+              },
+              {
+                "key": "c9ea9a86d14acaf5",
+                "value": "GM22-BK",
+                "source_option_code": "14-350852",
+                "selected": false,
+                "image_url": "https://ae-pic-a1.aliexpress-media.com/kf/S79fcca6a68c74e3d8218f6e57ffa12329.jpg"
+              },
+              {
+                "key": "3cbcddbe848b204f",
+                "value": "GM22-BK-BOX",
+                "source_option_code": "14-200572154",
+                "selected": false,
+                "image_url": "https://ae-pic-a1.aliexpress-media.com/kf/Sa4af34b7ae6a469ab477b8e47ba023a2t.jpg"
+              },
+              {
+                "key": "92b9f869dda7d08d",
+                "value": "GM22-RD",
+                "source_option_code": "14-200572153",
+                "selected": false,
+                "image_url": "https://ae-pic-a1.aliexpress-media.com/kf/Sb383014e3614487ba4146f94bb2f2ce9M.jpg"
+              },
+              {
+                "key": "cdaa0c2a6cab93aa",
+                "value": "GM22-PU",
+                "source_option_code": "14-200572149",
+                "selected": false,
+                "image_url": "https://ae-pic-a1.aliexpress-media.com/kf/S9e62f6e217934788b2dc90b620a880a9J.jpg"
+              },
+              {
+                "key": "86f89c06fe65234b",
+                "value": "GM22-SK",
+                "source_option_code": "14-200572152",
+                "selected": false,
+                "image_url": "https://ae-pic-a1.aliexpress-media.com/kf/S0af7be16d83b4045b3c87527da10f454v.jpg"
+              },
+              {
+                "key": "16e893610a21161d",
+                "value": "GM22-RD-BOX",
+                "source_option_code": "14-173",
+                "selected": false,
+                "image_url": "https://ae-pic-a1.aliexpress-media.com/kf/Sbe004c7c7554470b8ee5810bb57106eau.jpg"
+              },
+              {
+                "key": "7f7d5dd34e2ee51a",
+                "value": "GM47-PK",
+                "source_option_code": "14-200000195",
+                "selected": false,
+                "image_url": "https://ae-pic-a1.aliexpress-media.com/kf/S4cdb9eb58d6a4b2aa1fae344f8644817P.jpg"
+              },
+              {
+                "key": "6dbbc2d9df03b081",
+                "value": "GM22-PU-BOX",
+                "source_option_code": "14-200572155",
+                "selected": false,
+                "image_url": "https://ae-pic-a1.aliexpress-media.com/kf/Scdd91fbf1f9a4d00b1a20ed90954915bK.jpg"
+              },
+              {
+                "key": "eb931958cd45c1cb",
+                "value": "GM47-BK",
+                "source_option_code": "14-193",
+                "selected": false,
+                "image_url": "https://ae-pic-a1.aliexpress-media.com/kf/Sc2348f8db7e7469fa819ab83a971161cZ.jpg"
+              },
+              {
+                "key": "04549f77308b3c36",
+                "value": "GM22-SK-BOX",
+                "source_option_code": "14-365458",
+                "selected": false,
+                "image_url": "https://ae-pic-a1.aliexpress-media.com/kf/Sdc7a698b41dc4ebf8e0d3a5026660dc9P.jpg"
+              },
+              {
+                "key": "7458f51963bef2d7",
+                "value": "GM47-BK-BOX",
+                "source_option_code": "14-200572157",
+                "selected": false,
+                "image_url": "https://ae-pic-a1.aliexpress-media.com/kf/S6defb36e52c44e549bd5e63aa378fe134.jpg"
+              },
+              {
+                "key": "7360eec0e15d7c4a",
+                "value": "GM47-PK-BOX",
+                "source_option_code": "14-200572156",
+                "selected": false,
+                "image_url": "https://ae-pic-a1.aliexpress-media.com/kf/S3a398c2c96b044e5bc986af84e949bedz.jpg"
+              }
+            ]
+          }
+        ],
+        "supplier_cost_selected_usd": 2.08,
+        "shipping_selected_usd": 0.0,
+        "pricing_note": "Saved HTML captured one selected-option offer; other option costs and combination availability are not verified."
+      }
+    ],
+    [
+      "2255800581188186",
+      {
+        "source_id": "2255800581188186",
+        "sku": "AE-2255800581188186",
+        "state": "single_group",
+        "groups": [
+          {
+            "code": "color",
+            "label": "Color / Model / Package",
+            "options": [
+              {
+                "key": "d2906cff3d52ac76",
+                "value": "GM11-PU",
+                "source_option_code": "14-200572147",
+                "selected": true,
+                "image_url": "https://ae-pic-a1.aliexpress-media.com/kf/Sebd695e3d5ff42f1b20da810dcfe5155q.jpg"
+              },
+              {
+                "key": "f3586aad030f765a",
+                "value": "GM11-PK with box",
+                "source_option_code": "14-366",
+                "selected": false,
+                "image_url": "https://ae-pic-a1.aliexpress-media.com/kf/S92d787e2a7194375a22e6e2868a598f6M.jpg"
+              },
+              {
+                "key": "d60a858ce0e54ab5",
+                "value": "GM11-PU with box",
+                "source_option_code": "14-200572146",
+                "selected": false,
+                "image_url": "https://ae-pic-a1.aliexpress-media.com/kf/S89418ebeb0a54203b1214f01cd3351b58.jpg"
+              },
+              {
+                "key": "d434992de9a15910",
+                "value": "GM11-RD with box",
+                "source_option_code": "14-29",
+                "selected": false,
+                "image_url": "https://ae-pic-a1.aliexpress-media.com/kf/Se9897c54854d4b15b86f731424ebce91f.jpg"
+              },
+              {
+                "key": "01238b6875baa502",
+                "value": "GM11-PK",
+                "source_option_code": "14-618",
+                "selected": false,
+                "image_url": "https://ae-pic-a1.aliexpress-media.com/kf/S99e87312752a4415a69d4c2ffcac9fec8.jpg"
+              },
+              {
+                "key": "9bf31c3a71980625",
+                "value": "GM11-RD",
+                "source_option_code": "14-365016",
+                "selected": false,
+                "image_url": "https://ae-pic-a1.aliexpress-media.com/kf/Sffcfe1c65f464ee9b83dd9aa0a4b2205v.jpg"
+              }
+            ]
+          }
+        ],
+        "supplier_cost_selected_usd": 6.02,
+        "shipping_selected_usd": 0.0,
+        "pricing_note": "Saved HTML captured one selected-option offer; other option costs and combination availability are not verified."
+      }
+    ]
+  ]
+}
