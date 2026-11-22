@@ -15,7 +15,7 @@
             </x-shop::form.control-group>
 
             <!-- Company Name -->
-            <x-shop::form.control-group>
+            <x-shop::form.control-group v-if="controlName=='billing'">
                 <x-shop::form.control-group.label ::for="controlName + '_company_name'">
                     @lang('shop::app.checkout.onepage.address.company-name')
                 </x-shop::form.control-group.label>
@@ -102,7 +102,7 @@
 
             <!-- Vat ID -->
             <template v-if="controlName=='billing'">
-                <x-shop::form.control-group>
+                <x-shop::form.control-group v-if="controlName!='billing'">
                     <x-shop::form.control-group.label ::for="controlName + '_vat_id'">
                         @lang('shop::app.checkout.onepage.address.vat-id')
                     </x-shop::form.control-group.label>
