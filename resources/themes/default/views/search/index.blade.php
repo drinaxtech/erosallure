@@ -149,6 +149,7 @@
                                             ::mode="'grid'"
                                             v-for="product in products"
                                             :navigation-link="route('shop.search.index')"
+                                            :key="product.id"
                                         />
                                     </div>
                                 </template>

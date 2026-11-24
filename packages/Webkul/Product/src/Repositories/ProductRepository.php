@@ -669,7 +669,7 @@ class ProductRepository extends Repository
                 $qb->orderBy('products.created_at', $sortOptions['order']);
             }
         } else {
-            return $qb->inRandomOrder();
+            return $qb->groupBy('products.id')->inRandomOrder();
         }
 
         return $qb->groupBy('products.id');
