@@ -107,6 +107,7 @@
                                     <x-shop::products.card
                                         ::mode="'list'"
                                         v-for="product in products"
+                                        :key="product.id"
                                     />
                                 </template>
 
