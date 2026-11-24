@@ -148,6 +148,7 @@
                                         <x-shop::products.card
                                             ::mode="'grid'"
                                             v-for="product in products"
+                                            ::key="product.id"
                                             :navigation-link="route('shop.search.index')"
                                         />
                                     </div>
