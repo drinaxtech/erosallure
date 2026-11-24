@@ -97,6 +97,7 @@
                                     <x-shop::products.card
                                         ::mode="'list'"
                                         v-for="product in products"
+                                        ::key="product.id"
                                     />
                                 </template>
 
@@ -142,6 +143,7 @@
                                         <x-shop::products.card
                                             ::mode="'grid'"
                                             v-for="product in products"
+                                            ::key="product.id"
                                         />
                                     </div>
                                 </template>
@@ -229,6 +231,8 @@
 
                         links: {},
 
+                        requestVersion: 0,
+
                         loader: false,
                     }
                 },
@@ -256,6 +260,22 @@
                 },
 
                 methods: {
+                    uniqueProducts(products) {
+                        const seen = new Set();
+
+                        return products.filter(product => {
+                            const id = String(product.id);
+
+                            if (seen.has(id)) {
+                                return false;
+                            }
+
+                            seen.add(id);
+
+                            return true;
+                        });
+                    },
+
                     setFilters(type, filters) {
                         this.filters[type] = filters;
                     },
@@ -273,50 +293,76 @@
 
                         document.body.style.overflow ='scroll';
 
-                        this.isLoading = true;
-
+                        const requestVersion = ++this.requestVersion;
                         const requestedQuery = this.queryString;
 
-                        this.$axios.get("{{ route('shop.api.products.index', ['category_id' => $category->id]) }}", {
+                        this.isLoading = true;
+                        this.loader = false;
+                        this.links = {};
+                        this.products = [];
+
+                        return this.$axios.get("{{ route('shop.api.products.index', ['category_id' => $category->id]) }}", {
                             params: this.queryParams
                         })
                             .then(response => {
-                                if (requestedQuery !== this.queryString) {
+                                if (requestVersion !== this.requestVersion || requestedQuery !== this.queryString) {
                                     return;
                                 }
 
-                                this.isLoading = false;
-
-                                this.products = response.data.data;
-
+                                this.products = this.uniqueProducts(response.data.data);
                                 this.links = response.data.links;
-                            }).catch(error => {
-                                console.log(error);
+                            })
+                            .catch(error => {
+                                if (requestVersion === this.requestVersion) {
+                                    console.error(error);
+                                }
+                            })
+                            .finally(() => {
+                                if (requestVersion === this.requestVersion) {
+                                    this.isLoading = false;
+                                }
                             });
                     },
 
                     loadMoreProducts() {
-                        if (! this.links.next) {
+                        if (this.isLoading || this.loader || ! this.links.next) {
                             return;
                         }
 
                         this.loader = true;
 
+                        const requestVersion = this.requestVersion;
                         const requestedQuery = this.queryString;
+                        const nextUrl = this.links.next;
 
-                        this.$axios.get(this.links.next)
+                        return this.$axios.get(nextUrl)
                             .then(response => {
-                                if (requestedQuery !== this.queryString) {
+                                if (requestVersion !== this.requestVersion || requestedQuery !== this.queryString || nextUrl !== this.links.next) {
                                     return;
                                 }
 
-                                this.loader = false;
-
-                                this.products = [...this.products, ...response.data.data];
+                                this.products = this.uniqueProducts([
+                                    ...this.products,
+                                    ...response.data.data,
+                                ]);
 
                                 this.links = response.data.links;
-                            }).catch(error => {
-                                console.log(error);
+
+                                // Do not repeatedly request an identical next-page URL.
+                                if (this.links.next === nextUrl) {
+                                    console.warn('Catalog pagination returned the same next-page URL.');
+                                    this.links = { ...this.links, next: null };
+                                }
+                            })
+                            .catch(error => {
+                                if (requestVersion === this.requestVersion) {
+                                    console.error(error);
+                                }
+                            })
+                            .finally(() => {
+                                if (requestVersion === this.requestVersion) {
+                                    this.loader = false;
+                                }
                             });
                     },
 

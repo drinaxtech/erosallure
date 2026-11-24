@@ -297,10 +297,11 @@ class ElasticSearchEngine implements SearchEngine
             $sort .= '.keyword';
         }
 
+        // Elasticsearch's internal document order is not stable across replicas.
+        // The indexer stores the unique numeric product ID in the id field.
         return [
-            $sort => [
-                'order' => $options['order'],
-            ],
+            [$sort => ['order' => $options['order']]],
+            ['id' => ['order' => $options['order'], 'unmapped_type' => 'long']],
         ];
     }
 

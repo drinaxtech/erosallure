@@ -107,6 +107,7 @@
                                     <x-shop::products.card
                                         ::mode="'list'"
                                         v-for="product in products"
+                                        ::key="product.id"
                                     />
                                 </template>
 
@@ -148,6 +149,7 @@
                                         <x-shop::products.card
                                             ::mode="'grid'"
                                             v-for="product in products"
+                                            ::key="product.id"
                                             :navigation-link="route('shop.search.index')"
                                         />
                                     </div>
@@ -180,6 +182,7 @@
                             class="secondary-button mx-auto mt-15 block w-max rounded-2xl px-11 py-3 text-center text-base max-md:rounded-lg max-md:text-sm max-sm:mt-7 max-sm:px-7 max-sm:py-2"
                             @click="loadMoreProducts"
                             v-if="links.next"
+                            :disabled="loader || isLoading"
                         >
                             @lang('shop::app.categories.view.load-more')
                         </button>
@@ -217,6 +220,10 @@
                         products: [],
 
                         links: {},
+
+                        requestVersion: 0,
+
+                        loader: false,
                     }
                 },
 
@@ -243,6 +250,22 @@
                 },
 
                 methods: {
+                    uniqueProducts(products) {
+                        const seen = new Set();
+
+                        return products.filter(product => {
+                            const id = String(product.id);
+
+                            if (seen.has(id)) {
+                                return false;
+                            }
+
+                            seen.add(id);
+
+                            return true;
+                        });
+                    },
+
                     setFilters(type, filters) {
                         this.filters[type] = filters;
                     },
@@ -263,42 +286,77 @@
                         document.body.style.overflow = '';
                         document.body.style.paddingRight = '';
                     
+                        const requestVersion = ++this.requestVersion;
                         const requestedQuery = this.queryString;
 
-                        this.$axios.get(("{{ route('shop.api.products.index') }}"), {
+                        this.isLoading = true;
+                        this.loader = false;
+                        this.links = {};
+                        this.products = [];
+
+                        return this.$axios.get("{{ route('shop.api.products.index') }}", {
                             params: this.queryParams
                         })
                             .then(response => {
-                                if (requestedQuery !== this.queryString) {
+                                if (requestVersion !== this.requestVersion || requestedQuery !== this.queryString) {
                                     return;
                                 }
 
-                                this.isLoading = false;
-
-                                this.products = response.data.data;
-
+                                this.products = this.uniqueProducts(response.data.data);
                                 this.links = response.data.links;
-                            }).catch(error => {
-                                console.log(error);
+                            })
+                            .catch(error => {
+                                if (requestVersion === this.requestVersion) {
+                                    console.error(error);
+                                }
+                            })
+                            .finally(() => {
+                                if (requestVersion === this.requestVersion) {
+                                    this.isLoading = false;
+                                }
                             });
                     },
 
                     loadMoreProducts() {
-                        if (this.links.next) {
-                            const requestedQuery = this.queryString;
+                        if (this.isLoading || this.loader || ! this.links.next) {
+                            return;
+                        }
 
-                            this.$axios.get(this.links.next).then(response => {
-                                if (requestedQuery !== this.queryString) {
+                        this.loader = true;
+
+                        const requestVersion = this.requestVersion;
+                        const requestedQuery = this.queryString;
+                        const nextUrl = this.links.next;
+
+                        return this.$axios.get(nextUrl)
+                            .then(response => {
+                                if (requestVersion !== this.requestVersion || requestedQuery !== this.queryString || nextUrl !== this.links.next) {
                                     return;
                                 }
 
-                                this.products = [...this.products, ...response.data.data];
+                                this.products = this.uniqueProducts([
+                                    ...this.products,
+                                    ...response.data.data,
+                                ]);
 
                                 this.links = response.data.links;
-                            }).catch(error => {
-                                console.log(error);
+
+                                // Do not repeatedly request an identical next-page URL.
+                                if (this.links.next === nextUrl) {
+                                    console.warn('Catalog pagination returned the same next-page URL.');
+                                    this.links = { ...this.links, next: null };
+                                }
+                            })
+                            .catch(error => {
+                                if (requestVersion === this.requestVersion) {
+                                    console.error(error);
+                                }
+                            })
+                            .finally(() => {
+                                if (requestVersion === this.requestVersion) {
+                                    this.loader = false;
+                                }
                             });
-                        }
                     },
 
                     removeJsonEmptyValues(params) {

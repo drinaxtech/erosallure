@@ -2,8 +2,10 @@
 
 namespace Webkul\Shop\Http\Controllers\API;
 
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\Log;
 use Webkul\Category\Repositories\CategoryRepository;
 use Webkul\Marketing\Jobs\UpdateCreateSearchTerm as UpdateCreateSearchTermJob;
 use Webkul\Product\Enums\SearchContextEnum;
@@ -60,7 +62,7 @@ class ProductController extends APIController
          * Listing/carousel responses (no search term) are cached per catalog
          * version, so repeated homepage visits skip the database entirely.
          */
-        $data = $this->catalogApiCache->remember('products', request()->query(), function () {
+        $data = $this->catalogApiCache->remember('products-v2', request()->query(), function () {
             return ProductCardResource::collection($this->getProducts(''))
                 ->response()
                 ->getData(true);
@@ -72,16 +74,35 @@ class ProductController extends APIController
     /**
      * Fetch the storefront product listing for the given query.
      */
-    protected function getProducts(string $query)
+    protected function getProducts(string $query): LengthAwarePaginator
     {
-        return $this->productRepository
+        $products = $this->productRepository
             ->setSearchContext(SearchContextEnum::STOREFRONT)
             ->getAll(array_merge(request()->query(), [
                 'query' => $query,
                 'channel_id' => core()->getCurrentChannel()->id,
                 'status' => 1,
                 'visible_individually' => 1,
-            ]));
+            ]))
+            ->withQueryString();
+
+        // Normally SQL grouping or the unique search document ID prevents this.
+        // If an unexpected duplicate reaches the paginator, record the evidence
+        // rather than exposing duplicate cards or modifying the catalog itself.
+        $items = $products->getCollection();
+        $unique = $items->unique('id')->values();
+
+        if ($items->count() !== $unique->count()) {
+            Log::warning('Catalog listing returned repeated product IDs', [
+                'page' => $products->currentPage(),
+                'channel_id' => core()->getCurrentChannel()->id,
+                'duplicate_ids' => $items->pluck('id')->duplicates()->unique()->values()->all(),
+            ]);
+
+            $products->setCollection($unique);
+        }
+
+        return $products;
     }
 
     /**

@@ -631,7 +631,7 @@ class ProductRepository extends Repository
     }
 
     /**
-     * Order the search, returning the builder because a random order replaces the grouping.
+     * Order one row per product, using a stable tie-breaker for paginated listings.
      */
     protected function applySorting($qb, array $params, string $prefix)
     {
@@ -669,9 +669,10 @@ class ProductRepository extends Repository
                 $qb->orderBy('products.created_at', $sortOptions['order']);
             }
         } else {
-            return $qb->inRandomOrder();
+            return $qb->groupBy('products.id')->inRandomOrder();
         }
 
-        return $qb->groupBy('products.id');
+        // Equal price, name or creation date must not change page boundaries.
+        return $qb->groupBy('products.id')->orderBy('products.id', $sortOptions['order']);
     }
 }
