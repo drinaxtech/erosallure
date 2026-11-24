@@ -4,8 +4,6 @@ namespace App\Providers;
 
 use App\ErosAllure;
 use App\Console\Commands\ErosAllureFetchCatalogImages;
-use App\Console\Commands\ErosAllureActivateVerifiedVariants;
-use App\Console\Commands\ErosAllureRepairCatalogVariants;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Webkul\Admin\DataGrids\Catalog\ProductDataGrid;
@@ -54,7 +52,7 @@ class ErosAllureServiceProvider extends ServiceProvider
             'fields' => [['name' => 'credentials', 'title' => 'erosallure-catalog.ai-title', 'type' => 'blade', 'path' => 'erosallure.admin.content-settings-link']],
         ]]));
         if ($this->app->runningInConsole()) {
-            $this->commands([ErosAllure\GoogleShopping\AssignUpcs::class, ErosAllureFetchCatalogImages::class, ErosAllureActivateVerifiedVariants::class, ErosAllureRepairCatalogVariants::class]);
+            $this->commands([ErosAllure\GoogleShopping\AssignUpcs::class, ErosAllureFetchCatalogImages::class]);
         }
         $this->loadRoutesFrom(base_path('routes/erosallure.php'));
         $this->loadRoutesFrom(base_path('routes/erosallure-import.php'));
