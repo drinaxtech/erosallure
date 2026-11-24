@@ -107,7 +107,6 @@
                                     <x-shop::products.card
                                         ::mode="'list'"
                                         v-for="product in products"
-                                        :key="product.id"
                                     />
                                 </template>
 
@@ -150,7 +149,6 @@
                                             ::mode="'grid'"
                                             v-for="product in products"
                                             :navigation-link="route('shop.search.index')"
-                                            :key="product.id"
                                         />
                                     </div>
                                 </template>
