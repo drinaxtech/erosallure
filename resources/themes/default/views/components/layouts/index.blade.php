@@ -44,6 +44,8 @@
             content="Bagisto"
         >
 
+        <meta name="p:domain_verify" content="2aa55e77db2ffe141e06e0d060aaf0b9"/>
+
         @stack('meta')
 
         <link rel="icon" href="{{ asset('erosallure/brand/favicon.svg') }}" type="image/svg+xml" sizes="any">
