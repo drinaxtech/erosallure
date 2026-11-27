@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'emails' => [
+        'orders' => ['track-shipment' => '17TRACK හරහා නැව්ගත කිරීම නිරීක්ෂණය කරන්න'],
+    ],
     'customers' => [
         'forgot-password' => ['bagisto' => 'ErosAllure', 'footer' => '© :current_year ErosAllure. All rights reserved.'],
         'reset-password' => ['bagisto' => 'ErosAllure', 'footer' => '© :current_year ErosAllure. All rights reserved.'],

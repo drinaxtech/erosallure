@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'emails' => [
+        'orders' => ['track-shipment' => '17TRACKで配送状況を確認'],
+    ],
     'customers' => [
         'forgot-password' => ['bagisto' => 'ErosAllure', 'footer' => '© :current_year ErosAllure. All rights reserved.'],
         'reset-password' => ['bagisto' => 'ErosAllure', 'footer' => '© :current_year ErosAllure. All rights reserved.'],

@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'emails' => [
+        'orders' => ['track-shipment' => '17TRACK-এ চালান ট্র্যাক করুন'],
+    ],
     'customers' => [
         'forgot-password' => ['bagisto' => 'ErosAllure', 'footer' => '© :current_year ErosAllure. All rights reserved.'],
         'reset-password' => ['bagisto' => 'ErosAllure', 'footer' => '© :current_year ErosAllure. All rights reserved.'],
