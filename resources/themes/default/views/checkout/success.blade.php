@@ -218,4 +218,23 @@
             <a href="{{ route('shop.home.contact_us') }}">@lang('erosallure.order-success.contact')</a>
         </p>
     </div>
+
+    @if (isset($order))
+        @push('scripts')
+            <script>
+                document.addEventListener('DOMContentLoaded', function () {
+                    if (typeof gtag !== 'function') {
+                        return;
+                    }
+    
+                    gtag('event', 'conversion', {
+                        'send_to': 'AW-18598333281/GKHHCLvswcAdEOGWsKRF',
+                        'value': @json((float) $order->grand_total),
+                        'currency': @json($order->order_currency_code),
+                        'transaction_id': @json((string) $order->increment_id)
+                    });
+                });
+            </script>
+        @endpush
+    @endif
 </x-shop::layouts>
