@@ -15,6 +15,9 @@ final class Maintain extends Command
         foreach (Channel::query()->pluck('code') as $channel) {
             $days=max(7,min(90,(int)($settings->get('retention_days',$channel) ?: 30)));
             DB::table('analytics_pro_events')->where('channel_code',$channel)->where('occurred_at','<',now()->subDays($days))->delete();
+            if (\Illuminate\Support\Facades\Schema::hasTable('analytics_pro_daily_counts')) {
+                DB::table('analytics_pro_daily_counts')->where('channel_code',$channel)->where('day','<',now()->subDays($days-1)->toDateString())->delete();
+            }
         }
         DB::table('analytics_pro_consent')->where('expires_at','<',now())->delete();
         DB::table('analytics_pro_deliveries')->where('updated_at','<',now()->subDays(90))->delete();

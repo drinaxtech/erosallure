@@ -19,6 +19,13 @@ final class Settings
     {
         return $this->enabled($channel) && (bool) $this->get('internal_enabled', $channel);
     }
+    /** Anonymous daily page-request totals do not use a visitor consent receipt. */
+    public function pageViewsEnabled(?string $channel = null): bool
+    {
+        if (! $this->enabled($channel)) return false;
+        $value = $this->get('anonymous_page_views', $channel);
+        return $value === null || $value === true || $value === 1 || $value === '1';
+    }
     public function consented(): bool
     {
         if (! $this->behavior() || ! request()->hasSession()) return false;

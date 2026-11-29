@@ -25,6 +25,16 @@ final class AdminController
         $counts=(clone $query)->selectRaw('event_name, COUNT(*) AS total')->groupBy('event_name')->pluck('total','event_name');
         $revenue=(clone $query)->whereIn('event_name',['order_placed','purchase','refund'])->selectRaw('currency,event_name,COUNT(*) AS events,SUM(value) AS merchandise_value')->groupBy('currency','event_name')->get();
         $daily=(clone $query)->selectRaw('DATE(occurred_at) AS day,event_name,COUNT(*) AS total')->groupByRaw('DATE(occurred_at),event_name')->orderBy('day')->get();
+        $pageViewEnabled=$settings->pageViewsEnabled($channel);
+        $pageViews=0;
+        if (\Illuminate\Support\Facades\Schema::hasTable('analytics_pro_daily_counts')) {
+            $pageDaily=DB::table('analytics_pro_daily_counts')->where('channel_code',$channel)
+                ->where('event_name','page_view')->where('day','>=',$since->toDateString())
+                ->select('day','event_name','total')->orderBy('day')->get();
+            $pageViews=(int)$pageDaily->sum('total');
+            $daily=$daily->concat($pageDaily)->sortBy('day')->values();
+        }
+        $counts->put('page_view',$pageViews);
         $products=DB::table('analytics_pro_event_items as i')
             ->join('analytics_pro_events as e','e.id','=','i.event_row_id')
             ->where('e.channel_code',$channel)->where('e.occurred_at','>=',$since)
@@ -44,7 +54,7 @@ final class AdminController
         $channelId=Channel::query()->where('code',$channel)->value('id');
         $orders=DB::table('orders')->where('channel_id',$channelId)->where('created_at','>=',$since)
             ->whereNotIn('status',['canceled','fraud'])->selectRaw('order_currency_code AS currency,COUNT(*) AS orders,SUM(grand_total) AS total')->groupBy('order_currency_code')->get();
-        return view('analytics-pro::dashboard',compact('channels','channel','days','counts','revenue','daily','platforms','stored','active','behavior','orders','products','names','mapping')); 
+        return view('analytics-pro::dashboard',compact('channels','channel','days','counts','revenue','daily','platforms','stored','active','behavior','orders','products','names','mapping','pageViews','pageViewEnabled')); 
     }
     private function column(string $alias,string $column): string
     {

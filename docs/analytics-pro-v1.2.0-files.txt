@@ -1,0 +1,13 @@
+./app/AnalyticsPro/Config/system.php
+./app/AnalyticsPro/Http/AdminController.php
+./app/AnalyticsPro/Http/AnonymousPageView.php
+./app/AnalyticsPro/Http/ShopController.php
+./app/AnalyticsPro/Services/Maintain.php
+./app/AnalyticsPro/Services/Settings.php
+./app/Providers/AnalyticsProServiceProvider.php
+./database/migrations/2026_11_29_230000_create_analytics_pro_daily_counts_table.php
+./docs/README-ANALYTICS-PRO-v1.2.0.md
+./docs/analytics-pro-v1.2.0-baseline-git-blobs.txt
+./docs/analytics-pro-v1.2.0-smoke.php
+./docs/analytics-pro-v1.2.0-validation.txt
+./resources/views/analytics-pro/dashboard.blade.php

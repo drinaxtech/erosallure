@@ -17,6 +17,13 @@ final class AnalyticsProServiceProvider extends ServiceProvider
     {
         $this->app->scoped(Commerce::class);
         $this->app->scoped(Settings::class);
+        // Global outer middleware sees successful responses even when Bagisto's FPC serves them.
+        // Works when the HTTP kernel has already been resolved as well as when resolved later.
+        $this->callAfterResolving(\Illuminate\Contracts\Http\Kernel::class, static function ($kernel) {
+            if ($kernel instanceof \Illuminate\Foundation\Http\Kernel) {
+                $kernel->prependMiddleware(\App\AnalyticsPro\Http\AnonymousPageView::class);
+            }
+        });
     }
     public function boot(): void
     {

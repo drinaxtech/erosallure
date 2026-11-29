@@ -13,7 +13,7 @@ final class ShopController
     public function state(Request $request, Settings $settings)
     {
         $enabled=$settings->behavior();
-        return response()->json(['enabled'=>$enabled,'allowed'=>$enabled && $settings->consented(),'csrf'=>$request->session()->token(),'externalAllowed'=>false])->header('Cache-Control','private, no-store');
+        return response()->json(['enabled'=>$enabled,'allowed'=>$enabled && $settings->consented(),'csrf'=>$request->session()->token(),'externalAllowed'=>false,'moduleEnabled'=>$settings->enabled(),'pageViewEnabled'=>$settings->pageViewsEnabled()])->header('Cache-Control','private, no-store');
     }
     public function consent(Request $request, Settings $settings)
     {

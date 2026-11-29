@@ -26,13 +26,18 @@
         <div class="rounded-lg bg-white p-4 dark:bg-gray-900"><h2 class="mb-3 text-lg font-semibold">Order records (not ad attribution)</h2><p class="mb-3 text-sm text-gray-500">Placed orders by currency, excluding cancelled/fraud. Includes unpaid orders and is not net revenue.</p>
             @forelse ($orders as $row)<p>{{ $row->currency }} {{ number_format((float)$row->total,2) }} — {{ $row->orders }} orders</p>@empty<p>No orders for this period.</p>@endforelse
         </div>
+        <div class="rounded-lg bg-white p-4 dark:bg-gray-900">
+            <h2 class="text-lg font-semibold">Anonymous storefront page views</h2>
+            <p class="mt-2 text-2xl font-bold">{{ number_format($pageViews) }}</p>
+            <p class="mt-2 text-sm text-gray-500">{{ $pageViewEnabled ? 'Automatic counter enabled' : 'Automatic counter disabled' }} · Successful storefront HTML requests, not unique visitors. Includes possible bot traffic and excludes pages served entirely outside Laravel. No visitor identifiers, product IDs, URLs or search terms are stored by this counter.</p>
+        </div>
         <div class="grid grid-cols-2 gap-3 md:grid-cols-4">
             @foreach (['view_item'=>'Product views','add_to_cart'=>'Cart additions','begin_checkout'=>'Checkout starts','purchase'=>'Eligible purchases'] as $event=>$label)
                 <div class="rounded-lg bg-white p-4 dark:bg-gray-900"><p class="text-sm text-gray-500">{{ $label }}</p><p class="mt-2 text-2xl font-bold">{{ number_format($counts[$event]??0) }}</p></div>
             @endforeach
         </div>
-        <div class="rounded-lg bg-white p-4 dark:bg-gray-900"><h2 class="mb-2 text-lg font-semibold">Canonical event counts</h2><p class="mb-4 text-sm text-gray-500">Counts are event occurrences, not unique visitors. Optional events only cover consenting visitors.</p>
-            @foreach (\App\AnalyticsPro\Services\Recorder::EVENTS as $event)
+        <div class="rounded-lg bg-white p-4 dark:bg-gray-900"><h2 class="mb-2 text-lg font-semibold">Canonical event counts</h2><p class="mb-4 text-sm text-gray-500">Counts are event occurrences, not unique visitors. Page views are daily anonymous totals. Optional behavioral events only cover consenting visitors.</p>
+            @foreach (array_merge(['page_view'], \App\AnalyticsPro\Services\Recorder::EVENTS) as $event)
                 <div class="flex items-center justify-between border-b py-2 dark:border-gray-700"><code>{{ $event }}</code><span>{{ number_format($counts[$event]??0) }}</span></div>
             @endforeach
         </div>
