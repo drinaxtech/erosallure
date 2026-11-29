@@ -6,7 +6,7 @@ $rows = [
         ['name'=>'enabled','title'=>'Enable Analytics Pro','type'=>'boolean','default'=>0,'channel_based'=>true,'locale_based'=>false],
         ['name'=>'internal_enabled','title'=>'Enable consented behavioral analytics','type'=>'boolean','default'=>0,'channel_based'=>true,'locale_based'=>false],
         ['name'=>'offline_purchase','title'=>'Count cash on delivery orders as purchases on placement','type'=>'boolean','default'=>0,'channel_based'=>true,'locale_based'=>false],
-        ['name'=>'retention_days','title'=>'Event retention days (7–90)','type'=>'text','default'=>30,'validation'=>'required|integer|min:7|max:90','channel_based'=>true,'locale_based'=>false],
+        ['name'=>'retention_days','title'=>'Event retention days (7–90)','type'=>'number','default'=>30,'validation'=>'required|integer|min:7|max:90','channel_based'=>true,'locale_based'=>false],
         ['name'=>'dashboard','title'=>'Reports and provider credentials','type'=>'blade','path'=>'analytics-pro::configuration-link'],
     ]],
     ['key'=>'analytics_pro.integrations','name'=>'Integrations','info'=>'Configuration only — external transmission locked for this catalog','sort'=>2],
