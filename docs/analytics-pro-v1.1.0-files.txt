@@ -1,0 +1,16 @@
+MODIFIED app/AnalyticsPro/Config/routes.php
+MODIFIED app/AnalyticsPro/Config/system.php
+NEW      app/AnalyticsPro/Http/GoogleReportController.php
+NEW      app/AnalyticsPro/Integrations/Ga4Reports.php
+MODIFIED app/Providers/AnalyticsProServiceProvider.php
+NEW      config/analytics-pro-reporting.php
+NEW      docs/README-ANALYTICS-PRO-v1.1.0.md
+NEW      docs/analytics-pro-reporting-smoke.php
+NEW      docs/analytics-pro-test-lab/index.html
+NEW      docs/analytics-pro-test-lab/lab.js
+NEW      docs/analytics-pro-v1.1.0-baseline-sha256.txt
+NEW      docs/analytics-pro-v1.1.0-validation.txt
+MODIFIED resources/views/analytics-pro/configuration-link.blade.php
+MODIFIED resources/views/analytics-pro/dashboard.blade.php
+NEW      resources/views/analytics-pro/google-report.blade.php
+NEW      docs/analytics-pro-v1.1.0-files.txt

@@ -9,7 +9,7 @@ $rows = [
         ['name'=>'retention_days','title'=>'Event retention days (7–90)','type'=>'number','default'=>30,'validation'=>'required|integer|min:7|max:90','channel_based'=>true,'locale_based'=>false],
         ['name'=>'dashboard','title'=>'Reports and provider credentials','type'=>'blade','path'=>'analytics-pro::configuration-link'],
     ]],
-    ['key'=>'analytics_pro.integrations','name'=>'Integrations','info'=>'Configuration only — external transmission locked for this catalog','sort'=>2],
+    ['key'=>'analytics_pro.integrations','name'=>'Integrations','info'=>'Provider IDs and read-only GA4 reporting; storefront event delivery blocked','sort'=>2],
 ];
 foreach (require __DIR__.'/platforms.php' as $key=>$platform) {
     $fields = [];
@@ -20,6 +20,6 @@ foreach (require __DIR__.'/platforms.php' as $key=>$platform) {
         $fields[]=['name'=>$name,'title'=>$title,'type'=>'text','validation'=>$rule,'channel_based'=>true,'locale_based'=>false];
     }
     $fields[]=['name'=>'credentials','title'=>'Secure credentials and status','type'=>'blade','path'=>'analytics-pro::configuration-link'];
-    $rows[]=['key'=>'analytics_pro.integrations.'.$key,'name'=>$platform['label'],'info'=>'IDs only; no external scripts are loaded.','sort'=>count($rows),'fields'=>$fields];
+    $rows[]=['key'=>'analytics_pro.integrations.'.$key,'name'=>$platform['label'],'info'=>$key==='ga4'?'Measurement ID and numeric Property ID. Read-only reports available from the dashboard.':'IDs only for this catalog; no live storefront tags are loaded.','sort'=>count($rows),'fields'=>$fields];
 }
 return $rows;

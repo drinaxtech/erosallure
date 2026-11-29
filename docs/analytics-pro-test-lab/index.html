@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>AnalyticsPro — synthetic tag laboratory</title>
+<style>
+body{font:16px/1.6 system-ui,sans-serif;max-width:800px;margin:2rem auto;padding:0 1rem;color:#172b42;background:#f6f8fb}section{background:#fff;border:1px solid #d6dfeb;border-radius:10px;padding:1.2rem;margin:1rem 0}input,select,button{font:inherit;padding:.5rem;border:1px solid #a1aaba;border-radius:5px}button{background:#174ea6;color:white;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}label{display:block;margin:.7rem 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#edf2f8;padding:1rem}strong{color:#9c3412}
+</style>
+<script defer src="lab.js"></script>
+</head>
+<body>
+<h1>AnalyticsPro tag laboratory</h1>
+<p><strong>Test environment only.</strong> This page has no connection to ErosAllure or its customer data. Serve it on 127.0.0.1, never on the storefront. Use a separate test GTM container and test GA4 property, not your production advertising destinations. Review your container tags before running.</p>
+<section>
+<label>Test GTM container ID <input id="container" placeholder="GTM-XXXXXXX" autocomplete="off" maxlength="40"></label>
+<label><input id="confirm" type="checkbox"> I confirm this is a separate test container and I permit the laboratory to load it.</label>
+<button id="load" type="button">Load test container</button>
+<p id="status" role="status">No external scripts loaded.</p>
+</section>
+<section>
+<label>Canonical event <select id="event"></select></label>
+<button id="emit" type="button">Push synthetic event locally</button>
+<button id="reset" type="button">Reset laboratory</button>
+<p>Before loading GTM this demonstrates the local data layer only. After GTM is loaded, your test container decides which tags fire. The test payload uses fabricated merchandise, amounts and transaction IDs; do not copy these events into your live property. No real customer information is read.</p>
+<pre id="output" aria-live="polite"></pre>
+</section>
+</body></html>

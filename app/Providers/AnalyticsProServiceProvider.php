@@ -47,7 +47,7 @@ final class AnalyticsProServiceProvider extends ServiceProvider
             ['key'=>'marketing.analytics_pro','name'=>'Analytics Pro','route'=>'admin.marketing.analytics_pro.index','sort'=>20,'icon'=>''],
         ]);
         $this->mergeRows('acl',[
-            ['key'=>'marketing.analytics_pro','name'=>'Analytics Pro','route'=>'admin.marketing.analytics_pro.index','sort'=>20],
+            ['key'=>'marketing.analytics_pro','name'=>'Analytics Pro','route'=>['admin.marketing.analytics_pro.index','admin.marketing.analytics_pro.google_report'],'sort'=>20],
             ['key'=>'marketing.analytics_pro.credentials','name'=>'Manage analytics credentials','route'=>'admin.marketing.analytics_pro.credentials','sort'=>1],
         ]);
         // Cache-safe static bootstrap and public context markers. No cookies, secrets or orders in cached HTML.

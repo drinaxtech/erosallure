@@ -8,6 +8,8 @@ use Webkul\Core\Http\Middleware\PreventRequestsDuringMaintenance;
 Route::middleware(['web','admin',NoCacheMiddleware::class,PreventRequestsDuringMaintenance::class])
     ->prefix(config('app.admin_url').'/marketing/analytics-pro')->name('admin.marketing.analytics_pro.')->group(function () {
         Route::get('/',[AdminController::class,'index'])->name('index');
+        Route::post('/google-report',[\App\AnalyticsPro\Http\GoogleReportController::class,'report'])
+            ->middleware('throttle:6,1')->name('google_report');
         Route::post('/credentials',[AdminController::class,'credential'])->middleware('throttle:15,1')->name('credentials');
     });
 Route::middleware(['web','shop',NoCacheMiddleware::class,PreventRequestsDuringMaintenance::class,'throttle:120,1'])

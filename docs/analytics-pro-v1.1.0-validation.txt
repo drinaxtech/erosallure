@@ -1,0 +1,35 @@
+app/AnalyticsPro/Config/routes.php: PASS
+No syntax errors detected in /mnt/data/analyticspro-v1.1.0-update/app/AnalyticsPro/Config/routes.php
+
+app/AnalyticsPro/Config/system.php: PASS
+No syntax errors detected in /mnt/data/analyticspro-v1.1.0-update/app/AnalyticsPro/Config/system.php
+
+app/AnalyticsPro/Http/GoogleReportController.php: PASS
+No syntax errors detected in /mnt/data/analyticspro-v1.1.0-update/app/AnalyticsPro/Http/GoogleReportController.php
+
+app/AnalyticsPro/Integrations/Ga4Reports.php: PASS
+No syntax errors detected in /mnt/data/analyticspro-v1.1.0-update/app/AnalyticsPro/Integrations/Ga4Reports.php
+
+app/Providers/AnalyticsProServiceProvider.php: PASS
+No syntax errors detected in /mnt/data/analyticspro-v1.1.0-update/app/Providers/AnalyticsProServiceProvider.php
+
+config/analytics-pro-reporting.php: PASS
+No syntax errors detected in /mnt/data/analyticspro-v1.1.0-update/config/analytics-pro-reporting.php
+
+docs/analytics-pro-reporting-smoke.php: PASS
+No syntax errors detected in /mnt/data/analyticspro-v1.1.0-update/docs/analytics-pro-reporting-smoke.php
+
+docs/analytics-pro-test-lab/lab.js: PASS
+
+smoke tests: PASS
+PASS: numeric property ID format
+PASS: measurement ID is not property ID
+PASS: invalid URL path rejected
+PASS: aggregate results parsed
+PASS: missing rows not represented as fabricated zeros
+PASS: unexpected schema rejected
+PASS: least privilege and short expiration
+PASS: JWT signature verified
+8 checks passed; no network calls performed.
+
+No live Laravel boot, Blade compilation, Google API, storefront browser or MySQL test was performed.
