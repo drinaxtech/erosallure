@@ -23,6 +23,26 @@ final class AnalyticsProServiceProvider extends ServiceProvider
         $this->loadViewsFrom(resource_path('views/analytics-pro'),'analytics-pro');
         $this->loadRoutesFrom(app_path('AnalyticsPro/Config/routes.php'));
         $this->mergeRows('core',require app_path('AnalyticsPro/Config/system.php'));
+        Event::listen('core.configuration.save.before', static function () {
+            $rules = [];
+            foreach (require app_path('AnalyticsPro/Config/platforms.php') as $provider => $platform) {
+                foreach ($platform['fields'] as $name => $title) {
+                    $key = 'analytics_pro.integrations.'.$provider.'.'.$name;
+                    if (! request()->has($key)) continue;
+                    $rule = ['nullable', 'string', 'max:128'];
+                    $pattern = match ($name) {
+                        'container_id' => '/^GTM-[A-Z0-9]+$/D',
+                        'measurement_id' => '/^G-[A-Z0-9]+$/D',
+                        'conversion_id' => '/^AW-[0-9]+$/D',
+                        'property_id' => '/^[0-9]+$/D',
+                        default => null,
+                    };
+                    if ($pattern !== null) $rule[] = 'regex:'.$pattern;
+                    $rules[$key] = $rule;
+                }
+            }
+            if ($rules) request()->validate($rules);
+        });
         $this->mergeRows('menu.admin',[
             ['key'=>'marketing.analytics_pro','name'=>'Analytics Pro','route'=>'admin.marketing.analytics_pro.index','sort'=>20,'icon'=>''],
         ]);
