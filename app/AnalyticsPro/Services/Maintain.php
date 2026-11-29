@@ -18,6 +18,9 @@ final class Maintain extends Command
             if (\Illuminate\Support\Facades\Schema::hasTable('analytics_pro_daily_counts')) {
                 DB::table('analytics_pro_daily_counts')->where('channel_code',$channel)->where('day','<',now()->subDays($days-1)->toDateString())->delete();
             }
+            if (\Illuminate\Support\Facades\Schema::hasTable('analytics_pro_daily_products')) {
+                DB::table('analytics_pro_daily_products')->where('channel_code',$channel)->where('day','<',now()->subDays($days-1)->toDateString())->delete();
+            }
         }
         DB::table('analytics_pro_consent')->where('expires_at','<',now())->delete();
         DB::table('analytics_pro_deliveries')->where('updated_at','<',now()->subDays(90))->delete();

@@ -18,7 +18,7 @@ final class Commerce
 
     private function behavioral(): bool
     {
-        return request()->hasSession() && request()->routeIs('shop.*') && $this->settings->consented();
+        return request()->routeIs('shop.*') && $this->settings->canCollect();
     }
     public static function item($item, int $quantity, ?float $discount = null): array
     {
@@ -70,9 +70,9 @@ final class Commerce
     public function afterAdd($cart): void
     {
         if (! $this->behavioral()) return;
-        // Buy Now invokes addProduct twice: once on isolated cart, once on basket.
+        // Count the successful basket addition, not the temporary isolated-cart addition.
         if (request()->boolean('is_buy_now')) {
-            if ($this->buyNowRecorded || ! $cart->is_buy_now) return;
+            if ($this->buyNowRecorded || $cart->is_buy_now) return;
             $this->buyNowRecorded=true;
         }
         [$added]=self::delta($this->before,$this->snapshot($cart));
@@ -118,6 +118,8 @@ final class Commerce
         $cart=Cart::getCart();
         if (! $cart) return;
         if ($event==='begin_checkout') {
+            // Aggregate mode counts successful checkout HTML requests, not repeated summary AJAX calls.
+            if ($this->settings->automaticBehavior()) return;
             $key='analytics_pro.checkout.'.$cart->id;
             if (request()->session()->get($key)) return;
             $this->cartEvent($event,$this->snapshot($cart),$cart);

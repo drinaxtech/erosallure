@@ -12,8 +12,8 @@ final class ShopController
 {
     public function state(Request $request, Settings $settings)
     {
-        $enabled=$settings->behavior();
-        return response()->json(['enabled'=>$enabled,'allowed'=>$enabled && $settings->consented(),'csrf'=>$request->session()->token(),'externalAllowed'=>false,'moduleEnabled'=>$settings->enabled(),'pageViewEnabled'=>$settings->pageViewsEnabled()])->header('Cache-Control','private, no-store');
+        $enabled=$settings->trackingAvailable();
+        return response()->json(['enabled'=>$enabled,'allowed'=>$enabled && $settings->canCollect(),'anonymousBehavior'=>$settings->automaticBehavior(),'csrf'=>$request->session()->token(),'externalAllowed'=>false,'moduleEnabled'=>$settings->enabled(),'pageViewEnabled'=>$settings->pageViewsEnabled()])->header('Cache-Control','private, no-store');
     }
     public function consent(Request $request, Settings $settings)
     {
@@ -31,9 +31,9 @@ final class ShopController
     }
     public function collect(Request $request, Settings $settings, Recorder $recorder, Commerce $commerce)
     {
-        if (! $settings->consented()) return response()->noContent();
+        if (! $settings->canCollect()) return response()->noContent();
         $data=$request->validate([
-            'event_id'=>'required|uuid',
+            'event_id'=>$settings->automaticBehavior() ? 'sometimes|uuid' : 'required|uuid',
             'event'=>'required|in:view_item,view_item_list,select_item,search,view_cart',
             'items'=>'sometimes|array|max:100','items.*'=>'integer|min:1',
             'list'=>'sometimes|in:category,search,other',
@@ -53,7 +53,7 @@ final class ShopController
             foreach ($ids as $id) if (in_array((int)$id,$valid,true)) $items[]=['item_id'=>(string)$id,'quantity'=>1];
             if (! $items) return response()->noContent();
         }
-        $recorder->record($event,$channel,['items'=>$items,'item_list_id'=>$data['list']??'other'],$currency,$value,null,'browser',$data['event_id']);
+        $recorder->safe(fn () => $recorder->record($event,$channel,['items'=>$items,'item_list_id'=>$data['list']??'other'],$currency,$value,null,'browser',$data['event_id']??null));
         return response()->noContent();
     }
 }

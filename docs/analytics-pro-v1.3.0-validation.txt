@@ -1,0 +1,50 @@
+No syntax errors detected in app/Providers/AnalyticsProServiceProvider.php
+No syntax errors detected in app/AnalyticsPro/Http/ShopController.php
+No syntax errors detected in app/AnalyticsPro/Http/AdminController.php
+No syntax errors detected in app/AnalyticsPro/Http/AnonymousPageView.php
+No syntax errors detected in app/AnalyticsPro/Config/system.php
+No syntax errors detected in app/AnalyticsPro/Services/Settings.php
+No syntax errors detected in app/AnalyticsPro/Services/Maintain.php
+No syntax errors detected in app/AnalyticsPro/Services/Recorder.php
+No syntax errors detected in app/AnalyticsPro/Services/AnonymousCounts.php
+No syntax errors detected in app/AnalyticsPro/Services/Commerce.php
+No syntax errors detected in database/migrations/2026_11_29_233000_create_analytics_pro_daily_products_table.php
+PASS JavaScript syntax
+PASS aggregate default overrides legacy opt-in switch without session
+PASS all eleven behavioral events covered
+PASS automatic view_item
+PASS automatic view_item_list
+PASS automatic select_item
+PASS automatic add_to_cart
+PASS automatic remove_from_cart
+PASS automatic view_cart
+PASS automatic begin_checkout
+PASS automatic add_shipping_info
+PASS automatic add_payment_info
+PASS automatic search
+PASS automatic add_to_wishlist
+PASS no individual event rows for behavioral counts
+PASS daily schema contains only aggregate keys
+PASS product aggregate contains no customer identifiers or prices
+PASS aggregate quantity and occurrence semantics
+PASS invalid quantities ignored
+PASS wait for enclosing commerce commit
+PASS after commit increments
+PASS rollback discards pending increment
+PASS master disables behavioral analytics
+PASS legacy opt-in remains available
+PASS both behavioral modes off
+PASS page view unchanged and counted
+PASS checkout HTML increments both events
+PASS checkout count independent of page-view switch
+PASS redirects, admin, APIs and summary excluded
+PASS purchase retains existing transaction record and deduplication
+PASS refunds and order placement retain distinct transactional records
+PASS analytics DB failure does not replace successful response
+PASS external transmission still disabled
+PASS quantity delta unchanged
+33 offline checks passed
+PASS automatic mode sends aggregate input without consent UI or event UUID
+PASS disabled mode sends no event and renders no consent UI
+PASS legacy mode retains opt-in controls and waits for consent
+PASS accepted legacy mode preserves existing individual event ID

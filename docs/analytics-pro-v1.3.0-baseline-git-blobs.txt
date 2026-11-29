@@ -1,0 +1,13 @@
+Baseline commit d7c8baa3b667abc7498219c5864202a402df4d39
+8179b5d433c59b34ea190ad84120d60db5e627af  app/AnalyticsPro/Config/system.php
+2361a46182bce01d21dfe707fac4f2a988222c17  app/AnalyticsPro/Http/AdminController.php
+c17dea586dc270ee1b631601dae6f57c59ebab81  app/AnalyticsPro/Http/AnonymousPageView.php
+10524532b14af40304f32fc9be207448e91f948c  app/AnalyticsPro/Http/ShopController.php
+ce5e437a2d68aa394055a58f438d45b7bda9b349  app/AnalyticsPro/Services/Commerce.php
+ad38431657ab4f9a8b53a46c76625e7d8b94a01f  app/AnalyticsPro/Services/Maintain.php
+76aafdb7b15605ab8e78a5e6ad1eebe2052168c7  app/AnalyticsPro/Services/Recorder.php
+87c16c5fdbc29aab248a6303a83a037381f5aba4  app/AnalyticsPro/Services/Settings.php
+422e89662cb54be1a227c59f4c7d18342a258c8f  app/Providers/AnalyticsProServiceProvider.php
+66261241d5944a41a4c18aef74e611849b081fee  public/analytics-pro/analytics.js
+e2889b00949c351c37b384213084ed696ea65b52  resources/views/analytics-pro/bootstrap.blade.php
+ee2a3dd36b7963127952452eee993e87c93793d9  resources/views/analytics-pro/dashboard.blade.php

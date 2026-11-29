@@ -26,16 +26,17 @@ final class AdminController
         $revenue=(clone $query)->whereIn('event_name',['order_placed','purchase','refund'])->selectRaw('currency,event_name,COUNT(*) AS events,SUM(value) AS merchandise_value')->groupBy('currency','event_name')->get();
         $daily=(clone $query)->selectRaw('DATE(occurred_at) AS day,event_name,COUNT(*) AS total')->groupByRaw('DATE(occurred_at),event_name')->orderBy('day')->get();
         $pageViewEnabled=$settings->pageViewsEnabled($channel);
-        $pageViews=0;
+        $automaticBehavior=$settings->automaticBehavior($channel);
         if (\Illuminate\Support\Facades\Schema::hasTable('analytics_pro_daily_counts')) {
-            $pageDaily=DB::table('analytics_pro_daily_counts')->where('channel_code',$channel)
-                ->where('event_name','page_view')->where('day','>=',$since->toDateString())
-                ->select('day','event_name','total')->orderBy('day')->get();
-            $pageViews=(int)$pageDaily->sum('total');
-            $daily=$daily->concat($pageDaily)->sortBy('day')->values();
+            $aggregate=DB::table('analytics_pro_daily_counts')->where('channel_code',$channel)
+                ->where('day','>=',$since->toDateString())->select('day','event_name','total')->get();
+            foreach ($aggregate as $row) $counts->put($row->event_name, (int)($counts[$row->event_name]??0)+(int)$row->total);
+            $daily=$daily->concat($aggregate)->groupBy(fn ($row)=>$row->day.'|'.$row->event_name)
+                ->map(fn ($rows)=>(object)['day'=>$rows->first()->day,'event_name'=>$rows->first()->event_name,'total'=>$rows->sum('total')])
+                ->sortBy('day')->values();
         }
-        $counts->put('page_view',$pageViews);
-        $products=DB::table('analytics_pro_event_items as i')
+        $pageViews=(int)($counts['page_view']??0);
+        $detailedProducts=DB::table('analytics_pro_event_items as i')
             ->join('analytics_pro_events as e','e.id','=','i.event_row_id')
             ->where('e.channel_code',$channel)->where('e.occurred_at','>=',$since)
             ->whereIn('e.event_name',['view_item','add_to_cart','purchase'])
@@ -43,7 +44,20 @@ final class AdminController
             ->selectRaw('SUM(CASE WHEN '.$this->column('e','event_name')." = 'view_item' THEN 1 ELSE 0 END) AS views")
             ->selectRaw('SUM(CASE WHEN '.$this->column('e','event_name')." = 'add_to_cart' THEN ".$this->column('i','quantity')." ELSE 0 END) AS additions")
             ->selectRaw('SUM(CASE WHEN '.$this->column('e','event_name')." = 'purchase' THEN ".$this->column('i','quantity')." ELSE 0 END) AS purchased")
-            ->groupBy('i.product_id')->orderByDesc('views')->limit(100)->get();
+            ->groupBy('i.product_id');
+        $combined=$detailedProducts;
+        if (\Illuminate\Support\Facades\Schema::hasTable('analytics_pro_daily_products')) {
+            $aggregateProducts=DB::table('analytics_pro_daily_products')->where('channel_code',$channel)
+                ->where('day','>=',$since->toDateString())->whereIn('event_name',['view_item','add_to_cart'])
+                ->select('product_id')
+                ->selectRaw("SUM(CASE WHEN event_name = 'view_item' THEN occurrences ELSE 0 END) AS views")
+                ->selectRaw("SUM(CASE WHEN event_name = 'add_to_cart' THEN quantity ELSE 0 END) AS additions")
+                ->selectRaw('0 AS purchased')->groupBy('product_id');
+            $combined=$detailedProducts->unionAll($aggregateProducts);
+        }
+        $products=DB::query()->fromSub($combined,'combined_products')->select('product_id')
+            ->selectRaw('SUM(views) AS views,SUM(additions) AS additions,SUM(purchased) AS purchased')
+            ->groupBy('product_id')->orderByDesc('views')->limit(100)->get();
         $names=DB::table('products')->whereIn('id',$products->pluck('product_id'))->pluck('sku','id');
         $platforms=require __DIR__.'/../Config/platforms.php';
         $stored=Credential::query()->where('channel_code',$channel)->pluck('provider')->all();
@@ -54,7 +68,7 @@ final class AdminController
         $channelId=Channel::query()->where('code',$channel)->value('id');
         $orders=DB::table('orders')->where('channel_id',$channelId)->where('created_at','>=',$since)
             ->whereNotIn('status',['canceled','fraud'])->selectRaw('order_currency_code AS currency,COUNT(*) AS orders,SUM(grand_total) AS total')->groupBy('order_currency_code')->get();
-        return view('analytics-pro::dashboard',compact('channels','channel','days','counts','revenue','daily','platforms','stored','active','behavior','orders','products','names','mapping','pageViews','pageViewEnabled')); 
+        return view('analytics-pro::dashboard',compact('channels','channel','days','counts','revenue','daily','platforms','stored','active','behavior','orders','products','names','mapping','pageViews','pageViewEnabled','automaticBehavior')); 
     }
     private function column(string $alias,string $column): string
     {

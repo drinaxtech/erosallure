@@ -1,4 +1,4 @@
-/* AnalyticsPro 1.0.0 — first-party collection only; no external data layer. */
+/* AnalyticsPro 1.3.0 — automatic aggregate or legacy opt-in; no external data layer. */
 (function () {
     'use strict';
     const script = document.currentScript;
@@ -17,7 +17,7 @@
         const r = await fetch(endpoint('apState'), {credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}});
         if (!r.ok) throw new Error('Analytics unavailable');
         const data = await r.json();
-        state = {enabled:data.enabled === true,allowed:data.allowed === true,csrf:data.csrf};
+        state = {enabled:data.enabled === true,allowed:data.allowed === true,anonymousBehavior:data.anonymousBehavior === true,csrf:data.csrf};
         return state;
     }
     function uuid() {
@@ -34,7 +34,8 @@
         if (!state.enabled || !state.allowed || !allowedEvents.has(event)) return;
         try {
             const ids = Array.from(new Set(items.map(Number).filter(x=>Number.isSafeInteger(x)&&x>0))).slice(0,100);
-            await post('apEvents', {event,event_id:uuid(),items:ids,list});
+            const payload = state.anonymousBehavior ? {event,items:ids} : {event,event_id:uuid(),items:ids,list};
+            await post('apEvents', payload);
         } catch (_) { /* never interfere with storefront */ }
     }
     function scan() {
@@ -89,7 +90,8 @@
         document.removeEventListener('click',onClick,true);
     }
     function makeConsentUI() {
-        if (!state.enabled || document.getElementById('ap-privacy-controls')) return;
+        if (state.anonymousBehavior || !state.enabled) { document.getElementById('ap-privacy-controls')?.remove(); return; }
+        if (document.getElementById('ap-privacy-controls')) return;
         const wrapper=document.createElement('section'); wrapper.id='ap-privacy-controls'; wrapper.style.cssText='max-width:960px;margin:12px auto;padding:12px;font:14px/1.5 system-ui,sans-serif;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center';
         wrapper.setAttribute('aria-label','Optional first-party analytics');
         const label=document.createElement('span'); label.textContent='Optional store analytics (never shared with advertising platforms):'; wrapper.append(label);

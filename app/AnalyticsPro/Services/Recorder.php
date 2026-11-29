@@ -11,6 +11,14 @@ final class Recorder
     public function record(string $name, string $channel, array $payload = [], ?string $currency = null, ?float $value = null, ?string $key = null, string $source = 'server', ?string $eventId = null): void
     {
         if (! in_array($name, self::EVENTS, true) || ! app(Settings::class)->enabled($channel)) return;
+        if (in_array($name, AnonymousCounts::EVENTS, true)) {
+            $settings = app(Settings::class);
+            if ($settings->automaticBehavior($channel)) {
+                app(AnonymousCounts::class)->record($name, $channel, $payload['items'] ?? []);
+                return;
+            }
+            if (! $settings->consented()) return;
+        }
         $eventId ??= (string) Str::uuid();
         $key = hash('sha256', $channel.'|'.$name.'|'.($key ?? $eventId));
         $row = [

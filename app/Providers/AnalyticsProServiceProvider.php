@@ -72,6 +72,7 @@ final class AnalyticsProServiceProvider extends ServiceProvider
             'checkout.cart.delete.before'=>'beforeRemove','checkout.cart.delete.after'=>'afterRemove',
             'checkout.cart.update.before'=>'beforeUpdate','checkout.cart.update.after'=>'afterUpdate',
             'customer.wishlist.create.after'=>'wishlist',
+            'customer.wishlist.update.after'=>'wishlist',
         ] as $hook=>$method) {
             Event::listen($hook,function($payload=null) use ($method) {
                 app(Recorder::class)->safe(fn()=>app(Commerce::class)->{$method}($payload));

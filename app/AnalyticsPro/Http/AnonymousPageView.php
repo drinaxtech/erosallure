@@ -36,7 +36,13 @@ final class AnonymousPageView
             }
             $settings = app(Settings::class);
             $channel = $settings->channel();
-            if ($channel === '' || ! $settings->pageViewsEnabled($channel)) return $response;
+            if ($channel === '') return $response;
+            if ($request->route()?->getName() === 'shop.checkout.onepage.index' && $settings->automaticBehavior($channel)) {
+                // A successful checkout page load is one occurrence; reloads count again.
+                // No checkout-session tracking marker is created in aggregate mode.
+                app(\App\AnalyticsPro\Services\AnonymousCounts::class)->record('begin_checkout', $channel);
+            }
+            if (! $settings->pageViewsEnabled($channel)) return $response;
 
             // One aggregate row per channel and day. The increment is atomic; never read-modify-write.
             $key = ['channel_code' => $channel, 'day' => now()->toDateString(), 'event_name' => 'page_view'];

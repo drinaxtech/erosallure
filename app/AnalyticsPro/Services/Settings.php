@@ -17,7 +17,22 @@ final class Settings
     }
     public function behavior(?string $channel = null): bool
     {
-        return $this->enabled($channel) && (bool) $this->get('internal_enabled', $channel);
+        return $this->enabled($channel) && ! $this->automaticBehavior($channel) && (bool) $this->get('internal_enabled', $channel);
+    }
+    /** Aggregate mode takes precedence over the legacy opt-in mode. */
+    public function automaticBehavior(?string $channel = null): bool
+    {
+        if (! $this->enabled($channel)) return false;
+        $value = $this->get('anonymous_behavior', $channel);
+        return $value === null || $value === true || $value === 1 || $value === '1';
+    }
+    public function trackingAvailable(?string $channel = null): bool
+    {
+        return $this->automaticBehavior($channel) || $this->behavior($channel);
+    }
+    public function canCollect(): bool
+    {
+        return $this->automaticBehavior() || $this->consented();
     }
     /** Anonymous daily page-request totals do not use a visitor consent receipt. */
     public function pageViewsEnabled(?string $channel = null): bool
