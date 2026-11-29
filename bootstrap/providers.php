@@ -97,4 +97,5 @@ return [
     TaxServiceProvider::class,
     ThemeServiceProvider::class,
     UserServiceProvider::class,
+    App\Providers\AnalyticsProServiceProvider::class,
 ];

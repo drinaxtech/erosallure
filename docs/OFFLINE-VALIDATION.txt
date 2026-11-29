@@ -1,0 +1,35 @@
+AnalyticsPro offline verification
+PHP 8.4.24 (cli) (built: Jul 31 2026 05:11:11) (NTS)
+v22.16.0
+PASS: Quantity increase is delta only
+PASS: Quantity decrease is delta only
+PASS: Monetary delta
+PASS: New cart line
+PASS: Deleted cart line
+PASS: Unchanged line does not emit event
+PASS: All thirteen canonical event mappings
+PASS: External policy lock
+PASS: All nine service configurations
+PASS: System configuration sections
+PASS: Synthetic mapping for all seven vendor destinations
+PASS: Synthetic shared event identifier
+No syntax errors detected in app/Providers/AnalyticsProServiceProvider.php
+No syntax errors detected in app/AnalyticsPro/Models/Credential.php
+No syntax errors detected in app/AnalyticsPro/Config/routes.php
+No syntax errors detected in app/AnalyticsPro/Config/system.php
+No syntax errors detected in app/AnalyticsPro/Config/platforms.php
+No syntax errors detected in app/AnalyticsPro/Config/event-mappings.php
+No syntax errors detected in app/AnalyticsPro/Jobs/RecordSale.php
+No syntax errors detected in app/AnalyticsPro/Http/AdminController.php
+No syntax errors detected in app/AnalyticsPro/Http/ShopController.php
+No syntax errors detected in app/AnalyticsPro/Http/CheckoutObservation.php
+No syntax errors detected in app/AnalyticsPro/Integrations/MappingPreview.php
+No syntax errors detected in app/AnalyticsPro/Services/Settings.php
+No syntax errors detected in app/AnalyticsPro/Services/Commerce.php
+No syntax errors detected in app/AnalyticsPro/Services/Recorder.php
+No syntax errors detected in app/AnalyticsPro/Services/Maintain.php
+No syntax errors detected in bootstrap/providers.php
+No syntax errors detected in database/migrations/2026_11_29_190000_create_analytics_pro_tables.php
+No syntax errors detected in tests/Unit/AnalyticsProPureTest.php
+JS syntax: PASS
+JSON syntax: PASS

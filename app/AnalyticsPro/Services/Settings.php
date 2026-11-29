@@ -1,0 +1,36 @@
+<?php
+namespace App\AnalyticsPro\Services;
+
+final class Settings
+{
+    public function channel(): string
+    {
+        return (string) core()->getCurrentChannel()->code;
+    }
+    public function get(string $name, ?string $channel = null): mixed
+    {
+        return core()->getConfigData('analytics_pro.general.settings.'.$name, $channel ?? $this->channel());
+    }
+    public function enabled(?string $channel = null): bool
+    {
+        return (bool) $this->get('enabled', $channel);
+    }
+    public function behavior(?string $channel = null): bool
+    {
+        return $this->enabled($channel) && (bool) $this->get('internal_enabled', $channel);
+    }
+    public function consented(): bool
+    {
+        if (! $this->behavior() || ! request()->hasSession()) return false;
+        $receipt = request()->session()->get('analytics_pro.consent.'.$this->channel());
+        if (! is_string($receipt)) return false;
+        return \Illuminate\Support\Facades\DB::table('analytics_pro_consent')
+            ->where('receipt', $receipt)->where('channel_code', $this->channel())
+            ->where('analytics', true)->where('expires_at', '>', now())->exists();
+    }
+    public function externalAllowed(): bool
+    {
+        // This release is for a sensitive catalog. No admin setting overrides this lock.
+        return false;
+    }
+}

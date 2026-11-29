@@ -1,0 +1,15 @@
+{
+  "kind": "design-reference-not-importable",
+  "version": 1,
+  "scope": "synthetic testing or independently approved non-sensitive deployments only; locked for ErosAllure",
+  "container": {"id": "GTM-REPLACE", "browserOwner": "GTM", "defaultConsent": {"analytics_storage": "denied", "ad_storage": "denied", "ad_user_data": "denied", "ad_personalization": "denied"}},
+  "dataLayerVariables": ["event_id", "ecommerce.items", "ecommerce.value", "ecommerce.currency", "ecommerce.transaction_id", "ecommerce.shipping", "ecommerce.tax"],
+  "canonicalEvents": ["view_item", "view_item_list", "select_item", "add_to_cart", "remove_from_cart", "view_cart", "begin_checkout", "add_shipping_info", "add_payment_info", "purchase", "refund", "search", "add_to_wishlist"],
+  "tags": [
+    {"name":"Google tag","status":"not provisioned","measurementId":"G-REPLACE"},
+    {"name":"GA4 ecommerce event","status":"not provisioned","trigger":"approved canonical events only"},
+    {"name":"Google Ads purchase conversion","status":"not provisioned","conversionId":"AW-REPLACE","conversionLabel":"REPLACE","trigger":"approved purchase only"},
+    {"name":"Other vendor tags","status":"not provisioned","mapping":"app/AnalyticsPro/Config/event-mappings.php"}
+  ],
+  "notes": "No live tag code, credentials, or automatic PageView. Use synthetic payloads only. This is not a Google Tag Manager container export."
+}
