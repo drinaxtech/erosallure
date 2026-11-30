@@ -1,0 +1,7 @@
+# 7eae1fa61e731686cea183a87c2395b0409e159e
+55c61efd8e16fa1ede278491dc1d1a9c00fc9a70  app/AnalyticsPro/Services/GoogleTagPolicy.php
+b2c39a601f7db0a9e3ee5ae1990dec35b320ea19  app/AnalyticsPro/Http/GoogleTagController.php
+6c203e08de45d657a0598761985df9bcee857c97  app/AnalyticsPro/Services/GooglePurchase.php
+5361932199ee59926cfcd862b08fbfdaf135aebe  app/AnalyticsPro/Config/system.php
+e59d662c524e32c7bca98d9214933ef9a98e9ea0  public/analytics-pro/google-tag.js
+3c649535dcc8e3ee3058fecf76a4ced91ad21dd3  resources/views/analytics-pro/bootstrap.blade.php

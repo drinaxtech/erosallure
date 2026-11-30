@@ -20,7 +20,8 @@ final class GoogleTagController
         $optedOut = $policy->optOut($request);
         if ($sitewide) $eligible = $config['enabled'] && ($worldwide || $regionUS) && ! $optedOut;
         $mayLoad = $config['enabled'] && $eligible && ! $optedOut && ($sitewide || $decision === true);
-        $ads = $mayLoad && $sitewide && $regionUS && $config['usSitewide'] && $config['adsEnabled'] && $config['journeyEnabled'];
+        $adsReason = $policy->adsReason($request, $config, $regionUS);
+        $ads = $mayLoad && $adsReason === 'ready';
         $context = $mayLoad && $sitewide && $config['journeyEnabled']
             ? $request->session()->get('analytics_pro.google_purchase.'.app(\App\AnalyticsPro\Services\Settings::class)->channel()) : null;
         return response()->json([
@@ -33,7 +34,7 @@ final class GoogleTagController
             'sitewide'=>$sitewide, 'worldwide'=>$worldwide, 'regionUS'=>$regionUS, 'optedOut'=>$optedOut,
             'mode'=>$worldwide ? 'worldwide' : ($sitewide ? 'us' : 'legacy'),
             'reason'=>!$config['enabled'] ? 'disabled' : ($optedOut ? 'opted-out' : (!$eligible ? ($sitewide ? 'us-region-unverified' : 'not-approved') : (!$mayLoad ? 'consent-required' : 'ready'))),
-            'adsReason'=>!$config['adsEnabled'] ? 'ads-disabled-or-invalid-id-label' : (!$config['usSitewide'] ? 'us-mode-disabled' : (!$regionUS ? 'us-region-unverified' : (!$mayLoad || !$config['journeyEnabled'] ? 'journey-not-authorized' : 'ready'))),
+            'adsReason'=>$adsReason, 'adsScope'=>$worldwide ? 'worldwide' : ($config['usSitewide'] ? 'us' : 'disabled'),
             'mayLoad'=>$mayLoad, 'csrf'=>$request->session()->token(), 'commerceDelivery'=>$ads, 'purchaseTransaction'=>null,
             'purchaseContextAvailable'=>is_array($context) && ($context['expires']??0)>time() && is_int($context['id']??null) && $context['id']>0,
         ])->header('Cache-Control','private, no-store');

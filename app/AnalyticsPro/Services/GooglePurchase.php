@@ -120,8 +120,8 @@ final class GooglePurchase
         if (!$quantity || !is_finite($shipping) || !is_finite($tax) || $shipping < 0 || $tax < 0 || $merchandise < -0.0001) return ['reason'=>'invalid-order-breakdown','purchase'=>null];
         $transaction = hash_hmac('sha256', 'analytics-pro|'.$this->settings->channel().'|'.$order->increment_id, (string) config('app.key'));
         $config = $this->policy->configuration();
-        // Maintain existing US-only Ads permission; GA4 journey is independently configured.
-        $ads = $config['adsEnabled'] && $config['usSitewide'] && $this->policy->usRegion($request);
+        // Same decision as the tag state endpoint; worldwide does not require country detection.
+        $ads = $this->policy->adsReason($request, $config) === 'ready';
         $ga4Pending = !$this->acknowledged($transaction, 'ga4');
         $adsPending = $ads && !$this->acknowledged($transaction, 'ads');
         return ['reason'=>($ga4Pending || $adsPending) ? 'eligible-pending' : 'already-dispatched', 'purchase'=>[

@@ -46,6 +46,18 @@ final class GoogleTagPolicy
             'usSitewide'=>$us,'worldwideSitewide'=>$worldwide];
     }
 
+    /** A single decision for tag initialization, purchase preparation and acknowledgment. */
+    public function adsReason($request, array $config, ?bool $regionUS = null): string
+    {
+        if (!$config['adsEnabled']) return 'ads-disabled-or-invalid-id-label';
+        if (!$config['enabled'] || !$config['journeyEnabled'] || $this->optOut($request)) return 'journey-not-authorized';
+        // Worldwide mode takes precedence. Country verification is only for optional US-only mode.
+        if ($config['worldwideSitewide']) return 'ready';
+        if (!$config['usSitewide']) return 'sitewide-mode-disabled';
+        if (!($regionUS ?? $this->usRegion($request))) return 'us-region-unverified';
+        return 'ready';
+    }
+
     public function usRegion($request): bool
     {
         $header = (string) config('analytics_pro_google.trusted_country_header', '');
