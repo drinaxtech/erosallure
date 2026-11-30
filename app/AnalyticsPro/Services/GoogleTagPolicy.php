@@ -24,8 +24,10 @@ final class GoogleTagPolicy
         $ga = core()->getConfigData('analytics_pro.integrations.ga4.measurement_id', $channel);
         $ads = core()->getConfigData('analytics_pro.integrations.google_ads.conversion_id', $channel);
         $label = core()->getConfigData('analytics_pro.integrations.google_ads.purchase_label', $channel);
-        $adsEnabled = self::flag(core()->getConfigData('analytics_pro.integrations.google_ads.standard_purchase_enabled', $channel))
-            && is_string($ads) && preg_match('/\AAW-[0-9]+\z/', $ads) && is_string($label) && preg_match('/\A[A-Za-z0-9_-]{1,128}\z/', $label);
+        $adsSwitchEnabled = self::flag(core()->getConfigData('analytics_pro.integrations.google_ads.standard_purchase_enabled', $channel));
+        $adsIdValid = is_string($ads) && preg_match('/\AAW-[0-9]+\z/', $ads) === 1;
+        $adsLabelValid = is_string($label) && preg_match('/\A[A-Za-z0-9_-]{1,128}\z/', $label) === 1;
+        $adsEnabled = $adsSwitchEnabled && $adsIdValid && $adsLabelValid;
         $worldwide = $read('worldwide_sitewide');
         $worldwide = $worldwide === null || self::flag($worldwide);
         $us = self::flag($read('us_sitewide'));
@@ -41,6 +43,7 @@ final class GoogleTagPolicy
         }
         return ['configured'=>$configured,'enabled'=>$enabled,'pages'=>$pages,'container'=>$enabled && !$direct ? $id : null,
             'directGoogle'=>$direct,'measurementId'=>$enabled && $direct ? $ga : null,'adsEnabled'=>(bool) $adsEnabled,
+            'adsSwitchEnabled'=>$adsSwitchEnabled,'adsIdValid'=>$adsIdValid,'adsLabelValid'=>$adsLabelValid,
             'adsId'=>$adsEnabled ? $ads : null,'adsLabel'=>$adsEnabled ? $label : null,
             'journeyEnabled'=>self::flag($read('journey_enabled')),
             'usSitewide'=>$us,'worldwideSitewide'=>$worldwide];
@@ -49,7 +52,9 @@ final class GoogleTagPolicy
     /** A single decision for tag initialization, purchase preparation and acknowledgment. */
     public function adsReason($request, array $config, ?bool $regionUS = null): string
     {
-        if (!$config['adsEnabled']) return 'ads-disabled-or-invalid-id-label';
+        if (!$config['adsSwitchEnabled']) return 'ads-switch-disabled';
+        if (!$config['adsIdValid']) return 'ads-conversion-id-invalid';
+        if (!$config['adsLabelValid']) return 'ads-purchase-label-invalid';
         if (!$config['enabled'] || !$config['journeyEnabled'] || $this->optOut($request)) return 'journey-not-authorized';
         // Worldwide mode takes precedence. Country verification is only for optional US-only mode.
         if ($config['worldwideSitewide']) return 'ready';

@@ -34,7 +34,8 @@ final class GoogleTagController
             'sitewide'=>$sitewide, 'worldwide'=>$worldwide, 'regionUS'=>$regionUS, 'optedOut'=>$optedOut,
             'mode'=>$worldwide ? 'worldwide' : ($sitewide ? 'us' : 'legacy'),
             'reason'=>!$config['enabled'] ? 'disabled' : ($optedOut ? 'opted-out' : (!$eligible ? ($sitewide ? 'us-region-unverified' : 'not-approved') : (!$mayLoad ? 'consent-required' : 'ready'))),
-            'adsReason'=>$adsReason, 'adsScope'=>$worldwide ? 'worldwide' : ($config['usSitewide'] ? 'us' : 'disabled'),
+            'adsReason'=>$adsReason, 'adsSwitchEnabled'=>$config['adsSwitchEnabled'],
+            'adsIdValid'=>$config['adsIdValid'], 'adsLabelValid'=>$config['adsLabelValid'], 'adsScope'=>$worldwide ? 'worldwide' : ($config['usSitewide'] ? 'us' : 'disabled'),
             'mayLoad'=>$mayLoad, 'csrf'=>$request->session()->token(), 'commerceDelivery'=>$ads, 'purchaseTransaction'=>null,
             'purchaseContextAvailable'=>is_array($context) && ($context['expires']??0)>time() && is_int($context['id']??null) && $context['id']>0,
         ])->header('Cache-Control','private, no-store');

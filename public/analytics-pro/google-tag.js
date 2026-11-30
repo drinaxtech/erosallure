@@ -1,4 +1,4 @@
-/* Analytics Pro 1.7.4 — optional Google delivery of privacy-minimized storefront events. */
+/* Analytics Pro 1.7.5 — optional Google delivery of privacy-minimized storefront events. */
 (function () {
     'use strict';
     const bootstrap = document.currentScript;
@@ -6,7 +6,7 @@
     const {apGooglePage:page, apGoogleState:statePath, apGoogleConsent:consentPath, apGoogleJourney:journeyPath, apGooglePurchase:purchasePath} = bootstrap.dataset;
     let state = null, loaded = false, ready = false, busy = false, polling = false, timer, status = 'idle', delivered = 0;
     const seen = new Set();
-    let successContext = null, successSnapshot = null, purchaseTimer, purchasePolling=false, purchasePollStatus="not-started", purchaseHttpStatus=null, initialPurchaseReason=null, purchaseDispatchCount=0, purchaseBlocked=false;
+    let successContext = null, successSnapshot = null, purchaseTimer, purchasePolling=false, purchasePollStatus="not-started", purchaseHttpStatus=null, initialPurchaseReason=null, purchaseDispatchCount=0, purchaseBlocked=false, adsConfigQueued=false, adsDispatchCount=0, ga4PurchaseDispatchCount=0;
     // Consume the same-origin success token before loading Google; never put it in the data layer.
     function readSuccessContext(){
         const marker=document.querySelector('[data-ap-google-success-context]');
@@ -87,11 +87,13 @@
             if (seen.has(key)){destinations.push(destination);continue;}
             if (destination==='ga4') {
                 if(!emit('purchase',payload)) continue;
+                ga4PurchaseDispatchCount++;
             } else {
                 if (!active() || !/^AW-[0-9]+$/.test(state.adsId || '') || !/^[A-Za-z0-9_-]{1,128}$/.test(state.adsLabel || '')) continue;
                 const {transaction_id,currency}=payload; const value=p.ads_value;
                 if(state.directGoogle) gtag('event','conversion',{send_to:state.adsId+'/'+state.adsLabel,transaction_id,currency,value,...metadata()});
                 else window.dataLayer.push({event:'analytics_pro_ads_purchase',analytics_pro:true,transaction_id,currency,value,...metadata()});
+                adsDispatchCount++;
             }
             seen.add(key); destinations.push(destination);purchaseDispatchCount++;
         }
@@ -169,7 +171,10 @@
             gtag('set','send_page_view',false);
             gtag('js',new Date());
             gtag('config',id,{send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false,...metadata()});
-            if(/^AW-[0-9]+$/.test(state.adsId || ''))gtag('config',state.adsId,{send_page_view:false,allow_ad_personalization_signals:false,...metadata()});
+            if(/^AW-[0-9]+$/.test(state.adsId || '')) {
+                gtag('config',state.adsId,{send_page_view:false,allow_ad_personalization_signals:false,...metadata()});
+                adsConfigQueued=true;
+            }
         }else window.dataLayer.push({'gtm.start':Date.now(),event:'gtm.js'});
         const tag=document.createElement('script');tag.async=true;tag.referrerPolicy='no-referrer';
         tag.src='https://www.googletagmanager.com/'+(direct?'gtag/js?id=':'gtm.js?id=')+encodeURIComponent(id);
@@ -218,7 +223,7 @@
         section.append(message);(document.querySelector('footer')||document.body).append(section);
     }
     async function init(){try{readSuccessContext();await getState();controls();start();}catch(_){status='state-unavailable';}}
-    window.AnalyticsProGoogleTag=Object.freeze({status:()=>({status,configured:state?.configured===true,enabled:state?.enabled===true,eligible:state?.eligible===true,consent:state?.consent??null,sitewide:state?.sitewide===true,worldwide:state?.worldwide===true,mode:state?.mode??null,reason:state?.reason??null,mayLoad:state?.mayLoad===true,regionUS:state?.regionUS===true,optedOut:state?.optedOut===true,storageMode:state?.sitewide?'denied-defaults':'legacy-opt-in',commerceDelivery:state?.commerceDelivery===true,directGoogle:state?.directGoogle===true,journeyEnabled:state?.journeyEnabled===true,queuedEvents:delivered,loaded:ready,pollStatus,lastHttpStatus,purchaseReason,successContextPresent:!!successContext,initialPurchaseReason,purchasePollStatus,purchaseHttpStatus,purchaseDispatchCount,version:'1.7.4',adsReason:state?.adsReason??null,adsScope:state?.adsScope??null})});
+    window.AnalyticsProGoogleTag=Object.freeze({status:()=>({status,configured:state?.configured===true,enabled:state?.enabled===true,eligible:state?.eligible===true,consent:state?.consent??null,sitewide:state?.sitewide===true,worldwide:state?.worldwide===true,mode:state?.mode??null,reason:state?.reason??null,mayLoad:state?.mayLoad===true,regionUS:state?.regionUS===true,optedOut:state?.optedOut===true,storageMode:state?.sitewide?'denied-defaults':'legacy-opt-in',commerceDelivery:state?.commerceDelivery===true,directGoogle:state?.directGoogle===true,journeyEnabled:state?.journeyEnabled===true,queuedEvents:delivered,loaded:ready,pollStatus,lastHttpStatus,purchaseReason,successContextPresent:!!successContext,initialPurchaseReason,purchasePollStatus,purchaseHttpStatus,purchaseDispatchCount,version:'1.7.5',adsReason:state?.adsReason??null,adsScope:state?.adsScope??null,adsSwitchEnabled:state?.adsSwitchEnabled??null,adsIdValid:state?.adsIdValid??null,adsLabelValid:state?.adsLabelValid??null,adsConfigQueued,adsDispatchCount,ga4PurchaseDispatchCount})});
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
     document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible' && active()){schedule(0);if(shouldCheckPurchase() && purchaseReason!=='already-dispatched')schedulePurchase(0);}});
     window.addEventListener('pagehide',()=>{

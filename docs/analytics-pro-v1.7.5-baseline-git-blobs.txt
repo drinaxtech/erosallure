@@ -1,0 +1,4 @@
+bddd17f2a67a92429e9767dfd95c6cbc001613ad  app/AnalyticsPro/Services/GoogleTagPolicy.php
+1a7ab901fa6427ec9715e5515745483b02037f22  app/AnalyticsPro/Http/GoogleTagController.php
+90e992061a40a8076b87d7524311f95a06d9988d  public/analytics-pro/google-tag.js
+c2953a9012c26f57e73b9942852baf0a380a0b90  resources/views/analytics-pro/bootstrap.blade.php
