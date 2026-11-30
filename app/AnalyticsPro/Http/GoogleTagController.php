@@ -38,15 +38,15 @@ final class GoogleTagController
 
     public function journey(Request $request, GoogleJourney $journey, GooglePurchase $purchase)
     {
-        $data = $request->validate(['ack'=>'sometimes|array|max:100','ack.*'=>'uuid','purchase_transaction'=>'nullable|regex:/\A[a-f0-9]{64}\z/','destinations'=>'sometimes|array|max:2','destinations.*'=>'in:ga4,ads']);
+        $data = $request->validate(['success_context'=>'nullable|string|max:4096','ack'=>'sometimes|array|max:100','ack.*'=>'uuid','purchase_transaction'=>'nullable|regex:/\A[a-f0-9]{64}\z/','destinations'=>'sometimes|array|max:2','destinations.*'=>'in:ga4,ads']);
         if (! $journey->allowed($request)) return response()->json(['allowed'=>false,'events'=>[],'purchase'=>null])->header('Cache-Control','private, no-store');
         try {
-            if (!empty($data['purchase_transaction'])) $purchase->acknowledge($request,$data['purchase_transaction'],$data['destinations']??[]);
+            if (!empty($data['purchase_transaction'])) $purchase->acknowledge($request,$data['purchase_transaction'],$data['destinations']??[], $data['success_context']??null);
             $events = $journey->pending($request,$data['ack']??[]);
-            $result = $purchase->inspect($request);
+            $result = $purchase->inspect($request, $data['success_context']??null);
             return response()->json(['allowed'=>true,'events'=>$events,'purchase'=>$result['purchase'],'purchaseReason'=>$result['reason']])->header('Cache-Control','private, no-store');
         } catch (\Throwable $e) {
-            return response()->json(['allowed'=>true,'events'=>[],'purchase'=>null,'retry'=>true],503)->header('Cache-Control','private, no-store');
+            return response()->json(['allowed'=>true,'events'=>[],'purchase'=>null,'retry'=>true,'purchaseReason'=>'server-inspection-failed'],503)->header('Cache-Control','private, no-store');
         }
     }
 

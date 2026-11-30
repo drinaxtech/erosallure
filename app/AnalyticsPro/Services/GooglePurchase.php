@@ -3,6 +3,7 @@ namespace App\AnalyticsPro\Services;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Webkul\Sales\Models\Order;
 
@@ -16,11 +17,42 @@ final class GooglePurchase
         return 'ap:purchase:'.hash_hmac('sha256', $this->settings->channel().'|'.$request->session()->getId(), (string) config('app.key'));
     }
 
+    public static function eligibilityReason($order, bool $offline): string
+    {
+        if (in_array($order->status, ['canceled','cancelled','closed','fraud'], true)) return 'order-cancelled-closed-or-fraud';
+        $total = (float) $order->grand_total;
+        $invoiced = (float) $order->grand_total_invoiced;
+        if (!is_finite($total) || !is_finite($invoiced) || $total < 0 || $invoiced < 0) return 'invalid-order-total';
+        if ($offline && $order->payment?->method === 'cashondelivery') return 'eligible';
+        if ($total <= 0) return 'zero-order-total';
+        if (!$order->invoices()->exists()) return $order->payment?->method === 'cashondelivery' ? 'cod-not-enabled' : 'no-invoice';
+        if (($order->invoices()->where('state','!=','paid')->exists() || $order->invoices()->whereNull('state')->exists())) return 'invoice-not-paid';
+        // Bagisto stores amounts at four decimal places. Ignore binary float noise only.
+        if (round($invoiced, 4) < round($total, 4)) return 'invoice-total-below-order-total';
+        return 'eligible';
+    }
+
     public static function eligible($order, bool $offline): bool
     {
-        return ! in_array($order->status, ['canceled','cancelled','closed','fraud'], true)
-            && (((float) $order->grand_total > 0 && (float) $order->grand_total_invoiced >= (float) $order->grand_total && $order->invoices()->exists() && ! $order->invoices()->where('state','!=','paid')->exists())
-                || ($offline && $order->payment?->method === 'cashondelivery'));
+        return self::eligibilityReason($order, $offline) === 'eligible';
+    }
+
+    /** An encrypted, short-lived fallback, issued only from the already-authorized success view. */
+    public function contextToken(Request $request, $order): ?string
+    {
+        if (!$request->routeIs('shop.checkout.onepage.success') || !$this->journey->allowed($request)) return null;
+        if ((int) $request->session()->get('order_id') !== (int) $order->id || $order->channel?->code !== $this->settings->channel()) return null;
+        return Crypt::encryptString(json_encode(['id'=>(int) $order->id, 'binding'=>$this->key($request), 'expires'=>time()+3600], JSON_THROW_ON_ERROR));
+    }
+
+    private function recoverToken(Request $request, ?string $token): ?int
+    {
+        if (!$token || strlen($token) > 4096) return null;
+        try {
+            $data = json_decode(Crypt::decryptString($token), true, 16, JSON_THROW_ON_ERROR);
+            if (!is_array($data) || !is_int($data['id'] ?? null) || $data['id'] <= 0 || !is_int($data['expires'] ?? null) || $data['expires'] <= time() || !is_string($data['binding'] ?? null) || !hash_equals($this->key($request), $data['binding'])) return null;
+            return $data['id'];
+        } catch (\Throwable) { return null; }
     }
 
     public function remember(Request $request, $order): void
@@ -32,17 +64,23 @@ final class GooglePurchase
         app(Recorder::class)->safe(fn () => Cache::put($this->key($request), (int) $order->id, 3600));
     }
 
-    public function inspect(Request $request): array
+    public function inspect(Request $request, ?string $token = null): array
     {
         if (! $this->journey->allowed($request)) return ['reason'=>'journey-disabled-or-opted-out','purchase'=>null];
-        $context = $request->session()->get('analytics_pro.google_purchase.'.$this->settings->channel());
-        $id = is_array($context) && ($context['expires'] ?? 0) > time() ? ($context['id'] ?? null) : null;
-        if (!$id) $id = Cache::get($this->key($request));
+        // Prefer a valid token from this actual success page over a stale context from an older order.
+        $id = $this->recoverToken($request, $token);
+        if (!$id) {
+            $context = $request->session()->get('analytics_pro.google_purchase.'.$this->settings->channel());
+            $id = is_array($context) && ($context['expires'] ?? 0) > time() ? ($context['id'] ?? null) : null;
+        }
+        if (!$id) {
+            try { $id = Cache::get($this->key($request)); } catch (\Throwable) {}
+        }
         if (!is_int($id) || $id <= 0) return ['reason'=>'no-authorized-order-context','purchase'=>null];
         $order = Order::query()->with(['payment','channel','items'])->find($id);
         if (!$order || $order->channel?->code !== $this->settings->channel()) return ['reason'=>'order-not-found-in-channel','purchase'=>null];
-        if (!self::eligible($order, (bool) $this->settings->get('offline_purchase'))) {
-            return ['reason'=>'order-not-eligible-paid-invoice-or-enabled-cod-required','purchase'=>null];
+        if (($reason = self::eligibilityReason($order, GoogleTagPolicy::flag($this->settings->get('offline_purchase')))) !== 'eligible') {
+            return ['reason'=>$reason,'purchase'=>null];
         }
         $currency = (string) $order->order_currency_code;
         $value = (float) $order->grand_total;
@@ -67,9 +105,9 @@ final class GooglePurchase
         ]];
     }
 
-    public function pending(Request $request): ?array
+    public function pending(Request $request, ?string $token = null): ?array
     {
-        return $this->inspect($request)['purchase'];
+        return $this->inspect($request, $token)['purchase'];
     }
 
     private function deliveryKey(string $transaction, string $destination): string
@@ -82,9 +120,9 @@ final class GooglePurchase
         return DB::table('analytics_pro_transaction_keys')->where('deduplication_key', $this->deliveryKey($transaction, $destination))->exists();
     }
 
-    public function acknowledge(Request $request, string $transaction, array $destinations): void
+    public function acknowledge(Request $request, string $transaction, array $destinations, ?string $token = null): void
     {
-        $purchase = $this->pending($request);
+        $purchase = $this->pending($request, $token);
         if (! $purchase || ! hash_equals($purchase['transaction_id'], $transaction)) return;
         foreach (['ga4','ads'] as $destination) {
             if ($purchase[$destination] && in_array($destination, $destinations, true)) {
