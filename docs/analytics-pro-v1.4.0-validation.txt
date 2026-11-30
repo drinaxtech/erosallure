@@ -1,0 +1,33 @@
+PASS valid ID
+PASS disabled by default
+PASS no routes approved by default
+PASS only reviewed homepage
+PASS two allowlisted routes
+PASS master switch disables
+PASS reject injected ID
+PASS string zero disabled
+PASS missing consent
+PASS valid consent
+PASS container change requires new consent
+PASS rejection
+PASS expired decision
+13 checks passed
+PASS real GTM loader with granted consent
+PASS consent defaults and one minimal page_view
+PASS blocked unknown consent
+PASS blocked rejected consent
+PASS blocked unapproved page
+PASS blocked query string
+PASS blocked sensitive referrer
+PASS blocked GPC
+PASS blocked existing Google tag
+PASS blocked malformed ID
+10 browser scenarios passed
+No syntax errors detected in /mnt/data/ap14-patch/app/AnalyticsPro/Http/GoogleTagController.php
+No syntax errors detected in /mnt/data/ap14-patch/app/AnalyticsPro/Config/system.php
+No syntax errors detected in /mnt/data/ap14-patch/app/AnalyticsPro/Config/routes.php
+No syntax errors detected in /mnt/data/ap14-patch/app/AnalyticsPro/Services/GoogleTagPolicy.php
+JS syntax passed
+All five changed baseline files match GitHub blob hashes.
+No previous first-party collector or commerce code modified.
+No live Laravel or Google integration tests executed.

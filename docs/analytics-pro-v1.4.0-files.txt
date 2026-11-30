@@ -1,0 +1,8 @@
+MODIFIED app/AnalyticsPro/Config/routes.php
+MODIFIED app/AnalyticsPro/Config/system.php
+NEW      app/AnalyticsPro/Http/GoogleTagController.php
+NEW      app/AnalyticsPro/Services/GoogleTagPolicy.php
+NEW      public/analytics-pro/google-tag.js
+MODIFIED resources/views/analytics-pro/bootstrap.blade.php
+MODIFIED resources/views/analytics-pro/configuration-link.blade.php
+MODIFIED resources/views/analytics-pro/dashboard.blade.php

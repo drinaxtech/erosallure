@@ -6,3 +6,11 @@
 {{-- Public endpoints only. Do not embed session values into FPC HTML. --}}
 <script defer src="{{ asset('analytics-pro/analytics.js') }}?v=1.3.0" data-ap-state="{{ route('shop.analytics_pro.state',[],false) }}" data-ap-events="{{ route('shop.analytics_pro.events',[],false) }}" data-ap-consent="{{ route('shop.analytics_pro.consent',[],false) }}" data-ap-page="{{ request()->routeIs('shop.search.index') ? 'search' : (request()->routeIs('shop.checkout.cart.index') ? 'cart' : 'other') }}"></script>
 @endif
+
+{{-- Public route metadata only. Server checks current channel settings and consent on every request. --}}
+@if (request()->routeIs('shop.home.index', 'shop.home.contact_us'))
+    <script defer src="{{ asset('analytics-pro/google-tag.js') }}?v=1.4.0"
+        data-ap-google-page="{{ request()->routeIs('shop.home.index') ? 'home' : 'contact' }}"
+        data-ap-google-state="{{ route('shop.analytics_pro.google_tag.state', [], false) }}"
+        data-ap-google-consent="{{ route('shop.analytics_pro.google_tag.consent', [], false) }}"></script>
+@endif

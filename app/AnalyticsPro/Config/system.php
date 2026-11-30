@@ -11,7 +11,7 @@ $rows = [
         ['name'=>'retention_days','title'=>'Event retention days (7–90)','type'=>'number','default'=>30,'validation'=>'required|integer|min:7|max:90','channel_based'=>true,'locale_based'=>false],
         ['name'=>'dashboard','title'=>'Reports and provider credentials','type'=>'blade','path'=>'analytics-pro::configuration-link'],
     ]],
-    ['key'=>'analytics_pro.integrations','name'=>'Integrations','info'=>'Provider IDs and read-only GA4 reporting; storefront event delivery blocked','sort'=>2],
+    ['key'=>'analytics_pro.integrations','name'=>'Integrations','info'=>'Provider IDs, restricted GTM page measurement and read-only GA4 reporting','sort'=>2],
 ];
 foreach (require __DIR__.'/platforms.php' as $key=>$platform) {
     $fields = [];
@@ -21,7 +21,12 @@ foreach (require __DIR__.'/platforms.php' as $key=>$platform) {
         $rule = 'nullable|max:128';
         $fields[]=['name'=>$name,'title'=>$title,'type'=>'text','validation'=>$rule,'channel_based'=>true,'locale_based'=>false];
     }
+    if ($key === 'gtm') {
+        $fields[]=['name'=>'live_enabled','title'=>'Enable restricted GTM page measurement','info'=>'Loads the reviewed analytics-only container after separate visitor opt-in; never exports commerce events.','type'=>'boolean','default'=>0,'channel_based'=>true,'locale_based'=>false];
+        $fields[]=['name'=>'reviewed_home','title'=>'Approve homepage for GTM measurement','info'=>'Enable only after confirming this page and container are permitted for non-advertising analytics; disable if the page reveals sensitive activity.','type'=>'boolean','default'=>0,'channel_based'=>true,'locale_based'=>false];
+        $fields[]=['name'=>'reviewed_contact','title'=>'Approve contact page for GTM measurement','info'=>'Enable only after privacy review. Do not configure form or user-data collection in GTM.','type'=>'boolean','default'=>0,'channel_based'=>true,'locale_based'=>false];
+    }
     $fields[]=['name'=>'credentials','title'=>'Secure credentials and status','type'=>'blade','path'=>'analytics-pro::configuration-link'];
-    $rows[]=['key'=>'analytics_pro.integrations.'.$key,'name'=>$platform['label'],'info'=>$key==='ga4'?'Measurement ID and numeric Property ID. Read-only reports available from the dashboard.':'IDs only for this catalog; no live storefront tags are loaded.','sort'=>count($rows),'fields'=>$fields];
+    $rows[]=['key'=>'analytics_pro.integrations.'.$key,'name'=>$platform['label'],'info'=>$key==='ga4'?'Measurement ID for your Google Tag configuration and numeric Property ID for read-only reports.':($key==='gtm'?'Restricted page measurement; reviewed pages and separate opt-in required.':'IDs only for this catalog; no live advertising tags are loaded.'),'sort'=>count($rows),'fields'=>$fields];
 }
 return $rows;

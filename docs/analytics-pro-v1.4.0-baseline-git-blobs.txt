@@ -1,0 +1,6 @@
+Baseline commit e517f1498f73bf94d49ac7f80a409ce41dc0f5ff
+8e319cc3bf1baccc770518c0a54d74ba6fd34ca6  app/AnalyticsPro/Config/system.php
+7e3c2bdffdb20b6f33262bc9577afda6b7c97f92  app/AnalyticsPro/Config/routes.php
+66947363d5cfc74aaaf32a8592b0ad9bbdc58589  resources/views/analytics-pro/bootstrap.blade.php
+e0b9ae7ad12933417031cb00fe1931b50afeed24  resources/views/analytics-pro/configuration-link.blade.php
+d7688af2063d1fd8c075c404d0962f677e42d612  resources/views/analytics-pro/dashboard.blade.php
