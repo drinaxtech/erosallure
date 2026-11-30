@@ -1,0 +1,8 @@
+f8a4a9c216b8db1328f48e07c71ef25d289a55eb  app/AnalyticsPro/Config/routes.php
+fb4beac7032d9f3760ece21b7d80099239fe7a08  app/AnalyticsPro/Http/GoogleTagController.php
+5e8ae2118b7efa39ac256e3f35b6c9992d607489  app/AnalyticsPro/Services/GooglePurchase.php
+c5bee9af9a1152f3fa1e69702352d8d855cc7878  packages/Webkul/Shop/src/Http/Controllers/OnepageController.php
+72d06da0a930220c63c4d73334bcfdea127312cf  packages/Webkul/Shop/src/Routes/checkout-routes.php
+55cbb3b6981ff5f4fde49584ad94dd1ecec71d53  public/analytics-pro/google-tag.js
+a14ad7743fa323e6f757f7e1e40d3b8a64002f62  resources/themes/default/views/checkout/success.blade.php
+6eef1a5b544467250bc489935f936a4a2c07f1f3  resources/views/analytics-pro/bootstrap.blade.php

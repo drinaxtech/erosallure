@@ -21,6 +21,8 @@ final class GoogleTagController
         if ($sitewide) $eligible = $config['enabled'] && ($worldwide || $regionUS) && ! $optedOut;
         $mayLoad = $config['enabled'] && $eligible && ! $optedOut && ($sitewide || $decision === true);
         $ads = $mayLoad && $sitewide && $regionUS && $config['usSitewide'] && $config['adsEnabled'] && $config['journeyEnabled'];
+        $context = $mayLoad && $sitewide && $config['journeyEnabled']
+            ? $request->session()->get('analytics_pro.google_purchase.'.app(\App\AnalyticsPro\Services\Settings::class)->channel()) : null;
         return response()->json([
             'configured'=>$config['configured'], 'enabled'=>$config['enabled'], 'eligible'=>$eligible,
             'pages'=>(object)$config['pages'], 'consent'=>$decision,
@@ -33,20 +35,39 @@ final class GoogleTagController
             'reason'=>!$config['enabled'] ? 'disabled' : ($optedOut ? 'opted-out' : (!$eligible ? ($sitewide ? 'us-region-unverified' : 'not-approved') : (!$mayLoad ? 'consent-required' : 'ready'))),
             'adsReason'=>!$config['adsEnabled'] ? 'ads-disabled-or-invalid-id-label' : (!$config['usSitewide'] ? 'us-mode-disabled' : (!$regionUS ? 'us-region-unverified' : (!$mayLoad || !$config['journeyEnabled'] ? 'journey-not-authorized' : 'ready'))),
             'mayLoad'=>$mayLoad, 'csrf'=>$request->session()->token(), 'commerceDelivery'=>$ads, 'purchaseTransaction'=>null,
+            'purchaseContextAvailable'=>is_array($context) && ($context['expires']??0)>time() && is_int($context['id']??null) && $context['id']>0,
         ])->header('Cache-Control','private, no-store');
     }
 
     public function journey(Request $request, GoogleJourney $journey, GooglePurchase $purchase)
     {
-        $data = $request->validate(['success_context'=>'nullable|string|max:4096','ack'=>'sometimes|array|max:100','ack.*'=>'uuid','purchase_transaction'=>'nullable|regex:/\A[a-f0-9]{64}\z/','destinations'=>'sometimes|array|max:2','destinations.*'=>'in:ga4,ads']);
+        $data = $request->validate(['behavior_only'=>'sometimes|boolean','success_context'=>'nullable|string|max:4096','ack'=>'sometimes|array|max:100','ack.*'=>'uuid','purchase_transaction'=>'nullable|regex:/\A[a-f0-9]{64}\z/','destinations'=>'sometimes|array|max:2','destinations.*'=>'in:ga4,ads']);
         if (! $journey->allowed($request)) return response()->json(['allowed'=>false,'events'=>[],'purchase'=>null])->header('Cache-Control','private, no-store');
         try {
+            if ($data['behavior_only'] ?? false) {
+                return response()->json(['allowed'=>true,'events'=>$journey->pending($request,$data['ack']??[])])->header('Cache-Control','private, no-store');
+            }
             if (!empty($data['purchase_transaction'])) $purchase->acknowledge($request,$data['purchase_transaction'],$data['destinations']??[], $data['success_context']??null);
             $events = $journey->pending($request,$data['ack']??[]);
             $result = $purchase->inspect($request, $data['success_context']??null);
             return response()->json(['allowed'=>true,'events'=>$events,'purchase'=>$result['purchase'],'purchaseReason'=>$result['reason']])->header('Cache-Control','private, no-store');
         } catch (\Throwable $e) {
             return response()->json(['allowed'=>true,'events'=>[],'purchase'=>null,'retry'=>true,'purchaseReason'=>'server-inspection-failed'],503)->header('Cache-Control','private, no-store');
+        }
+    }
+
+    /** Independent purchase delivery and acknowledgment: no behavioral buffer or cache lock. */
+    public function purchase(Request $request, GoogleJourney $journey, GooglePurchase $purchase)
+    {
+        $data = $request->validate(['success_context'=>'nullable|string|max:4096','purchase_transaction'=>'nullable|regex:/\A[a-f0-9]{64}\z/','destinations'=>'sometimes|array|max:2','destinations.*'=>'in:ga4,ads']);
+        if (! $journey->allowed($request)) return response()->json(['allowed'=>false,'purchase'=>null,'purchaseReason'=>'journey-disabled-or-opted-out'])->header('Cache-Control','private, no-store');
+        try {
+            if (!empty($data['purchase_transaction'])) $purchase->acknowledge($request,$data['purchase_transaction'],$data['destinations']??[], $data['success_context']??null);
+            $result = $purchase->inspect($request, $data['success_context']??null);
+            return response()->json(['allowed'=>true,'purchase'=>$result['purchase'],'purchaseReason'=>$result['reason']])->header('Cache-Control','private, no-store');
+        } catch (\Throwable $e) {
+            try { logger()->warning('AnalyticsPro purchase endpoint failed', ['exception'=>get_class($e)]); } catch (\Throwable) {}
+            return response()->json(['allowed'=>true,'purchase'=>null,'purchaseReason'=>'server-inspection-failed'],503)->header('Cache-Control','private, no-store');
         }
     }
 

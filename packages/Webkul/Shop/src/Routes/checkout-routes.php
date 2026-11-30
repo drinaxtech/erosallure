@@ -14,5 +14,5 @@ Route::controller(CartController::class)->prefix('checkout/cart')->group(functio
 Route::controller(OnepageController::class)->prefix('checkout/onepage')->group(function () {
     Route::get('', 'index')->name('shop.checkout.onepage.index');
 
-    Route::get('success', 'success')->name('shop.checkout.onepage.success');
+    Route::get('success', 'success')->middleware(\Webkul\Core\Http\Middleware\NoCacheMiddleware::class)->name('shop.checkout.onepage.success');
 });

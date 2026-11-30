@@ -1,16 +1,25 @@
-/* Analytics Pro 1.7.2 — optional Google delivery of privacy-minimized storefront events. */
+/* Analytics Pro 1.7.3 — optional Google delivery of privacy-minimized storefront events. */
 (function () {
     'use strict';
     const bootstrap = document.currentScript;
     if (!bootstrap || window.AnalyticsProGoogleTag) return;
-    const {apGooglePage:page, apGoogleState:statePath, apGoogleConsent:consentPath, apGoogleJourney:journeyPath} = bootstrap.dataset;
+    const {apGooglePage:page, apGoogleState:statePath, apGoogleConsent:consentPath, apGoogleJourney:journeyPath, apGooglePurchase:purchasePath} = bootstrap.dataset;
     let state = null, loaded = false, ready = false, busy = false, polling = false, timer, status = 'idle', delivered = 0;
     const seen = new Set();
-    let successContext = null;
+    let successContext = null, successSnapshot = null, purchaseTimer, purchasePolling=false, purchasePollStatus="not-started", purchaseHttpStatus=null, initialPurchaseReason=null, purchaseDispatchCount=0, purchaseBlocked=false;
     // Consume the same-origin success token before loading Google; never put it in the data layer.
     function readSuccessContext(){
         const marker=document.querySelector('[data-ap-google-success-context]');
         if (marker && typeof marker.dataset?.apGoogleSuccessContext==='string') {successContext=marker.dataset.apGoogleSuccessContext;marker.remove();}
+        const snapshot=document.querySelector('[data-ap-google-purchase-snapshot]');
+        if(snapshot){
+            try {
+                successSnapshot=JSON.parse(snapshot.dataset.apGooglePurchaseSnapshot);
+                if(typeof successSnapshot.context==='string') successContext=successSnapshot.context;
+                initialPurchaseReason=successSnapshot.reason || 'unknown';
+            } catch (_) { initialPurchaseReason='invalid-success-snapshot'; }
+            finally {snapshot.remove();}
+        }
     }
     const pollInterval=()=>['checkout','success'].includes(page) && purchaseReason!=='already-dispatched' ? 2000 : 8000;
     const contextBody=()=>successContext?{success_context:successContext}:{};
@@ -66,7 +75,7 @@
         return payload;
     }
     function purchaseEvent(p) {
-        if (!p || !/^[a-f0-9]{64}$/.test(p.transaction_id || '') || !/^[A-Z]{3}$/.test(p.currency || '') || typeof p.value !== 'number' || !Number.isFinite(p.value) || p.value<0) return;
+        if (!active() || !p || !/^[a-f0-9]{64}$/.test(p.transaction_id || '') || !/^[A-Z]{3}$/.test(p.currency || '') || typeof p.value !== 'number' || !Number.isFinite(p.value) || p.value<0) return;
         const destinations=[];
         // Generic item is deliberately not a real product or SKU. Item-level catalog data stays first-party.
         const aggregate=aggregatePayload(p);
@@ -84,9 +93,30 @@
                 if(state.directGoogle) gtag('event','conversion',{send_to:state.adsId+'/'+state.adsLabel,transaction_id,currency,value,...metadata()});
                 else window.dataLayer.push({event:'analytics_pro_ads_purchase',analytics_pro:true,transaction_id,currency,value,...metadata()});
             }
-            seen.add(key); destinations.push(destination);
+            seen.add(key); destinations.push(destination);purchaseDispatchCount++;
         }
         if(destinations.length) purchaseAck={purchase_transaction:p.transaction_id,destinations};
+    }
+    function shouldCheckPurchase(){return active() && !purchaseBlocked && !!purchasePath && (page==='success' || !!successContext || state.purchaseContextAvailable===true);}
+    function schedulePurchase(delay=2000){clearTimeout(purchaseTimer);if(shouldCheckPurchase())purchaseTimer=setTimeout(checkPurchase,delay);}
+    async function checkPurchase(){
+        if(purchasePolling || !shouldCheckPurchase())return;
+        if(document.visibilityState==='hidden'){schedulePurchase(8000);return;}
+        purchasePolling=true;
+        let success=false;
+        try {
+            const sent=purchaseAck;
+            const result=await post(purchasePath,{...(sent||{}),...contextBody()});
+            purchasePollStatus='ok';purchaseHttpStatus=null;purchaseReason=result.purchaseReason||'unknown';
+            if(result.allowed!==true){purchaseBlocked=true;return;}
+            if(sent===purchaseAck)purchaseAck=null;
+            if(!active())return;
+            purchaseEvent(result.purchase);success=true;
+        }catch(error){purchasePollStatus='request-failed';purchaseHttpStatus=error?.httpStatus??null;}
+        finally {
+            purchasePolling=false;
+            if(purchaseAck || purchaseReason!=='already-dispatched')schedulePurchase(success?(purchaseAck?250:2000):8000);
+        }
     }
     function schedule(delay=pollInterval()) {clearTimeout(timer);if(active())timer=setTimeout(poll,delay);}
     async function poll() {
@@ -95,10 +125,10 @@
         polling=true;
         let succeeded=false;
         try {
-            const body={ack:[...ack],...(purchaseAck || {}),...contextBody()};
+            const body={ack:[...ack],behavior_only:true};
             const result=await post(journeyPath,body);
             if(result.allowed!==true){state.journeyEnabled=false;return;}
-            ack=[]; purchaseAck=null; succeeded=true; pollStatus='ok';lastHttpStatus=null; purchaseReason=result.purchaseReason || 'unknown';
+            ack=[]; succeeded=true; pollStatus='ok';lastHttpStatus=null;
             if(!active()) return;
             for(const entry of (Array.isArray(result.events)?result.events:[]).slice(0,100)) {
                 if(!entry || !/^[a-f0-9-]{36}$/i.test(entry.id || '') || !EVENTS.has(entry.name)) continue;
@@ -110,10 +140,9 @@
                 }
                 ack.push(entry.id);
             }
-            purchaseEvent(result.purchase);
             if(seen.size>1000) {for(const key of seen){if(!key.includes(':'))seen.delete(key);if(seen.size<=500)break;}}
-        }catch(error){pollStatus='request-failed';lastHttpStatus=error?.httpStatus??null;if(lastHttpStatus===503)purchaseReason='server-inspection-failed';if(lastHttpStatus===419)purchaseReason='session-or-csrf-expired';/* retry the same acknowledgments; never interrupt checkout */}
-        finally {polling=false;schedule(succeeded && (ack.length || purchaseAck) ? 250 : (succeeded ? pollInterval() : 8000));}
+        }catch(error){pollStatus='request-failed';lastHttpStatus=error?.httpStatus??null;/* retry the same acknowledgments; never interrupt checkout */}
+        finally {polling=false;schedule(succeeded && ack.length ? 250 : (succeeded ? pollInterval() : 8000));}
     }
     function start() {
         if(loaded) return;
@@ -150,7 +179,16 @@
             status='loaded';ready=true;
             if(direct)gtag('event','page_view',{...metadata(),send_to:id});
             else {window.dataLayer.push({ecommerce:null});window.dataLayer.push({event:'page_view',analytics_pro:true,...metadata()});}
-            if(active())poll();
+            if(active()){
+                // Dispatch a server-confirmed snapshot immediately; independent endpoint then acknowledges/retries.
+                if(successSnapshot && page==='success'){
+                    purchaseReason=initialPurchaseReason;
+                    purchaseEvent(successSnapshot.purchase);
+                    successSnapshot=null;
+                }
+                if(shouldCheckPurchase())checkPurchase();
+                poll();
+            }
         };
         tag.onerror=()=>{status='load-failed';ready=false;};
         document.head.appendChild(tag);
@@ -180,11 +218,12 @@
         section.append(message);(document.querySelector('footer')||document.body).append(section);
     }
     async function init(){try{readSuccessContext();await getState();controls();start();}catch(_){status='state-unavailable';}}
-    window.AnalyticsProGoogleTag=Object.freeze({status:()=>({status,configured:state?.configured===true,enabled:state?.enabled===true,eligible:state?.eligible===true,consent:state?.consent??null,sitewide:state?.sitewide===true,worldwide:state?.worldwide===true,mode:state?.mode??null,reason:state?.reason??null,mayLoad:state?.mayLoad===true,regionUS:state?.regionUS===true,optedOut:state?.optedOut===true,storageMode:state?.sitewide?'denied-defaults':'legacy-opt-in',commerceDelivery:state?.commerceDelivery===true,directGoogle:state?.directGoogle===true,journeyEnabled:state?.journeyEnabled===true,queuedEvents:delivered,loaded:ready,pollStatus,lastHttpStatus,purchaseReason,successContextPresent:!!successContext,adsReason:state?.adsReason??null})});
+    window.AnalyticsProGoogleTag=Object.freeze({status:()=>({status,configured:state?.configured===true,enabled:state?.enabled===true,eligible:state?.eligible===true,consent:state?.consent??null,sitewide:state?.sitewide===true,worldwide:state?.worldwide===true,mode:state?.mode??null,reason:state?.reason??null,mayLoad:state?.mayLoad===true,regionUS:state?.regionUS===true,optedOut:state?.optedOut===true,storageMode:state?.sitewide?'denied-defaults':'legacy-opt-in',commerceDelivery:state?.commerceDelivery===true,directGoogle:state?.directGoogle===true,journeyEnabled:state?.journeyEnabled===true,queuedEvents:delivered,loaded:ready,pollStatus,lastHttpStatus,purchaseReason,successContextPresent:!!successContext,initialPurchaseReason,purchasePollStatus,purchaseHttpStatus,purchaseDispatchCount,version:'1.7.3',adsReason:state?.adsReason??null})});
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
-    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible' && active())schedule(0);});
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible' && active()){schedule(0);if(shouldCheckPurchase() && purchaseReason!=='already-dispatched')schedulePurchase(0);}});
     window.addEventListener('pagehide',()=>{
-        if(active() && (ack.length || purchaseAck))post(journeyPath,{ack:[...ack],...(purchaseAck || {}),...contextBody()}).catch(()=>{});
+        if(active() && ack.length)post(journeyPath,{ack:[...ack],behavior_only:true}).catch(()=>{});
+        if(active() && purchaseAck && purchasePath)post(purchasePath,{...purchaseAck,...contextBody()}).catch(()=>{});
     });
     window.addEventListener('pageshow',e=>{if(e.persisted && loaded)location.reload();});
 })();

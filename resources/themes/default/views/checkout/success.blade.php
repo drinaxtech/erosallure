@@ -16,6 +16,11 @@
         @lang('shop::app.checkout.success.thanks')
     </x-slot>
 
+    {{-- Private order-success response only. The adapter removes this marker before loading Google. --}}
+    @if (isset($analyticsProPurchase))
+        <span hidden v-pre data-ap-google-purchase-snapshot="{{ json_encode($analyticsProPurchase, JSON_THROW_ON_ERROR) }}"></span>
+    @endif
+
     <div class="ea-order-success">
         {!! view_render_event('bagisto.shop.checkout.success.image.before', ['order' => $order]) !!}
 

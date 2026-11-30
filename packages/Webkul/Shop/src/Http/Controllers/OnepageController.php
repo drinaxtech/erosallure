@@ -80,7 +80,16 @@ class OnepageController extends Controller
             }
         }
 
-        return view('shop::checkout.success', compact('order'));
+        // The success controller already owns the authorized order. Prepare the
+        // purchase here, before rendering hooks or subsequent AJAX requests.
+        $analyticsProPurchase = ['reason'=>'server-inspection-failed','purchase'=>null,'context'=>null];
+        try {
+            $analyticsProPurchase = app(\App\AnalyticsPro\Services\GooglePurchase::class)->prepareSuccess(request(), $order);
+        } catch (\Throwable $e) {
+            try { logger()->warning('AnalyticsPro success inspection failed', ['exception'=>get_class($e)]); } catch (\Throwable) {}
+        }
+
+        return view('shop::checkout.success', compact('order', 'analyticsProPurchase'));
     }
 
     /**

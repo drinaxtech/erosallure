@@ -64,11 +64,32 @@ final class GooglePurchase
         app(Recorder::class)->safe(fn () => Cache::put($this->key($request), (int) $order->id, 3600));
     }
 
+    /** Called at the point the real checkout controller has authorized the order. No journey-cache read. */
+    public function prepareSuccess(Request $request, $order): array
+    {
+        $result = ['reason'=>'journey-disabled-or-opted-out','purchase'=>null,'context'=>null];
+        if (! $this->journey->allowed($request)) return $result;
+        if (! $request->routeIs('shop.checkout.onepage.success') || (int) $request->session()->get('order_id') !== (int) $order->id) {
+            $result['reason'] = 'no-authorized-order-context';
+            return $result;
+        }
+        if ($order->channel?->code !== $this->settings->channel()) {
+            $result['reason'] = 'order-not-found-in-channel';
+            return $result;
+        }
+        // Persist a session-bound context before doing any fallible payment inspection.
+        $this->remember($request, $order);
+        $result['context'] = $this->contextToken($request, $order);
+        // Inspect the order the controller actually loaded, not an inferred order from a cache.
+        return $this->inspectOrder($request, $order) + ['context'=>$result['context']];
+    }
+
     public function inspect(Request $request, ?string $token = null): array
     {
         if (! $this->journey->allowed($request)) return ['reason'=>'journey-disabled-or-opted-out','purchase'=>null];
         // Prefer a valid token from this actual success page over a stale context from an older order.
         $id = $this->recoverToken($request, $token);
+        if ($token !== null && !$id) return ['reason'=>'invalid-success-context','purchase'=>null];
         if (!$id) {
             $context = $request->session()->get('analytics_pro.google_purchase.'.$this->settings->channel());
             $id = is_array($context) && ($context['expires'] ?? 0) > time() ? ($context['id'] ?? null) : null;
@@ -78,6 +99,11 @@ final class GooglePurchase
         }
         if (!is_int($id) || $id <= 0) return ['reason'=>'no-authorized-order-context','purchase'=>null];
         $order = Order::query()->with(['payment','channel','items'])->find($id);
+        return $this->inspectOrder($request, $order);
+    }
+
+    private function inspectOrder(Request $request, $order): array
+    {
         if (!$order || $order->channel?->code !== $this->settings->channel()) return ['reason'=>'order-not-found-in-channel','purchase'=>null];
         if (($reason = self::eligibilityReason($order, GoogleTagPolicy::flag($this->settings->get('offline_purchase')))) !== 'eligible') {
             return ['reason'=>$reason,'purchase'=>null];
