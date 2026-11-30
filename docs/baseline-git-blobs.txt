@@ -1,7 +1,0 @@
-c443b07dda8fcdc68bb90e67f5290843014131aa  app/AnalyticsPro/Config/system.php
-b78b822213f4f9589eed68b18b78da05cd56b200  app/AnalyticsPro/Http/GoogleTagController.php
-291d6625dc984c2fa236e40da48bdef50691484b  app/AnalyticsPro/Services/GoogleTagPolicy.php
-64d7c53f746380335f1b051fd373a58258c38952  public/analytics-pro/google-tag.js
-e2fd1b9a827bebbd7156e7b69243973f6165645b  resources/views/analytics-pro/bootstrap.blade.php
-67a63b2e8fc8b644f87653eab79952e46f00ea02  resources/views/analytics-pro/configuration-link.blade.php
-843e79eb97c61472360392e6dbf7ec506b8b44dc  resources/views/analytics-pro/dashboard.blade.php

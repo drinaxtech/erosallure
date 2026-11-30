@@ -1,8 +1,0 @@
-3d756107410fec5d5a7077da973c1d8f681c50a6  ./app/AnalyticsPro/Config/system.php
-500eb0a78ed5b141bb2911902a420f166bed2ccb  ./app/AnalyticsPro/Http/GoogleTagController.php
-787ad7ad59aaf8990460dca0153af53347724543  ./app/AnalyticsPro/Services/GoogleTagPolicy.php
-189cc610a2dc9d186c2a0c6fbe950e8646e3a676  ./public/analytics-pro/google-tag.js
-b11ae2963bd0d068c212ed60ae0d0c490a4aab2c  ./resources/views/analytics-pro/bootstrap.blade.php
-8db233248722563859f521b88a8f8c66633e385f  ./resources/views/analytics-pro/configuration-link.blade.php
-1ec8a508619ac0ee410c654ad92f64efaa5f64e5  ./resources/views/analytics-pro/dashboard.blade.php
-37735d43f36a0847a954aa75720fb73effbc1909  ./resources/views/analytics-pro/success.blade.php

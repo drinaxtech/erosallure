@@ -1,7 +1,7 @@
 <?php
 namespace App\AnalyticsPro\Services;
 
-/** Google measurement eligibility; no automatic detailed commerce exports. */
+/** Restricted, analytics-only Google Tag Manager eligibility. Never authorizes commerce uploads. */
 final class GoogleTagPolicy
 {
     public const ROUTES = ['home' => 'shop.home.index', 'contact' => 'shop.home.contact_us'];
@@ -30,31 +30,7 @@ final class GoogleTagPolicy
                 if (self::flag($read('reviewed_'.$key))) $pages[$key] = route($name, [], false);
             }
         }
-        // Worldwide is the default for this release unless explicitly disabled.
-        // The master switches and all privacy signals continue to apply.
-        $worldwide = $read('worldwide_sitewide');
-        $worldwide = $worldwide === null || self::flag($worldwide);
-        return ['configured'=>$configured,'enabled'=>$enabled,'pages'=>$pages,'container'=>$enabled ? $id : null,
-            'usSitewide'=>self::flag($read('us_sitewide')), 'worldwideSitewide'=>$worldwide];
-    }
-
-    /** The operator must configure a trusted edge that strips client-supplied country headers. */
-    public function usRegion($request): bool
-    {
-        $header = (string) config('analytics_pro_google.trusted_country_header', '');
-        if ($header === '') return false;
-        $country = $request->headers->get($header);
-        return is_string($country) && strtoupper(trim($country)) === 'US';
-    }
-
-    public function optOut($request): bool
-    {
-        // Preserve an existing explicit rejection even if the deployment mode changes.
-        $receipt = $request->session()->get($this->receiptKey());
-        return $request->headers->get('Sec-GPC') === '1'
-            || $request->headers->get('DNT') === '1'
-            || (is_array($receipt) && ($receipt['granted'] ?? null) === false
-                && ($receipt['expires'] ?? 0) > time());
+        return ['configured'=>$configured,'enabled'=>$enabled,'pages'=>$pages,'container'=>$enabled ? $id : null];
     }
 
     public function receiptKey(): string
