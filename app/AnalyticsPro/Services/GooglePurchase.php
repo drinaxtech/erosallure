@@ -7,10 +7,16 @@ use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Webkul\Sales\Models\Order;
 
-/** Purchase context comes exclusively from the server-authorized success page. */
+/** Purchase context comes only from a server-authorized order placement or success page. */
 final class GooglePurchase
 {
     public function __construct(private Settings $settings, private GoogleJourney $journey, private GoogleTagPolicy $policy) {}
+
+    public const PLACEMENT_ROUTES = [
+        'shop.checkout.onepage.orders.store',
+        'paypal.smart_button.capture_order',
+        'paypal.standard.success',
+    ];
 
     private function key(Request $request): string
     {
@@ -59,9 +65,44 @@ final class GooglePurchase
     {
         if (! $request->routeIs('shop.checkout.onepage.success') || ! $this->journey->allowed($request)) return;
         if ((int) $request->session()->get('order_id') !== (int) $order->id || $order->channel?->code !== $this->settings->channel()) return;
-        $request->session()->put('analytics_pro.google_purchase.'.$this->settings->channel(), ['id'=>(int) $order->id, 'expires'=>time()+3600]);
-        // Session is the authoritative fallback if the cache is lost or unavailable.
-        app(Recorder::class)->safe(fn () => Cache::put($this->key($request), (int) $order->id, 3600));
+        $this->storeContext($request, (int) $order->id);
+    }
+
+    /** Only called after a successful placement response, never from a client-supplied order ID. */
+    public function rememberPlacement(Request $request, $order): void
+    {
+        if (!$request->routeIs(...self::PLACEMENT_ROUTES) || !$this->journey->allowed($request)) return;
+        if (!in_array('order_id', (array) $request->session()->get('_flash.new', []), true)) return;
+        if ((int) $request->session()->get('order_id') !== (int) $order->id || $order->channel?->code !== $this->settings->channel()) return;
+        $this->storeContext($request, (int) $order->id);
+    }
+
+    private function storeContext(Request $request, int $id): void
+    {
+        if ($id <= 0) return;
+        $context = ['id'=>$id, 'expires'=>time()+3600, 'created_at'=>microtime(true)];
+        $request->session()->put('analytics_pro.google_purchase.'.$this->settings->channel(), $context);
+        app(Recorder::class)->safe(fn () => Cache::put($this->key($request), $context, 3600));
+    }
+
+    private function contextId(Request $request): ?int
+    {
+        $session = $request->session()->get('analytics_pro.google_purchase.'.$this->settings->channel());
+        $cache = null;
+        try { $cache = Cache::get($this->key($request)); } catch (\Throwable) {}
+        $valid = static fn ($c) => is_array($c) && is_int($c['id'] ?? null) && $c['id'] > 0 && ($c['expires'] ?? 0) > time();
+        // The newest handoff survives an older concurrent request saving the session.
+        if ($valid($cache) && (!$valid($session) || ($cache['created_at'] ?? 0) > ($session['created_at'] ?? 0))) return $cache['id'];
+        if ($valid($session)) return $session['id'];
+        // Existing releases stored a TTL-bound integer in the cache.
+        return is_int($cache) && $cache > 0 ? $cache : null;
+    }
+
+    /** Opaque, first-party-only revision; no order number is exposed. */
+    public function contextRevision(Request $request): ?string
+    {
+        if (!$this->journey->allowed($request) || !($id = $this->contextId($request))) return null;
+        return hash_hmac('sha256', $this->key($request).'|'.$id, (string) config('app.key'));
     }
 
     /** Called at the point the real checkout controller has authorized the order. No journey-cache read. */
@@ -90,13 +131,7 @@ final class GooglePurchase
         // Prefer a valid token from this actual success page over a stale context from an older order.
         $id = $this->recoverToken($request, $token);
         if ($token !== null && !$id) return ['reason'=>'invalid-success-context','purchase'=>null];
-        if (!$id) {
-            $context = $request->session()->get('analytics_pro.google_purchase.'.$this->settings->channel());
-            $id = is_array($context) && ($context['expires'] ?? 0) > time() ? ($context['id'] ?? null) : null;
-        }
-        if (!$id) {
-            try { $id = Cache::get($this->key($request)); } catch (\Throwable) {}
-        }
+        if (!$id) $id = $this->contextId($request);
         if (!is_int($id) || $id <= 0) return ['reason'=>'no-authorized-order-context','purchase'=>null];
         $order = Order::query()->with(['payment','channel','items'])->find($id);
         return $this->inspectOrder($request, $order);

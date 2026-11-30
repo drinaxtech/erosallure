@@ -2,6 +2,7 @@
 namespace App\AnalyticsPro\Http;
 use App\AnalyticsPro\Services\Commerce;
 use App\AnalyticsPro\Services\GoogleJourney;
+use App\AnalyticsPro\Services\GooglePurchase;
 use App\AnalyticsPro\Services\Recorder;
 use App\AnalyticsPro\Services\Settings;
 use Closure;
@@ -11,6 +12,9 @@ use Webkul\Checkout\Facades\Cart;
 final class CheckoutObservation
 {
     public const ROUTES = [
+        'shop.checkout.onepage.orders.store'=>'placement',
+        'paypal.smart_button.capture_order'=>'placement',
+        'paypal.standard.success'=>'placement',
         'shop.checkout.onepage.index'=>'begin_checkout',
         'shop.checkout.onepage.success'=>'purchase_context',
         'shop.checkout.onepage.summary'=>'begin_checkout',
@@ -37,9 +41,32 @@ final class CheckoutObservation
         };
     }
 
+    public static function placementConfirmed(string $route, int $status, array $data, ?string $location, string $successUrl): bool
+    {
+        return match ($route) {
+            'shop.checkout.onepage.orders.store' => $status >= 200 && $status < 300 && ($data['redirect'] ?? false) === true && ($data['redirect_url'] ?? null) === $successUrl,
+            'paypal.smart_button.capture_order' => $status >= 200 && $status < 300 && ($data['success'] ?? false) === true,
+            'paypal.standard.success' => $status >= 300 && $status < 400 && $location === $successUrl,
+            default => false,
+        };
+    }
+
     public function handle(Request $request, Closure $next)
     {
         $response=$next($request);
+        $route=$request->route()?->getName();
+        if (in_array($route, GooglePurchase::PLACEMENT_ROUTES, true)) {
+            app(Recorder::class)->safe(function () use ($request,$response,$route) {
+                $data = json_decode((string) $response->getContent(), true);
+                if (!self::placementConfirmed($route, $response->getStatusCode(), is_array($data) ? $data : [], $response->headers->get('Location'), route('shop.checkout.onepage.success'))) return;
+                if (!in_array('order_id', (array) $request->session()->get('_flash.new', []), true)) return;
+                $id = (int) $request->session()->get('order_id');
+                if ($id > 0 && $order = \Webkul\Sales\Models\Order::query()->with('channel')->find($id)) {
+                    app(GooglePurchase::class)->rememberPlacement($request, $order);
+                }
+            });
+            return $response;
+        }
         if ($response->getStatusCode() >= 200 && $response->getStatusCode()<300) {
             app(Recorder::class)->safe(function () use ($request,$response) {
                 $route=$request->route()?->getName();

@@ -1,0 +1,116 @@
+Analytics Pro 1.7.6 offline validation
+PHP fixture output:
+PASS worldwide GTM works without US header
+PASS journey enabled; Ads disabled by default
+PASS missing Ads switch distinguished
+PASS invalid Ads ID distinguished
+PASS invalid Ads label distinguished
+PASS valid configuration ready
+PASS direct mode mutually exclusive with GTM
+PASS invalid direct measurement ID fails closed
+PASS honor Sec-GPC
+PASS honor DNT
+PASS saved opt-out preserved
+PASS new journey switch disables buffer
+PASS only allowed behavior event names queued
+PASS unknown quantity not fabricated
+PASS aggregate quantities and totals, no real SKU
+PASS invalid currency omitted
+PASS different session cannot read queue
+PASS ack removes one event and preserves others
+PASS automatic shipping and automatic payment
+PASS automatic shipping only
+PASS shipping selection still pending
+PASS manual shipping and automatic payment
+PASS manual payment
+PASS redirect not a successful checkout transition
+PASS fully invoiced paid order eligible
+PASS unpaid invoice rejected
+PASS partially paid rejected
+PASS cancelled rejected
+PASS invoice must exist
+PASS COD requires explicit setting
+PASS missing success context diagnosed
+PASS authorized success creates token
+PASS token restores missing session and cache context
+PASS token rejected in another session
+PASS tampered token rejected
+PASS 4-decimal total handles binary rounding
+PASS real underpayment still rejected
+PASS missing invoice distinct diagnosis
+PASS authorized session fallback survives cache eviction
+PASS unpaid reason diagnosed
+PASS server order value and opaque purchase identity
+PASS purchase isolated by session
+PASS repeat acknowledged GA4 purchase suppressed
+PASS worldwide Ads eligible without any country header
+PASS worldwide state/purchase parity []
+PASS worldwide state/purchase parity {"CF-IPCountry":"AL"}
+PASS worldwide state/purchase parity {"CF-IPCountry":"DE"}
+PASS worldwide state/purchase parity {"CF-IPCountry":"US"}
+PASS worldwide state/purchase parity {"CF-IPCountry":"XX"}
+PASS worldwide independent of US mode
+PASS optional US-only fails closed without header
+PASS optional US-only rejects non-US
+PASS optional US-only accepts US
+PASS explicit Ads off honored worldwide
+PASS invalid Ads ID rejected worldwide
+PASS worldwide Ads honors opt-out
+PASS separate Ads acknowledgment
+PASS repeat Ads purchase suppressed
+PASS dispatch status diagnosed
+PASS controller success snapshot independent of behavioral cache lock
+PASS separate purchase endpoint returns verified amounts despite failed cache lock
+PASS behavioral cache failure remains isolated
+PASS independent acknowledgment preserves persistent dedup
+PASS invalid supplied token cannot fall back to stale order
+PASS controller cannot prepare unrelated order
+PASS success page does not turn unpaid order into purchase
+PASS success snapshot honors opt-out
+PASS confirmed placement authorizes both destinations before success navigation
+PASS placement cache survives session context loss
+PASS state sees cache-only placement context
+PASS placement context cannot cross sessions
+PASS old or missing flash does not authorize placement
+PASS unrelated route cannot authorize placement
+PASS confirmed PayPal placement authorized
+PASS analytics preserves only order flash and response
+PASS order API success recognized
+PASS cart redirect is not a purchase
+PASS failed capture rejected
+PASS successful capture recognized
+PASS standard payment success redirect recognized
+PASS standard cancel redirect rejected
+PASS arbitrary admin-provided destinations are used dynamically
+PASS actual observer preserves placement response and stores authorized order
+PASS actual observer does not reuse stale flash
+All offline PHP checks passed.
+
+Node VM output:
+PASS actual controller snapshot emits once, correct GA4/Ads values, independent ack during failed journey cache
+PASS dedicated endpoint recovers missing marker and deduplicates
+PASS snapshot survives independent purchase endpoint failure; retry scheduled
+PASS unpaid order not counted
+PASS server denial prevents Ads independently of GA4
+PASS worldwide direct Ads with no US region; correct route and all consent defaults denied
+PASS opt-out blocks all external dispatch
+PASS master journey disabled
+PASS GTM mode
+PASS authorized delayed payment on later page
+PASS unrelated page has no purchase polling
+PASS confirmed order discovered during checkout with dynamic Admin destinations
+PASS checkout without confirmed order does not create purchase
+
+Changed PHP syntax:
+No syntax errors detected in app/AnalyticsPro/Services/GooglePurchase.php
+No syntax errors detected in app/AnalyticsPro/Http/CheckoutObservation.php
+No syntax errors detected in app/AnalyticsPro/Config/routes.php
+No syntax errors detected in app/AnalyticsPro/Http/GoogleTagController.php
+No syntax errors detected in app/AnalyticsPro/Http/PreserveCheckoutFlash.php
+No syntax errors detected in docs/analytics-pro-v1.7.5-configure-ads.php
+No syntax errors detected in docs/analytics-pro-v1.7.6-smoke.php
+JS syntax passed
+Retired script:
+Retired: use Admin > Configure > Analytics Pro > Integrations. No configuration was changed.
+Retired script exit status: 1
+No live server, payment gateway or Google ingestion verification.

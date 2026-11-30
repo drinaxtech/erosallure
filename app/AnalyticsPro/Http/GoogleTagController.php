@@ -8,7 +8,7 @@ use Illuminate\Http\Request;
 
 final class GoogleTagController
 {
-    public function state(Request $request, GoogleTagPolicy $policy)
+    public function state(Request $request, GoogleTagPolicy $policy, GooglePurchase $purchase)
     {
         $config = $policy->configuration();
         $page = $request->query('page');
@@ -23,7 +23,7 @@ final class GoogleTagController
         $adsReason = $policy->adsReason($request, $config, $regionUS);
         $ads = $mayLoad && $adsReason === 'ready';
         $context = $mayLoad && $sitewide && $config['journeyEnabled']
-            ? $request->session()->get('analytics_pro.google_purchase.'.app(\App\AnalyticsPro\Services\Settings::class)->channel()) : null;
+            ? $purchase->contextRevision($request) : null;
         return response()->json([
             'configured'=>$config['configured'], 'enabled'=>$config['enabled'], 'eligible'=>$eligible,
             'pages'=>(object)$config['pages'], 'consent'=>$decision,
@@ -37,17 +37,20 @@ final class GoogleTagController
             'adsReason'=>$adsReason, 'adsSwitchEnabled'=>$config['adsSwitchEnabled'],
             'adsIdValid'=>$config['adsIdValid'], 'adsLabelValid'=>$config['adsLabelValid'], 'adsScope'=>$worldwide ? 'worldwide' : ($config['usSitewide'] ? 'us' : 'disabled'),
             'mayLoad'=>$mayLoad, 'csrf'=>$request->session()->token(), 'commerceDelivery'=>$ads, 'purchaseTransaction'=>null,
-            'purchaseContextAvailable'=>is_array($context) && ($context['expires']??0)>time() && is_int($context['id']??null) && $context['id']>0,
+            'purchaseContextAvailable'=>$context !== null, 'purchaseContextRevision'=>$context,
         ])->header('Cache-Control','private, no-store');
     }
 
     public function journey(Request $request, GoogleJourney $journey, GooglePurchase $purchase)
     {
-        $data = $request->validate(['behavior_only'=>'sometimes|boolean','success_context'=>'nullable|string|max:4096','ack'=>'sometimes|array|max:100','ack.*'=>'uuid','purchase_transaction'=>'nullable|regex:/\A[a-f0-9]{64}\z/','destinations'=>'sometimes|array|max:2','destinations.*'=>'in:ga4,ads']);
+        $data = $request->validate(['behavior_only'=>'sometimes|boolean','check_purchase_context'=>'sometimes|boolean','success_context'=>'nullable|string|max:4096','ack'=>'sometimes|array|max:100','ack.*'=>'uuid','purchase_transaction'=>'nullable|regex:/\A[a-f0-9]{64}\z/','destinations'=>'sometimes|array|max:2','destinations.*'=>'in:ga4,ads']);
         if (! $journey->allowed($request)) return response()->json(['allowed'=>false,'events'=>[],'purchase'=>null])->header('Cache-Control','private, no-store');
         try {
             if ($data['behavior_only'] ?? false) {
-                return response()->json(['allowed'=>true,'events'=>$journey->pending($request,$data['ack']??[])])->header('Cache-Control','private, no-store');
+                $events = $journey->pending($request,$data['ack']??[]);
+                $result = ['allowed'=>true,'events'=>$events];
+                if ($data['check_purchase_context'] ?? false) $result['purchaseContextRevision'] = $purchase->contextRevision($request);
+                return response()->json($result)->header('Cache-Control','private, no-store');
             }
             if (!empty($data['purchase_transaction'])) $purchase->acknowledge($request,$data['purchase_transaction'],$data['destinations']??[], $data['success_context']??null);
             $events = $journey->pending($request,$data['ack']??[]);

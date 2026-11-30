@@ -1,0 +1,8 @@
+84c8b6dc3e811aed69293e91b83df85bc93606fc  app/AnalyticsPro/Services/GooglePurchase.php
+3b6d583bd944419a54c002873b795229036bf824  app/AnalyticsPro/Http/CheckoutObservation.php
+21167b87479daa8317bd99a60240008a82dff5db  app/AnalyticsPro/Config/routes.php
+fefae059eed018564524c7854c85e19305605fa6  app/AnalyticsPro/Http/GoogleTagController.php
+9df16a9e34043d7456e3b175be090d2150e1b107  public/analytics-pro/google-tag.js
+dff8f3953b041f98badce1c58aa9637bf971458b  resources/views/analytics-pro/bootstrap.blade.php
+d0899cd3506ae7c7b2bb85b5247ca26588b0b92a  docs/analytics-pro-v1.7.5-configure-ads.php
+2209cd1c133f651594893004261246573c538dd2  docs/README-ANALYTICS-PRO-v1.7.5.md
