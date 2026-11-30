@@ -1,7 +1,7 @@
 <?php
 namespace App\AnalyticsPro\Services;
 
-/** Google measurement eligibility; no automatic detailed commerce exports. */
+/** Google measurement eligibility; never exports individual catalog selections. */
 final class GoogleTagPolicy
 {
     public const ROUTES = ['home' => 'shop.home.index', 'contact' => 'shop.home.contact_us'];
@@ -21,8 +21,17 @@ final class GoogleTagPolicy
     {
         $channel = $this->settings->channel();
         $read = fn (string $key) => core()->getConfigData('analytics_pro.integrations.gtm.'.$key, $channel);
+        $ga = core()->getConfigData('analytics_pro.integrations.ga4.measurement_id', $channel);
+        $ads = core()->getConfigData('analytics_pro.integrations.google_ads.conversion_id', $channel);
+        $label = core()->getConfigData('analytics_pro.integrations.google_ads.purchase_label', $channel);
+        $adsEnabled = self::flag(core()->getConfigData('analytics_pro.integrations.google_ads.standard_purchase_enabled', $channel))
+            && is_string($ads) && preg_match('/\AAW-[0-9]+\z/', $ads) && is_string($label) && preg_match('/\A[A-Za-z0-9_-]{1,128}\z/', $label);
+        $worldwide = $read('worldwide_sitewide');
+        $worldwide = $worldwide === null || self::flag($worldwide);
+        $us = self::flag($read('us_sitewide'));
+        $direct = ($worldwide || $us) && self::flag($read('direct_google'));
         $id = $read('container_id');
-        $configured = self::validContainer($id);
+        $configured = $direct ? (is_string($ga) && preg_match('/\AG-[A-Z0-9]{1,32}\z/', $ga) === 1) : self::validContainer($id);
         $enabled = $configured && $this->settings->enabled($channel) && self::flag($read('live_enabled'));
         $pages = [];
         if ($enabled) {
@@ -30,15 +39,13 @@ final class GoogleTagPolicy
                 if (self::flag($read('reviewed_'.$key))) $pages[$key] = route($name, [], false);
             }
         }
-        // Worldwide is the default for this release unless explicitly disabled.
-        // The master switches and all privacy signals continue to apply.
-        $worldwide = $read('worldwide_sitewide');
-        $worldwide = $worldwide === null || self::flag($worldwide);
-        return ['configured'=>$configured,'enabled'=>$enabled,'pages'=>$pages,'container'=>$enabled ? $id : null,
-            'usSitewide'=>self::flag($read('us_sitewide')), 'worldwideSitewide'=>$worldwide];
+        return ['configured'=>$configured,'enabled'=>$enabled,'pages'=>$pages,'container'=>$enabled && !$direct ? $id : null,
+            'directGoogle'=>$direct,'measurementId'=>$enabled && $direct ? $ga : null,'adsEnabled'=>(bool) $adsEnabled,
+            'adsId'=>$adsEnabled ? $ads : null,'adsLabel'=>$adsEnabled ? $label : null,
+            'journeyEnabled'=>self::flag($read('journey_enabled')),
+            'usSitewide'=>$us,'worldwideSitewide'=>$worldwide];
     }
 
-    /** The operator must configure a trusted edge that strips client-supplied country headers. */
     public function usRegion($request): bool
     {
         $header = (string) config('analytics_pro_google.trusted_country_header', '');
@@ -49,12 +56,10 @@ final class GoogleTagPolicy
 
     public function optOut($request): bool
     {
-        // Preserve an existing explicit rejection even if the deployment mode changes.
         $receipt = $request->session()->get($this->receiptKey());
         return $request->headers->get('Sec-GPC') === '1'
             || $request->headers->get('DNT') === '1'
-            || (is_array($receipt) && ($receipt['granted'] ?? null) === false
-                && ($receipt['expires'] ?? 0) > time());
+            || (is_array($receipt) && ($receipt['granted'] ?? null) === false && ($receipt['expires'] ?? 0) > time());
     }
 
     public function receiptKey(): string

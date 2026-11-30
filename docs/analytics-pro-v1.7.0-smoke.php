@@ -1,0 +1,88 @@
+<?php
+// Offline unit-style contract checks. No real Laravel application, DB or Google network calls.
+namespace Illuminate\Http {
+    class Request {
+        public $headers;
+        public $receipt=null;
+        public function __construct(public string $page='other',public string $id='session-a') { $this->headers=new class {public array $values=[];public function get($key){return $this->values[$key]??null;}}; }
+        public function hasSession(){return true;}
+        public function routeIs($route){return $route==='shop.*' || $route==='shop.checkout.onepage.success';}
+        public function session(){return new class($this->receipt,$this->id) {public function __construct(public $receipt,public $id){}public function get($key){return $key==='order_id'?42:$this->receipt;}public function token(){return 'test';}public function getId(){return $this->id;}};}
+        public function query($key){return $this->page;}
+    }
+}
+namespace Illuminate\Support\Facades {
+    class Cache {
+        public static array $data=[];
+        public static function get($key,$default=null){return self::$data[$key]??$default;}
+        public static function put($key,$value,$ttl){self::$data[$key]=$value;}
+        public static function lock($key,$seconds){return new class {public function block($seconds,$fn){return $fn();}};}
+    }
+    class DB { public static array $keys=[]; public static function transactionLevel(){return 0;} public static function table($table){if($table!=='analytics_pro_transaction_keys')throw new \RuntimeException('unexpected table');return new class {private $key; public function where($field,$value){$this->key=$value;return $this;}public function exists(){return isset(DB::$keys[$this->key]);}public function insertOrIgnore($row){DB::$keys[$row['deduplication_key']]=true;}};} }
+}
+namespace Illuminate\Support {class Str {public static function uuid(){static $n=0;return sprintf('12345678-0000-4000-8000-%012d',++$n);}}}
+namespace App\AnalyticsPro\Services {
+    final class Settings {public function channel():string{return 'default';}public function enabled(?string $channel=null):bool{return $GLOBALS['module'];}public function get($key){return false;}}
+    final class Recorder {public function safe($fn){$fn();}}
+}
+namespace Webkul\Sales\Models {class Order {public static $order; public static function query(){return new class {public function with($items){return $this;} public function find($id){return $id===42?Order::$order:null;}};}}}
+namespace {
+    use App\AnalyticsPro\Services\GoogleTagPolicy;
+    use App\AnalyticsPro\Services\GoogleJourney;
+    use App\AnalyticsPro\Services\GooglePurchase;
+    use App\AnalyticsPro\Http\GoogleTagController;
+    use App\AnalyticsPro\Http\CheckoutObservation;
+    use Illuminate\Http\Request;
+    use Webkul\Sales\Models\Order;
+    function core(){return new class {public function getConfigData($key,$channel){return $GLOBALS['cfg'][$key]??null;}};}
+    function config($key,$default=null){return ['app.key'=>'test-key-only','analytics_pro_google.trusted_country_header'=>'CF-IPCountry'][$key]??$default;}
+    function route($name,$params,$absolute){return $name==='shop.home.index'?'/':'/contact-us';}
+    function request(){return $GLOBALS['request'];}
+    function app($class){return new $class;}
+    function response(){return new class {public function json($data){return new class($data){public function __construct(public $data){}public function header($key,$value){if($value!=='private, no-store')throw new \RuntimeException('Unsafe cache');return $this->data;}};}};}
+    function check($ok,$label){if(!$ok)throw new \RuntimeException($label);echo "PASS $label\n";}
+    foreach(['Services/GoogleTagPolicy.php','Services/GoogleJourney.php','Services/GooglePurchase.php','Http/GoogleTagController.php','Http/CheckoutObservation.php'] as $file) require __DIR__.'/../app/AnalyticsPro/'.$file;
+    $cfg=[];$module=true;$request=new Request;
+    function setting($provider,$key,$val){$GLOBALS['cfg']['analytics_pro.integrations.'.$provider.'.'.$key]=$val;}
+    setting('gtm','live_enabled','1');setting('gtm','container_id','GTM-TEST');setting('gtm','journey_enabled','1');
+    $settings=new \App\AnalyticsPro\Services\Settings;
+    $policy=new GoogleTagPolicy($settings);$journey=new GoogleJourney($policy,$settings);$purchase=new GooglePurchase($settings,$journey,$policy);$controller=new GoogleTagController;
+    $state=$controller->state($request,$policy);
+    check($state['mayLoad'] && $state['worldwide'] && $state['container']==='GTM-TEST','worldwide GTM works without US header');
+    check($state['journeyEnabled'] && !$state['commerceDelivery'],'journey enabled; Ads disabled by default');
+    setting('gtm','direct_google','1');setting('ga4','measurement_id','G-TEST');
+    $state=$controller->state($request,$policy);check($state['directGoogle'] && $state['measurementId']==='G-TEST' && $state['container']===null,'direct mode mutually exclusive with GTM');
+    setting('ga4','measurement_id','invalid');check(!$controller->state($request,$policy)['mayLoad'],'invalid direct measurement ID fails closed');setting('ga4','measurement_id','G-TEST');
+    foreach(['Sec-GPC','DNT'] as $signal){$request->headers->values=[$signal=>'1'];check(!$journey->allowed($request) && !$controller->state($request,$policy)['mayLoad'],'honor '.$signal);}
+    $request->headers->values=[];$request->receipt=['granted'=>false,'expires'=>time()+3600];check(!$journey->allowed($request),'saved opt-out preserved');$request->receipt=null;
+    setting('gtm','journey_enabled','0');check(!$journey->allowed($request),'new journey switch disables buffer');setting('gtm','journey_enabled','1');
+    $journey->enqueue('view_item');$journey->enqueue('add_to_cart');$journey->enqueue('purchase');
+    $entries=$journey->pending($request,[]);check(array_column($entries,'name')===['view_item','add_to_cart'],'only allowed behavior event names queued');
+    check(array_keys($entries[0])===['id','name','expires'],'buffer contains no item or customer data');
+    check(count($journey->pending(new Request('other','session-b'),[]))===0,'different session cannot read queue');
+    $entries=$journey->pending($request,[$entries[0]['id']]);check(count($entries)===1 && $entries[0]['name']==='add_to_cart','ack removes one event and preserves others');
+    $proceed='shop.erosallure.checkout.proceed';$shipping='shop.erosallure.checkout.shipping';
+    check(CheckoutObservation::steps($proceed,['step'=>'review'],true,true)===['add_shipping_info','add_payment_info'],'automatic shipping and automatic payment');
+    check(CheckoutObservation::steps($proceed,['step'=>'payment'],true,false)===['add_shipping_info'],'automatic shipping only');
+    check(CheckoutObservation::steps($proceed,['step'=>'shipping'],false,false)===[],'shipping selection still pending');
+    check(CheckoutObservation::steps($shipping,['step'=>'review'],true,true)===['add_shipping_info','add_payment_info'],'manual shipping and automatic payment');
+    check(CheckoutObservation::steps('shop.checkout.onepage.payment_methods.store',['cart'=>[]],true,true)===['add_payment_info'],'manual payment');
+    check(CheckoutObservation::steps($proceed,['redirect_url'=>'/cart','step'=>'review'],true,true)===[],'redirect not a successful checkout transition');
+    $order=new class {public $id=42,$status='processing',$grand_total=59.99,$grand_total_invoiced=59.99,$order_currency_code='USD',$increment_id='ORDER-42',$paid=true,$exists=true,$payment,$channel;public function __construct(){$this->payment=(object)['method'=>'paypal_smart_button'];$this->channel=(object)['code'=>'default'];}public function invoices(){return new class($this->paid,$this->exists){public function __construct(public $paid,public $exists){}public function exists(){return $this->exists;}public function where($a,$b,$c){$this->exists=!$this->paid && $this->exists;return $this;}};}};
+    Order::$order=$order;
+    check(GooglePurchase::eligible($order,false),'fully invoiced paid order eligible');
+    $order->paid=false;check(!GooglePurchase::eligible($order,false),'unpaid invoice rejected');$order->paid=true;
+    $order->grand_total_invoiced=20;check(!GooglePurchase::eligible($order,false),'partially paid rejected');$order->grand_total_invoiced=59.99;
+    $order->status='canceled';check(!GooglePurchase::eligible($order,false),'cancelled rejected');$order->status='processing';
+    $order->exists=false;check(!GooglePurchase::eligible($order,false),'invoice must exist');$order->exists=true;
+    $order->grand_total_invoiced=0;$order->payment->method='cashondelivery';check(!GooglePurchase::eligible($order,false) && GooglePurchase::eligible($order,true),'COD requires explicit setting');$order->grand_total_invoiced=59.99;$order->payment->method='paypal_smart_button';
+    $purchase->remember($request,$order);$p=$purchase->pending($request);
+    check($p['ga4'] && !$p['ads'] && $p['value']===59.99 && $p['currency']==='USD' && preg_match('/^[a-f0-9]{64}$/',$p['transaction_id']),'server order value and opaque purchase identity');
+    check($purchase->pending(new Request('other','session-b'))===null,'purchase isolated by session');
+    $purchase->acknowledge($request,$p['transaction_id'],['ga4']);check(!$purchase->pending($request)['ga4'],'repeat acknowledged GA4 purchase suppressed');
+    setting('gtm','us_sitewide','1');setting('google_ads','standard_purchase_enabled','1');setting('google_ads','conversion_id','AW-123');setting('google_ads','purchase_label','testLabel');
+    check(!$purchase->pending($request)['ads'],'Ads requires verified US region');
+    $request->headers->values=['CF-IPCountry'=>'US'];$p=$purchase->pending($request);check($p['ads'] && !$p['ga4'],'separate Ads acknowledgment');
+    $purchase->acknowledge($request,$p['transaction_id'],['ads']);check(!$purchase->pending($request)['ads'],'repeat Ads purchase suppressed');
+    echo "All offline PHP checks passed.\n";
+}

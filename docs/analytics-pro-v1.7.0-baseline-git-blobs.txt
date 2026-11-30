@@ -1,0 +1,10 @@
+478c59ce6eb531c2172060664ab975b41c315e2d  app/AnalyticsPro/Config/routes.php
+6ab499623fa806090c5cecd9d40cbcf29088eedf  app/AnalyticsPro/Config/system.php
+07f1617dd454528c03f8b2859fcd24385ef54761  app/AnalyticsPro/Http/CheckoutObservation.php
+8184d492ab8000483eb25616729e53bf484304a9  app/AnalyticsPro/Http/GoogleTagController.php
+06144154727d1f615365d71b7914a76567435394  app/AnalyticsPro/Services/GoogleTagPolicy.php
+63af46fc6586f3bdb4789ab724a905298d483045  app/AnalyticsPro/Services/Recorder.php
+cb82adcb0225f374ee8c12c7256f00e7804d7cdd  public/analytics-pro/google-tag.js
+dc69ad1a123fa8ae33406263860af1e7f2c15930  resources/themes/default/views/checkout/success.blade.php
+e80de6a84b8f65119e70cdd2272c287a55056b29  resources/views/analytics-pro/bootstrap.blade.php
+37735d43f36a0847a954aa75720fb73effbc1909  resources/views/analytics-pro/success.blade.php

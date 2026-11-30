@@ -15,6 +15,7 @@ final class Recorder
             $settings = app(Settings::class);
             if ($settings->automaticBehavior($channel)) {
                 app(AnonymousCounts::class)->record($name, $channel, $payload['items'] ?? []);
+                $this->safe(fn () => app(GoogleJourney::class)->enqueue($name));
                 return;
             }
             if (! $settings->consented()) return;
@@ -26,11 +27,9 @@ final class Recorder
             'channel_code'=>$channel, 'source'=>$source, 'currency'=>$currency,
             'value'=>$value, 'payload'=>json_encode($payload, JSON_THROW_ON_ERROR), 'occurred_at'=>now(),
         ];
-        // Unique constraints make repeat callbacks and browser retries harmless.
-        DB::transaction(function () use ($name,$row,$payload,$key) {
-            // Preserve deduplication for committed commerce records even after detailed data expires.
-            if (in_array($name,['purchase','refund','order_placed'],true) && ! DB::table('analytics_pro_transaction_keys')->insertOrIgnore(['deduplication_key'=>$key])) return;
-            if (! DB::table('analytics_pro_events')->insertOrIgnore($row)) return;
+        $inserted = DB::transaction(function () use ($name,$row,$payload,$key) {
+            if (in_array($name,['purchase','refund','order_placed'],true) && ! DB::table('analytics_pro_transaction_keys')->insertOrIgnore(['deduplication_key'=>$key])) return false;
+            if (! DB::table('analytics_pro_events')->insertOrIgnore($row)) return false;
             $eventRowId=DB::table('analytics_pro_events')->where('event_id',$row['event_id'])->value('id');
             $items=[];
             foreach ($payload['items']??[] as $item) {
@@ -39,12 +38,13 @@ final class Recorder
                 if ($productId>0 && $quantity>0) $items[]=['event_row_id'=>$eventRowId,'product_id'=>$productId,'quantity'=>$quantity,'price'=>$item['price']??null];
             }
             if ($items) DB::table('analytics_pro_event_items')->insert($items);
+            return true;
         });
+        if ($inserted && in_array($name, GoogleJourney::EVENTS, true)) $this->safe(fn () => app(GoogleJourney::class)->enqueue($name));
     }
     public function safe(callable $operation): void
     {
         try { $operation(); } catch (\Throwable $e) {
-            // Never log exception text, payloads, order objects or credentials.
             try { logger()->warning('AnalyticsPro operation skipped', ['exception'=>get_class($e)]); } catch (\Throwable) {}
         }
     }

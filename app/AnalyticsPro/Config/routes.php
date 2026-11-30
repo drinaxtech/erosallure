@@ -16,6 +16,7 @@ Route::middleware(['web','shop',NoCacheMiddleware::class,PreventRequestsDuringMa
     ->prefix('analytics-pro')->name('shop.analytics_pro.')->group(function () {
         Route::get('/google-tag/state',[\App\AnalyticsPro\Http\GoogleTagController::class,'state'])->name('google_tag.state');
         Route::post('/google-tag/consent',[\App\AnalyticsPro\Http\GoogleTagController::class,'consent'])->middleware('throttle:12,1')->name('google_tag.consent');
+        Route::post('/google-tag/journey',[\App\AnalyticsPro\Http\GoogleTagController::class,'journey'])->name('google_tag.journey');
         Route::get('/state',[ShopController::class,'state'])->name('state');
         Route::post('/consent',[ShopController::class,'consent'])->middleware('throttle:12,1')->name('consent');
         Route::post('/events',[ShopController::class,'collect'])->name('events');

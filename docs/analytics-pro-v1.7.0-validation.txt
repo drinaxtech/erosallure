@@ -1,0 +1,49 @@
+PASS worldwide GTM works without US header
+PASS journey enabled; Ads disabled by default
+PASS direct mode mutually exclusive with GTM
+PASS invalid direct measurement ID fails closed
+PASS honor Sec-GPC
+PASS honor DNT
+PASS saved opt-out preserved
+PASS new journey switch disables buffer
+PASS only allowed behavior event names queued
+PASS buffer contains no item or customer data
+PASS different session cannot read queue
+PASS ack removes one event and preserves others
+PASS automatic shipping and automatic payment
+PASS automatic shipping only
+PASS shipping selection still pending
+PASS manual shipping and automatic payment
+PASS manual payment
+PASS redirect not a successful checkout transition
+PASS fully invoiced paid order eligible
+PASS unpaid invoice rejected
+PASS partially paid rejected
+PASS cancelled rejected
+PASS invoice must exist
+PASS COD requires explicit setting
+PASS server order value and opaque purchase identity
+PASS purchase isolated by session
+PASS repeat acknowledged GA4 purchase suppressed
+PASS Ads requires verified US region
+PASS separate Ads acknowledgment
+PASS repeat Ads purchase suppressed
+All offline PHP checks passed.
+PASS direct Google initialization, denied defaults, generic data, purchase/Ads, retry dedup and acknowledgment
+PASS GTM mode and custom event payloads
+PASS browser GPC
+PASS saved opt-out
+PASS existing Google tag conflict protection
+PASS page-only mode, no journey polling
+All simulated browser checks passed.
+No syntax errors detected in app/AnalyticsPro/Config/routes.php
+No syntax errors detected in app/AnalyticsPro/Config/system.php
+No syntax errors detected in app/AnalyticsPro/Services/Recorder.php
+No syntax errors detected in app/AnalyticsPro/Services/GoogleTagPolicy.php
+No syntax errors detected in app/AnalyticsPro/Services/GooglePurchase.php
+No syntax errors detected in app/AnalyticsPro/Services/GoogleJourney.php
+No syntax errors detected in app/AnalyticsPro/Http/GoogleTagController.php
+No syntax errors detected in app/AnalyticsPro/Http/CheckoutObservation.php
+No syntax errors detected in config/analytics_pro_google.php
+
+PASS JavaScript syntax check

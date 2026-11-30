@@ -2,6 +2,8 @@
 namespace App\AnalyticsPro\Http;
 
 use App\AnalyticsPro\Services\GoogleTagPolicy;
+use App\AnalyticsPro\Services\GoogleJourney;
+use App\AnalyticsPro\Services\GooglePurchase;
 use Illuminate\Http\Request;
 
 final class GoogleTagController
@@ -18,22 +20,33 @@ final class GoogleTagController
         $optedOut = $policy->optOut($request);
         if ($sitewide) $eligible = $config['enabled'] && ($worldwide || $regionUS) && ! $optedOut;
         $mayLoad = $config['enabled'] && $eligible && ! $optedOut && ($sitewide || $decision === true);
-        $purchase = null;
-        // Preserve the existing US-only standard Ads purchase path. Worldwide mode adds page measurement, not advertising eligibility.
-        if ($mayLoad && $sitewide && $regionUS && $config['usSitewide']) {
-            try { $purchase = app(\App\AnalyticsPro\Services\GooglePurchase::class)->pending($request); } catch (\Throwable) {}
-        }
+        $ads = $mayLoad && $sitewide && $regionUS && $config['usSitewide'] && $config['adsEnabled'] && $config['journeyEnabled'];
         return response()->json([
             'configured'=>$config['configured'], 'enabled'=>$config['enabled'], 'eligible'=>$eligible,
             'pages'=>(object)$config['pages'], 'consent'=>$decision,
             'container'=>$mayLoad ? $config['container'] : null,
+            'directGoogle'=>$mayLoad && $config['directGoogle'], 'measurementId'=>$mayLoad ? $config['measurementId'] : null,
+            'adsId'=>$ads ? $config['adsId'] : null,'adsLabel'=>$ads ? $config['adsLabel'] : null,
+            'journeyEnabled'=>$mayLoad && $sitewide && $config['journeyEnabled'],
             'sitewide'=>$sitewide, 'worldwide'=>$worldwide, 'regionUS'=>$regionUS, 'optedOut'=>$optedOut,
             'mode'=>$worldwide ? 'worldwide' : ($sitewide ? 'us' : 'legacy'),
             'reason'=>!$config['enabled'] ? 'disabled' : ($optedOut ? 'opted-out' : (!$eligible ? ($sitewide ? 'us-region-unverified' : 'not-approved') : (!$mayLoad ? 'consent-required' : 'ready'))),
-            'mayLoad'=>$mayLoad,
-            'csrf'=>$request->session()->token(), 'commerceDelivery'=>$purchase !== null,
-            'purchaseTransaction'=>$purchase,
+            'mayLoad'=>$mayLoad, 'csrf'=>$request->session()->token(), 'commerceDelivery'=>$ads, 'purchaseTransaction'=>null,
         ])->header('Cache-Control','private, no-store');
+    }
+
+    public function journey(Request $request, GoogleJourney $journey, GooglePurchase $purchase)
+    {
+        $data = $request->validate(['ack'=>'sometimes|array|max:100','ack.*'=>'uuid','purchase_transaction'=>'nullable|regex:/\A[a-f0-9]{64}\z/','destinations'=>'sometimes|array|max:2','destinations.*'=>'in:ga4,ads']);
+        if (! $journey->allowed($request)) return response()->json(['allowed'=>false,'events'=>[],'purchase'=>null])->header('Cache-Control','private, no-store');
+        try {
+            if (!empty($data['purchase_transaction'])) $purchase->acknowledge($request,$data['purchase_transaction'],$data['destinations']??[]);
+            $events = $journey->pending($request,$data['ack']??[]);
+            $order = $purchase->pending($request);
+            return response()->json(['allowed'=>true,'events'=>$events,'purchase'=>$order])->header('Cache-Control','private, no-store');
+        } catch (\Throwable $e) {
+            return response()->json(['allowed'=>true,'events'=>[],'purchase'=>null,'retry'=>true],503)->header('Cache-Control','private, no-store');
+        }
     }
 
     public function consent(Request $request, GoogleTagPolicy $policy)
@@ -41,7 +54,6 @@ final class GoogleTagController
         $data = $request->validate(['analytics'=>'required|boolean','page'=>'required|in:home,contact,other,success']);
         $config = $policy->configuration();
         $granted = $request->boolean('analytics');
-        // Revocation must remain possible even when configuration has since been disabled.
         if ($granted) abort_unless(isset($config['pages'][$data['page']]), 403);
         $request->session()->put($policy->receiptKey(), [
             'granted'=>$granted, 'container'=>$config['container'], 'expires'=>time()+90*86400,

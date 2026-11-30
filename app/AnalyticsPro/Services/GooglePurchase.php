@@ -1,0 +1,70 @@
+<?php
+namespace App\AnalyticsPro\Services;
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Webkul\Sales\Models\Order;
+
+/** Purchase context comes exclusively from the server-authorized success page. */
+final class GooglePurchase
+{
+    public function __construct(private Settings $settings, private GoogleJourney $journey, private GoogleTagPolicy $policy) {}
+
+    private function key(Request $request): string
+    {
+        return 'ap:purchase:'.hash_hmac('sha256', $this->settings->channel().'|'.$request->session()->getId(), (string) config('app.key'));
+    }
+
+    public static function eligible($order, bool $offline): bool
+    {
+        return ! in_array($order->status, ['canceled','cancelled','closed','fraud'], true)
+            && (((float) $order->grand_total > 0 && (float) $order->grand_total_invoiced >= (float) $order->grand_total && $order->invoices()->exists() && ! $order->invoices()->where('state','!=','paid')->exists())
+                || ($offline && $order->payment?->method === 'cashondelivery'));
+    }
+
+    public function remember(Request $request, $order): void
+    {
+        if (! $request->routeIs('shop.checkout.onepage.success') || ! $this->journey->allowed($request)) return;
+        if ((int) $request->session()->get('order_id') !== (int) $order->id || $order->channel?->code !== $this->settings->channel()) return;
+        Cache::put($this->key($request), (int) $order->id, 900);
+    }
+
+    public function pending(Request $request): ?array
+    {
+        if (! $this->journey->allowed($request)) return null;
+        $id = Cache::get($this->key($request));
+        if (! is_int($id) || $id <= 0) return null;
+        $order = Order::query()->with(['payment','channel'])->find($id);
+        if (! $order || $order->channel?->code !== $this->settings->channel() || ! self::eligible($order, (bool) $this->settings->get('offline_purchase'))) return null;
+        $currency = (string) $order->order_currency_code;
+        $value = (float) $order->grand_total;
+        if (! preg_match('/\A[A-Z]{3}\z/', $currency) || ! is_finite($value) || $value < 0) return null;
+        $transaction = hash_hmac('sha256', 'analytics-pro|'.$this->settings->channel().'|'.$order->increment_id, (string) config('app.key'));
+        $config = $this->policy->configuration();
+        // Maintain existing US-only Ads permission; GA4 journey is independently configured.
+        $ads = $config['adsEnabled'] && $config['usSitewide'] && $this->policy->usRegion($request);
+        return ['transaction_id'=>$transaction, 'currency'=>$currency, 'value'=>round($value, 2), 'ga4'=>! $this->acknowledged($transaction, 'ga4'), 'ads'=>$ads && ! $this->acknowledged($transaction, 'ads')];
+    }
+
+    private function deliveryKey(string $transaction, string $destination): string
+    {
+        return hash('sha256', 'analytics-pro-google-dispatched|'.$destination.'|'.$transaction);
+    }
+
+    private function acknowledged(string $transaction, string $destination): bool
+    {
+        return DB::table('analytics_pro_transaction_keys')->where('deduplication_key', $this->deliveryKey($transaction, $destination))->exists();
+    }
+
+    public function acknowledge(Request $request, string $transaction, array $destinations): void
+    {
+        $purchase = $this->pending($request);
+        if (! $purchase || ! hash_equals($purchase['transaction_id'], $transaction)) return;
+        foreach (['ga4','ads'] as $destination) {
+            if ($purchase[$destination] && in_array($destination, $destinations, true)) {
+                DB::table('analytics_pro_transaction_keys')->insertOrIgnore(['deduplication_key'=>$this->deliveryKey($transaction, $destination)]);
+            }
+        }
+    }
+}
