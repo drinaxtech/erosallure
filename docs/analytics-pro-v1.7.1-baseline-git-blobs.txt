@@ -1,0 +1,7 @@
+df58790297234c1e1dfa95dbdfc55f539f46dd43  app/AnalyticsPro/Services/GoogleJourney.php
+6633bc6f569096bdd96bd9f5e3ed04f33be497d6  app/AnalyticsPro/Services/Recorder.php
+1be78c27bb59c80a041be5853979e9c46272623a  app/AnalyticsPro/Http/CheckoutObservation.php
+4ee47d8d1f069a9dc7bd8432461c11f7b0de2b96  app/AnalyticsPro/Services/GooglePurchase.php
+6c4fdb9bf3c83f290c771b9fe1d190474cda1200  app/AnalyticsPro/Http/GoogleTagController.php
+45b6ab41eecd7a672de2fc5038a1ca8d4351ba0d  public/analytics-pro/google-tag.js
+efccbb6a1d08a2593808b8c836bc1923b73722da  resources/views/analytics-pro/bootstrap.blade.php

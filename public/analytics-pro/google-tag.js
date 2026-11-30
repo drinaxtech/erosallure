@@ -1,4 +1,4 @@
-/* Analytics Pro 1.7.0 — optional Google delivery of privacy-minimized storefront events. */
+/* Analytics Pro 1.7.1 — optional Google delivery of privacy-minimized storefront events. */
 (function () {
     'use strict';
     const bootstrap = document.currentScript;
@@ -6,7 +6,7 @@
     const {apGooglePage:page, apGoogleState:statePath, apGoogleConsent:consentPath, apGoogleJourney:journeyPath} = bootstrap.dataset;
     let state = null, loaded = false, ready = false, busy = false, polling = false, timer, status = 'idle', delivered = 0;
     const seen = new Set();
-    let ack = [], purchaseAck = null;
+    let ack = [], purchaseAck = null, purchaseReason = 'not-checked', pollStatus = 'not-started';
     const DENIED = {analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'};
     const GRANTED = {...DENIED,analytics_storage:'granted'};
     const EVENTS = new Set(['view_item','view_item_list','select_item','add_to_cart','remove_from_cart','view_cart','begin_checkout','add_shipping_info','add_payment_info','search','add_to_wishlist']);
@@ -46,11 +46,24 @@
         delivered++;
         return true;
     }
+    function aggregatePayload(entry) {
+        const qty=entry.quantity;
+        if(!Number.isSafeInteger(qty) || qty<1 || qty>1000000) return {};
+        const item={item_id:'store_item',quantity:qty};
+        const payload={items:[item]};
+        if(typeof entry.value==='number' && Number.isFinite(entry.value) && entry.value>=0 && /^[A-Z]{3}$/.test(entry.currency || '')) {
+            payload.value=entry.value; payload.currency=entry.currency;
+            item.price=Number((entry.value/qty).toFixed(8));
+        }
+        return payload;
+    }
     function purchaseEvent(p) {
         if (!p || !/^[a-f0-9]{64}$/.test(p.transaction_id || '') || !/^[A-Z]{3}$/.test(p.currency || '') || typeof p.value !== 'number' || !Number.isFinite(p.value) || p.value<0) return;
         const destinations=[];
         // Generic item is deliberately not a real product or SKU. Item-level catalog data stays first-party.
-        const payload={transaction_id:p.transaction_id,currency:p.currency,value:p.value,items:[{item_id:'store_item',price:p.value,quantity:1}]};
+        const aggregate=aggregatePayload(p);
+        if(!aggregate.items || typeof p.ads_value!=='number' || !Number.isFinite(p.ads_value) || p.ads_value<0 || typeof p.tax!=='number' || !Number.isFinite(p.tax) || p.tax<0 || typeof p.shipping!=='number' || !Number.isFinite(p.shipping) || p.shipping<0) return;
+        const payload={transaction_id:p.transaction_id,...aggregate,tax:p.tax,shipping:p.shipping};
         for(const destination of ['ga4','ads']) {
             if (p[destination] !== true) continue;
             const key=p.transaction_id+':'+destination;
@@ -59,7 +72,7 @@
                 if(!emit('purchase',payload)) continue;
             } else {
                 if (!active() || !/^AW-[0-9]+$/.test(state.adsId || '') || !/^[A-Za-z0-9_-]{1,128}$/.test(state.adsLabel || '')) continue;
-                const {transaction_id,currency,value}=payload;
+                const {transaction_id,currency}=payload; const value=p.ads_value;
                 if(state.directGoogle) gtag('event','conversion',{send_to:state.adsId+'/'+state.adsLabel,transaction_id,currency,value,...metadata()});
                 else window.dataLayer.push({event:'analytics_pro_ads_purchase',analytics_pro:true,transaction_id,currency,value,...metadata()});
             }
@@ -77,12 +90,13 @@
             const body={ack:[...ack],...(purchaseAck || {})};
             const result=await post(journeyPath,body);
             if(result.allowed!==true){state.journeyEnabled=false;return;}
-            ack=[]; purchaseAck=null; succeeded=true;
+            ack=[]; purchaseAck=null; succeeded=true; pollStatus='ok'; purchaseReason=result.purchaseReason || 'unknown';
             if(!active()) return;
             for(const entry of (Array.isArray(result.events)?result.events:[]).slice(0,100)) {
                 if(!entry || !/^[a-f0-9-]{36}$/i.test(entry.id || '') || !EVENTS.has(entry.name)) continue;
                 if(!seen.has(entry.id)) {
-                    const payload=entry.name==='search'?{}:{items:[{item_id:'store_item',quantity:1}]};
+                    const payload=entry.name==='search'?{}:aggregatePayload(entry);
+                    if(!payload.items && entry.name!=='search' && entry.name!=='view_cart') {ack.push(entry.id);continue;}
                     if(!emit(entry.name,payload)) continue;
                     seen.add(entry.id);
                 }
@@ -90,7 +104,7 @@
             }
             purchaseEvent(result.purchase);
             if(seen.size>1000) {for(const key of seen){if(!key.includes(':'))seen.delete(key);if(seen.size<=500)break;}}
-        }catch(_){/* retry the same acknowledgments; never interrupt checkout */}
+        }catch(_){pollStatus='request-failed';/* retry the same acknowledgments; never interrupt checkout */}
         finally {polling=false;schedule(succeeded && (ack.length || purchaseAck) ? 250 : 8000);}
     }
     function start() {
@@ -115,6 +129,7 @@
         gtag('set','ads_data_redaction',true);
         if(state.sitewide)gtag('set',metadata());
         if(direct){
+            gtag('set','send_page_view',false);
             gtag('js',new Date());
             gtag('config',id,{send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false,...metadata()});
             if(/^AW-[0-9]+$/.test(state.adsId || ''))gtag('config',state.adsId,{send_page_view:false,allow_ad_personalization_signals:false,...metadata()});
@@ -157,7 +172,7 @@
         section.append(message);(document.querySelector('footer')||document.body).append(section);
     }
     async function init(){try{await getState();controls();start();}catch(_){status='state-unavailable';}}
-    window.AnalyticsProGoogleTag=Object.freeze({status:()=>({status,configured:state?.configured===true,enabled:state?.enabled===true,eligible:state?.eligible===true,consent:state?.consent??null,sitewide:state?.sitewide===true,worldwide:state?.worldwide===true,mode:state?.mode??null,reason:state?.reason??null,mayLoad:state?.mayLoad===true,regionUS:state?.regionUS===true,optedOut:state?.optedOut===true,storageMode:state?.sitewide?'denied-defaults':'legacy-opt-in',commerceDelivery:state?.commerceDelivery===true,directGoogle:state?.directGoogle===true,journeyEnabled:state?.journeyEnabled===true,queuedEvents:delivered,loaded:ready})});
+    window.AnalyticsProGoogleTag=Object.freeze({status:()=>({status,configured:state?.configured===true,enabled:state?.enabled===true,eligible:state?.eligible===true,consent:state?.consent??null,sitewide:state?.sitewide===true,worldwide:state?.worldwide===true,mode:state?.mode??null,reason:state?.reason??null,mayLoad:state?.mayLoad===true,regionUS:state?.regionUS===true,optedOut:state?.optedOut===true,storageMode:state?.sitewide?'denied-defaults':'legacy-opt-in',commerceDelivery:state?.commerceDelivery===true,directGoogle:state?.directGoogle===true,journeyEnabled:state?.journeyEnabled===true,queuedEvents:delivered,loaded:ready,pollStatus,purchaseReason,adsReason:state?.adsReason??null})});
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
     document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible' && active())schedule(0);});
     window.addEventListener('pagehide',()=>{

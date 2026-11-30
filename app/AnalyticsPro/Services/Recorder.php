@@ -15,7 +15,7 @@ final class Recorder
             $settings = app(Settings::class);
             if ($settings->automaticBehavior($channel)) {
                 app(AnonymousCounts::class)->record($name, $channel, $payload['items'] ?? []);
-                $this->safe(fn () => app(GoogleJourney::class)->enqueue($name));
+                $this->safe(fn () => app(GoogleJourney::class)->enqueue($name, $payload['items'] ?? [], $currency, $value));
                 return;
             }
             if (! $settings->consented()) return;
@@ -40,7 +40,7 @@ final class Recorder
             if ($items) DB::table('analytics_pro_event_items')->insert($items);
             return true;
         });
-        if ($inserted && in_array($name, GoogleJourney::EVENTS, true)) $this->safe(fn () => app(GoogleJourney::class)->enqueue($name));
+        if ($inserted && in_array($name, GoogleJourney::EVENTS, true)) $this->safe(fn () => app(GoogleJourney::class)->enqueue($name, $payload['items'] ?? [], $currency, $value));
     }
     public function safe(callable $operation): void
     {

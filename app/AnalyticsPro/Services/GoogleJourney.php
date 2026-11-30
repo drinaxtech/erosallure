@@ -39,15 +39,33 @@ final class GoogleJourney
         });
     }
 
-    public function enqueue(string $name): void
+    /** Only aggregate counts and verified monetary totals; never individual identifiers. */
+    public static function aggregate(array $items, ?string $currency = null, ?float $value = null): array
+    {
+        $quantity = 0;
+        foreach ($items as $item) {
+            $qty = filter_var($item['quantity'] ?? null, FILTER_VALIDATE_INT, ['options'=>['min_range'=>1, 'max_range'=>1000000]]);
+            if ($qty !== false) $quantity += $qty;
+        }
+        $result = [];
+        if ($quantity > 0 && $quantity <= 1000000) $result['quantity'] = $quantity;
+        if (isset($result['quantity']) && $currency !== null && preg_match('/\A[A-Z]{3}\z/', $currency) && $value !== null && is_finite($value) && $value >= 0) {
+            $result['currency'] = $currency;
+            $result['value'] = round($value, 4);
+        }
+        return $result;
+    }
+
+    public function enqueue(string $name, array $items = [], ?string $currency = null, ?float $value = null): void
     {
         if (! in_array($name, self::EVENTS, true) || ! request()->routeIs('shop.*') || ! $this->allowed(request())) return;
         $request = request();
-        $write = function () use ($request, $name) {
-            app(Recorder::class)->safe(function () use ($request, $name) {
-                $this->change($request, function ($buffer) use ($name) {
+        $aggregate = self::aggregate($items, $currency, $value);
+        $write = function () use ($request, $name, $aggregate) {
+            app(Recorder::class)->safe(function () use ($request, $name, $aggregate) {
+                $this->change($request, function ($buffer) use ($name, $aggregate) {
                     $id = (string) Str::uuid();
-                    $buffer[$id] = ['id'=>$id, 'name'=>$name, 'expires'=>time()+self::TTL];
+                    $buffer[$id] = ['id'=>$id, 'name'=>$name, 'expires'=>time()+self::TTL] + $aggregate;
                     return array_slice($buffer, -100, null, true);
                 });
             });

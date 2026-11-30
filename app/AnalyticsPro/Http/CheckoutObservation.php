@@ -12,6 +12,7 @@ final class CheckoutObservation
 {
     public const ROUTES = [
         'shop.checkout.onepage.index'=>'begin_checkout',
+        'shop.checkout.onepage.success'=>'purchase_context',
         'shop.checkout.onepage.summary'=>'begin_checkout',
         'shop.erosallure.checkout.proceed'=>'automatic',
         'shop.erosallure.checkout.shipping'=>'add_shipping_info',
@@ -44,9 +45,26 @@ final class CheckoutObservation
                 $route=$request->route()?->getName();
                 if (! isset(self::ROUTES[$route])) return;
                 $settings=app(Settings::class);
+                if ($route==='shop.checkout.onepage.success') {
+                    // The controller authorizes the order using server-side flash session state.
+                    // Do not rely exclusively on the theme render hook or client-provided IDs.
+                    if (str_starts_with((string) $response->headers->get('Content-Type'),'text/html')) {
+                        $id = (int) $request->session()->get('order_id');
+                        if ($id > 0 && $order = \Webkul\Sales\Models\Order::query()->with('channel')->find($id)) {
+                            app(\App\AnalyticsPro\Services\GooglePurchase::class)->remember($request, $order);
+                        }
+                    }
+                    return;
+                }
                 if ($route==='shop.checkout.onepage.index') {
                     // AnonymousPageView already records the first-party count; only bridge to Google here.
-                    if ($settings->automaticBehavior() && str_starts_with((string) $response->headers->get('Content-Type'),'text/html')) app(GoogleJourney::class)->enqueue('begin_checkout');
+                    if ($settings->automaticBehavior() && str_starts_with((string) $response->headers->get('Content-Type'),'text/html')) {
+                        $cart = Cart::getCart();
+                        if ($cart) {
+                            $items = array_values(app(Commerce::class)->snapshot($cart));
+                            app(GoogleJourney::class)->enqueue('begin_checkout', $items, $cart->cart_currency_code, Commerce::value($items));
+                        }
+                    }
                     return;
                 }
                 $data=json_decode($response->getContent(),true);

@@ -31,6 +31,7 @@ final class GoogleTagController
             'sitewide'=>$sitewide, 'worldwide'=>$worldwide, 'regionUS'=>$regionUS, 'optedOut'=>$optedOut,
             'mode'=>$worldwide ? 'worldwide' : ($sitewide ? 'us' : 'legacy'),
             'reason'=>!$config['enabled'] ? 'disabled' : ($optedOut ? 'opted-out' : (!$eligible ? ($sitewide ? 'us-region-unverified' : 'not-approved') : (!$mayLoad ? 'consent-required' : 'ready'))),
+            'adsReason'=>!$config['adsEnabled'] ? 'ads-disabled-or-invalid-id-label' : (!$config['usSitewide'] ? 'us-mode-disabled' : (!$regionUS ? 'us-region-unverified' : (!$mayLoad || !$config['journeyEnabled'] ? 'journey-not-authorized' : 'ready'))),
             'mayLoad'=>$mayLoad, 'csrf'=>$request->session()->token(), 'commerceDelivery'=>$ads, 'purchaseTransaction'=>null,
         ])->header('Cache-Control','private, no-store');
     }
@@ -42,8 +43,8 @@ final class GoogleTagController
         try {
             if (!empty($data['purchase_transaction'])) $purchase->acknowledge($request,$data['purchase_transaction'],$data['destinations']??[]);
             $events = $journey->pending($request,$data['ack']??[]);
-            $order = $purchase->pending($request);
-            return response()->json(['allowed'=>true,'events'=>$events,'purchase'=>$order])->header('Cache-Control','private, no-store');
+            $result = $purchase->inspect($request);
+            return response()->json(['allowed'=>true,'events'=>$events,'purchase'=>$result['purchase'],'purchaseReason'=>$result['reason']])->header('Cache-Control','private, no-store');
         } catch (\Throwable $e) {
             return response()->json(['allowed'=>true,'events'=>[],'purchase'=>null,'retry'=>true],503)->header('Cache-Control','private, no-store');
         }

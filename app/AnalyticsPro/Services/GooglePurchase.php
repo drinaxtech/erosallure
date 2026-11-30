@@ -27,24 +27,49 @@ final class GooglePurchase
     {
         if (! $request->routeIs('shop.checkout.onepage.success') || ! $this->journey->allowed($request)) return;
         if ((int) $request->session()->get('order_id') !== (int) $order->id || $order->channel?->code !== $this->settings->channel()) return;
-        Cache::put($this->key($request), (int) $order->id, 900);
+        $request->session()->put('analytics_pro.google_purchase.'.$this->settings->channel(), ['id'=>(int) $order->id, 'expires'=>time()+3600]);
+        // Session is the authoritative fallback if the cache is lost or unavailable.
+        app(Recorder::class)->safe(fn () => Cache::put($this->key($request), (int) $order->id, 3600));
     }
 
-    public function pending(Request $request): ?array
+    public function inspect(Request $request): array
     {
-        if (! $this->journey->allowed($request)) return null;
-        $id = Cache::get($this->key($request));
-        if (! is_int($id) || $id <= 0) return null;
-        $order = Order::query()->with(['payment','channel'])->find($id);
-        if (! $order || $order->channel?->code !== $this->settings->channel() || ! self::eligible($order, (bool) $this->settings->get('offline_purchase'))) return null;
+        if (! $this->journey->allowed($request)) return ['reason'=>'journey-disabled-or-opted-out','purchase'=>null];
+        $context = $request->session()->get('analytics_pro.google_purchase.'.$this->settings->channel());
+        $id = is_array($context) && ($context['expires'] ?? 0) > time() ? ($context['id'] ?? null) : null;
+        if (!$id) $id = Cache::get($this->key($request));
+        if (!is_int($id) || $id <= 0) return ['reason'=>'no-authorized-order-context','purchase'=>null];
+        $order = Order::query()->with(['payment','channel','items'])->find($id);
+        if (!$order || $order->channel?->code !== $this->settings->channel()) return ['reason'=>'order-not-found-in-channel','purchase'=>null];
+        if (!self::eligible($order, (bool) $this->settings->get('offline_purchase'))) {
+            return ['reason'=>'order-not-eligible-paid-invoice-or-enabled-cod-required','purchase'=>null];
+        }
         $currency = (string) $order->order_currency_code;
         $value = (float) $order->grand_total;
-        if (! preg_match('/\A[A-Z]{3}\z/', $currency) || ! is_finite($value) || $value < 0) return null;
+        if (! preg_match('/\A[A-Z]{3}\z/', $currency) || ! is_finite($value) || $value < 0) return ['reason'=>'invalid-order-money','purchase'=>null];
+        $items = [];
+        foreach ($order->items as $item) $items[] = ['quantity'=>(int) $item->qty_ordered];
+        $quantity = GoogleJourney::aggregate($items)['quantity'] ?? 0;
+        $shipping = (float) $order->shipping_amount;
+        $tax = (float) $order->tax_amount;
+        $merchandise = $value - $shipping - $tax;
+        if (!$quantity || !is_finite($shipping) || !is_finite($tax) || $shipping < 0 || $tax < 0 || $merchandise < -0.0001) return ['reason'=>'invalid-order-breakdown','purchase'=>null];
         $transaction = hash_hmac('sha256', 'analytics-pro|'.$this->settings->channel().'|'.$order->increment_id, (string) config('app.key'));
         $config = $this->policy->configuration();
         // Maintain existing US-only Ads permission; GA4 journey is independently configured.
         $ads = $config['adsEnabled'] && $config['usSitewide'] && $this->policy->usRegion($request);
-        return ['transaction_id'=>$transaction, 'currency'=>$currency, 'value'=>round($value, 2), 'ga4'=>! $this->acknowledged($transaction, 'ga4'), 'ads'=>$ads && ! $this->acknowledged($transaction, 'ads')];
+        $ga4Pending = !$this->acknowledged($transaction, 'ga4');
+        $adsPending = $ads && !$this->acknowledged($transaction, 'ads');
+        return ['reason'=>($ga4Pending || $adsPending) ? 'eligible-pending' : 'already-dispatched', 'purchase'=>[
+            'transaction_id'=>$transaction, 'currency'=>$currency, 'value'=>round(max(0, $merchandise), 4),
+            'ads_value'=>round($value, 4), 'shipping'=>round($shipping, 4), 'tax'=>round($tax, 4), 'quantity'=>$quantity,
+            'ga4'=>$ga4Pending, 'ads'=>$adsPending,
+        ]];
+    }
+
+    public function pending(Request $request): ?array
+    {
+        return $this->inspect($request)['purchase'];
     }
 
     private function deliveryKey(string $transaction, string $destination): string
