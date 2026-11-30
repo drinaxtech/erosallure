@@ -12,17 +12,29 @@ final class GoogleTagController
         $page = $request->query('page');
         $eligible = is_string($page) && isset($config['pages'][$page]);
         $decision = $policy->decision($request->session(), $config['container']);
+        $sitewide = $config['usSitewide'];
+        $regionUS = $sitewide && $policy->usRegion($request);
+        $optedOut = $policy->optOut($request);
+        if ($sitewide) $eligible = $config['enabled'] && $regionUS && ! $optedOut;
+        $mayLoad = $config['enabled'] && $eligible && ! $optedOut && ($sitewide || $decision === true);
+        $purchase = null;
+        if ($mayLoad && $sitewide) {
+            try { $purchase = app(\App\AnalyticsPro\Services\GooglePurchase::class)->pending($request); } catch (\Throwable) {}
+        }
         return response()->json([
             'configured'=>$config['configured'], 'enabled'=>$config['enabled'], 'eligible'=>$eligible,
             'pages'=>(object)$config['pages'], 'consent'=>$decision,
-            'container'=>$eligible && $decision === true ? $config['container'] : null,
-            'csrf'=>$request->session()->token(), 'commerceDelivery'=>false,
+            'container'=>$mayLoad ? $config['container'] : null,
+            'sitewide'=>$sitewide, 'regionUS'=>$regionUS, 'optedOut'=>$optedOut,
+            'mayLoad'=>$mayLoad,
+            'csrf'=>$request->session()->token(), 'commerceDelivery'=>$purchase !== null,
+            'purchaseTransaction'=>$purchase,
         ])->header('Cache-Control','private, no-store');
     }
 
     public function consent(Request $request, GoogleTagPolicy $policy)
     {
-        $data = $request->validate(['analytics'=>'required|boolean','page'=>'required|in:home,contact']);
+        $data = $request->validate(['analytics'=>'required|boolean','page'=>'required|in:home,contact,other,success']);
         $config = $policy->configuration();
         $granted = $request->boolean('analytics');
         // Revocation must remain possible even when configuration has since been disabled.

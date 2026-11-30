@@ -1,0 +1,60 @@
+No syntax errors detected in ./docs/analytics-pro-v1.5.0-policy-smoke.php
+No syntax errors detected in ./docs/analytics-pro-v1.5.0-purchase-smoke.php
+No syntax errors detected in ./app/AnalyticsPro/Http/GoogleTagController.php
+No syntax errors detected in ./app/AnalyticsPro/Config/system.php
+No syntax errors detected in ./app/AnalyticsPro/Services/GooglePurchase.php
+No syntax errors detected in ./app/AnalyticsPro/Services/GoogleTagPolicy.php
+No syntax errors detected in ./config/analytics_pro_google.php
+PASS valid ID
+PASS disabled by default
+PASS no routes approved by default
+PASS only reviewed homepage
+PASS two allowlisted routes
+PASS master switch disables
+PASS reject injected ID
+PASS string zero disabled
+PASS missing consent
+PASS valid consent
+PASS container change requires new consent
+PASS rejection
+PASS expired decision
+PASS US mode selected
+PASS unconfigured trusted header fails closed
+PASS US trusted header
+PASS non-US blocked
+PASS missing header blocked
+PASS GPC blocks
+PASS DNT blocks
+PASS saved rejection survives container change
+PASS no fake consent receipt
+22 checks passed
+PASS valid configuration
+PASS paid order yields opaque ID
+PASS stable transaction ID
+PASS other page no pending event
+PASS cancelled excluded
+PASS unpaid excluded
+PASS wrong session order excluded
+PASS non-US purchase excluded
+PASS opt-out purchase excluded
+PASS disabled switch blocks pending
+10 checks passed
+PASS real GTM loader with granted consent
+PASS consent defaults and one minimal page_view
+PASS blocked unknown consent
+PASS blocked rejected consent
+PASS blocked unapproved page
+PASS blocked query string
+PASS blocked sensitive referrer
+PASS blocked GPC
+PASS blocked existing Google tag
+PASS blocked malformed ID
+PASS automatic US sitewide, no prompt, no fake opt-in
+PASS region fail closed
+PASS stored opt-out
+PASS US browser opt-out
+PASS disabled
+PASS minimal standard Ads event
+PASS no purchase outside success
+PASS invalid transaction blocked
+18 browser scenarios passed

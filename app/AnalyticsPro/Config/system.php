@@ -11,7 +11,7 @@ $rows = [
         ['name'=>'retention_days','title'=>'Event retention days (7–90)','type'=>'number','default'=>30,'validation'=>'required|integer|min:7|max:90','channel_based'=>true,'locale_based'=>false],
         ['name'=>'dashboard','title'=>'Reports and provider credentials','type'=>'blade','path'=>'analytics-pro::configuration-link'],
     ]],
-    ['key'=>'analytics_pro.integrations','name'=>'Integrations','info'=>'Provider IDs, restricted GTM page measurement and read-only GA4 reporting','sort'=>2],
+    ['key'=>'analytics_pro.integrations','name'=>'Integrations','info'=>'Provider IDs, Google measurement and read-only GA4 reporting','sort'=>2],
 ];
 foreach (require __DIR__.'/platforms.php' as $key=>$platform) {
     $fields = [];
@@ -22,11 +22,15 @@ foreach (require __DIR__.'/platforms.php' as $key=>$platform) {
         $fields[]=['name'=>$name,'title'=>$title,'type'=>'text','validation'=>$rule,'channel_based'=>true,'locale_based'=>false];
     }
     if ($key === 'gtm') {
-        $fields[]=['name'=>'live_enabled','title'=>'Enable restricted GTM page measurement','info'=>'Loads the reviewed analytics-only container after separate visitor opt-in; never exports commerce events.','type'=>'boolean','default'=>0,'channel_based'=>true,'locale_based'=>false];
-        $fields[]=['name'=>'reviewed_home','title'=>'Approve homepage for GTM measurement','info'=>'Enable only after confirming this page and container are permitted for non-advertising analytics; disable if the page reveals sensitive activity.','type'=>'boolean','default'=>0,'channel_based'=>true,'locale_based'=>false];
-        $fields[]=['name'=>'reviewed_contact','title'=>'Approve contact page for GTM measurement','info'=>'Enable only after privacy review. Do not configure form or user-data collection in GTM.','type'=>'boolean','default'=>0,'channel_based'=>true,'locale_based'=>false];
+        $fields[]=['name'=>'live_enabled','title'=>'Enable Google Tag Manager','info'=>'Master GTM switch. In US sitewide mode the reviewed container loads automatically for eligible US traffic.','type'=>'boolean','default'=>0,'channel_based'=>true,'locale_based'=>false];
+        $fields[]=['name'=>'us_sitewide','title'=>'US sitewide measurement (no separate opt-in prompt)','info'=>'Use only after reviewing US privacy obligations, the container and your trusted edge country detection. Honors opt-out signals. No automatic enhanced conversions or product event exports.','type'=>'boolean','default'=>0,'channel_based'=>true,'locale_based'=>false];
+        $fields[]=['name'=>'reviewed_home','title'=>'Legacy mode: approve homepage','info'=>'Enable only after confirming this page and container are permitted for non-advertising analytics; disable if the page reveals sensitive activity.','type'=>'boolean','default'=>0,'channel_based'=>true,'locale_based'=>false];
+        $fields[]=['name'=>'reviewed_contact','title'=>'Legacy mode: approve contact page','info'=>'Enable only after privacy review. Do not configure form or user-data collection in GTM.','type'=>'boolean','default'=>0,'channel_based'=>true,'locale_based'=>false];
+    }
+    if ($key === 'google_ads') {
+        $fields[]=['name'=>'standard_purchase_enabled','title'=>'Enable standard Ads purchase conversion (US mode)','info'=>'Enable only if this purchase measurement is permitted for your catalog and applicable US privacy requirements. No enhanced matching, product details or revenue are sent by this adapter. Configure the GTM trigger in Google.','type'=>'boolean','default'=>0,'channel_based'=>true,'locale_based'=>false];
     }
     $fields[]=['name'=>'credentials','title'=>'Secure credentials and status','type'=>'blade','path'=>'analytics-pro::configuration-link'];
-    $rows[]=['key'=>'analytics_pro.integrations.'.$key,'name'=>$platform['label'],'info'=>$key==='ga4'?'Measurement ID for your Google Tag configuration and numeric Property ID for read-only reports.':($key==='gtm'?'Restricted page measurement; reviewed pages and separate opt-in required.':'IDs only for this catalog; no live advertising tags are loaded.'),'sort'=>count($rows),'fields'=>$fields];
+    $rows[]=['key'=>'analytics_pro.integrations.'.$key,'name'=>$platform['label'],'info'=>$key==='ga4'?'Measurement ID for your Google Tag configuration and numeric Property ID for read-only reports.':($key==='gtm'?'US sitewide or legacy public-page mode. See dashboard and deployment instructions.':($key==='google_ads'?'Optional standard purchase trigger in US mode; no enhanced conversions.':'IDs only; no live social advertising tags are loaded.')),'sort'=>count($rows),'fields'=>$fields];
 }
 return $rows;
