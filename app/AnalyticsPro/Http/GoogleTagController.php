@@ -38,12 +38,13 @@ final class GoogleTagController
             'adsIdValid'=>$config['adsIdValid'], 'adsLabelValid'=>$config['adsLabelValid'], 'adsScope'=>$worldwide ? 'worldwide' : ($config['usSitewide'] ? 'us' : 'disabled'),
             'mayLoad'=>$mayLoad, 'csrf'=>$request->session()->token(), 'commerceDelivery'=>$ads, 'purchaseTransaction'=>null,
             'purchaseContextAvailable'=>$context !== null, 'purchaseContextRevision'=>$context,
+            'serverTimeMs'=>(int) floor(microtime(true)*1000),
         ])->header('Cache-Control','private, no-store');
     }
 
     public function journey(Request $request, GoogleJourney $journey, GooglePurchase $purchase)
     {
-        $data = $request->validate(['behavior_only'=>'sometimes|boolean','check_purchase_context'=>'sometimes|boolean','success_context'=>'nullable|string|max:4096','ack'=>'sometimes|array|max:100','ack.*'=>'uuid','purchase_transaction'=>'nullable|regex:/\A[a-f0-9]{64}\z/','destinations'=>'sometimes|array|max:2','destinations.*'=>'in:ga4,ads']);
+        $data = $request->validate(['behavior_only'=>'sometimes|boolean','check_purchase_context'=>'sometimes|boolean','delivery_page'=>'sometimes|in:home,contact,other,checkout,success','delivery_owner'=>'nullable|regex:/\A[a-f0-9]{32}\z/','success_context'=>'nullable|string|max:4096','ack'=>'sometimes|array|max:100','ack.*'=>'uuid','purchase_transaction'=>'nullable|regex:/\A[a-f0-9]{64}\z/','destinations'=>'sometimes|array|max:2','destinations.*'=>'in:ga4,ads']);
         if (! $journey->allowed($request)) return response()->json(['allowed'=>false,'events'=>[],'purchase'=>null])->header('Cache-Control','private, no-store');
         try {
             if ($data['behavior_only'] ?? false) {
@@ -54,8 +55,8 @@ final class GoogleTagController
             }
             if (!empty($data['purchase_transaction'])) $purchase->acknowledge($request,$data['purchase_transaction'],$data['destinations']??[], $data['success_context']??null);
             $events = $journey->pending($request,$data['ack']??[]);
-            $result = $purchase->inspect($request, $data['success_context']??null);
-            return response()->json(['allowed'=>true,'events'=>$events,'purchase'=>$result['purchase'],'purchaseReason'=>$result['reason']])->header('Cache-Control','private, no-store');
+            $result = $purchase->inspect($request, $data['success_context']??null, true, $data['delivery_page']??null, $data['delivery_owner']??null);
+            return response()->json(['allowed'=>true,'events'=>$events,'purchase'=>$result['purchase'],'purchaseReason'=>$result['reason']] + array_intersect_key($result, array_flip(['retryAfterMs','deliveryOwner','deliveryExpiresAt','deliveryProtection'])))->header('Cache-Control','private, no-store');
         } catch (\Throwable $e) {
             return response()->json(['allowed'=>true,'events'=>[],'purchase'=>null,'retry'=>true,'purchaseReason'=>'server-inspection-failed'],503)->header('Cache-Control','private, no-store');
         }
@@ -64,12 +65,14 @@ final class GoogleTagController
     /** Independent purchase delivery and acknowledgment: no behavioral buffer or cache lock. */
     public function purchase(Request $request, GoogleJourney $journey, GooglePurchase $purchase)
     {
-        $data = $request->validate(['success_context'=>'nullable|string|max:4096','purchase_transaction'=>'nullable|regex:/\A[a-f0-9]{64}\z/','destinations'=>'sometimes|array|max:2','destinations.*'=>'in:ga4,ads']);
+        $data = $request->validate(['ack_only'=>'sometimes|boolean','delivery_page'=>'sometimes|in:home,contact,other,checkout,success','delivery_owner'=>'nullable|regex:/\A[a-f0-9]{32}\z/','success_context'=>'nullable|string|max:4096','purchase_transaction'=>'nullable|regex:/\A[a-f0-9]{64}\z/','destinations'=>'sometimes|array|max:2','destinations.*'=>'in:ga4,ads']);
         if (! $journey->allowed($request)) return response()->json(['allowed'=>false,'purchase'=>null,'purchaseReason'=>'journey-disabled-or-opted-out'])->header('Cache-Control','private, no-store');
         try {
             if (!empty($data['purchase_transaction'])) $purchase->acknowledge($request,$data['purchase_transaction'],$data['destinations']??[], $data['success_context']??null);
-            $result = $purchase->inspect($request, $data['success_context']??null);
-            return response()->json(['allowed'=>true,'purchase'=>$result['purchase'],'purchaseReason'=>$result['reason']])->header('Cache-Control','private, no-store');
+            // An unloading document may acknowledge, but must not reserve another dispatch.
+            if ($data['ack_only'] ?? false) return response()->json(['allowed'=>true,'purchase'=>null,'purchaseReason'=>'ack-only'])->header('Cache-Control','private, no-store');
+            $result = $purchase->inspect($request, $data['success_context']??null, true, $data['delivery_page']??null, $data['delivery_owner']??null);
+            return response()->json(['allowed'=>true,'purchase'=>$result['purchase'],'purchaseReason'=>$result['reason']] + array_intersect_key($result, array_flip(['retryAfterMs','deliveryOwner','deliveryExpiresAt','deliveryProtection'])))->header('Cache-Control','private, no-store');
         } catch (\Throwable $e) {
             try { logger()->warning('AnalyticsPro purchase endpoint failed', ['exception'=>get_class($e)]); } catch (\Throwable) {}
             return response()->json(['allowed'=>true,'purchase'=>null,'purchaseReason'=>'server-inspection-failed'],503)->header('Cache-Control','private, no-store');

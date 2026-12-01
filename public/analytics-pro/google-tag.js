@@ -1,4 +1,4 @@
-/* Analytics Pro 1.7.6 — optional Google delivery of privacy-minimized storefront events. */
+/* Analytics Pro 1.7.7 — optional Google delivery of privacy-minimized storefront events. */
 (function () {
     'use strict';
     const bootstrap = document.currentScript;
@@ -6,6 +6,7 @@
     const {apGooglePage:page, apGoogleState:statePath, apGoogleConsent:consentPath, apGoogleJourney:journeyPath, apGooglePurchase:purchasePath} = bootstrap.dataset;
     let state = null, loaded = false, ready = false, busy = false, polling = false, timer, status = 'idle', delivered = 0;
     const seen = new Set();
+    let leaving=false, deliveryOwner=null, deliveryProtection=null, purchaseRetryAfter=null, serverClockOffset=0;
     let successContext = null, successSnapshot = null, purchaseTimer, purchasePolling=false, purchasePollStatus="not-started", purchaseHttpStatus=null, initialPurchaseReason=null, purchaseDispatchCount=0, purchaseBlocked=false, adsConfigQueued=false, adsDispatchCount=0, ga4PurchaseDispatchCount=0;
     // Consume the same-origin success token before loading Google; never put it in the data layer.
     function readSuccessContext(){
@@ -23,6 +24,13 @@
     }
     const pollInterval=()=>['checkout','success'].includes(page) && purchaseReason!=='already-dispatched' ? 2000 : 8000;
     const contextBody=()=>successContext?{success_context:successContext}:{};
+    const deliveryBody=()=>({...contextBody(),delivery_page:page,...(deliveryOwner?{delivery_owner:deliveryOwner}:{})});
+    function readDelivery(result){
+        if (/^[a-f0-9]{32}$/.test(result?.deliveryOwner || '')) deliveryOwner=result.deliveryOwner;
+        deliveryProtection=result?.deliveryProtection || deliveryProtection;
+        purchaseRetryAfter=Number.isFinite(result?.retryAfterMs)?Math.max(250,Math.min(12000,result.retryAfterMs)):null;
+    }
+    function currentLease(result){return !Number.isFinite(result?.deliveryExpiresAt) || Date.now()+serverClockOffset<result.deliveryExpiresAt-1000;}
     let ack = [], purchaseAck = null, purchaseReason = 'not-checked', pollStatus = 'not-started',lastHttpStatus=null;
     const DENIED = {analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'};
     const GRANTED = {...DENIED,analytics_storage:'granted'};
@@ -43,7 +51,9 @@
         const url=endpoint(statePath); url.searchParams.set('page',page);
         const r=await fetch(url,{credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}});
         if(!r.ok) throw new Error('Google state unavailable');
-        state=await r.json(); return state;
+        state=await r.json();
+        if(Number.isFinite(state.serverTimeMs)) serverClockOffset=state.serverTimeMs-Date.now();
+        return state;
     }
     async function post(path,body) {
         const r=await fetch(endpoint(path),{method:'POST',credentials:'same-origin',cache:'no-store',keepalive:true,headers:{'Content-Type':'application/json',Accept:'application/json','X-CSRF-TOKEN':state.csrf},body:JSON.stringify(body)});
@@ -51,7 +61,7 @@
         return r.json();
     }
     function gtag(){window.dataLayer.push(arguments);}
-    function active(){return ready && state?.journeyEnabled === true && state?.mayLoad === true && !state.optedOut && !privacySignal();}
+    function active(){return !leaving && ready && state?.journeyEnabled === true && state?.mayLoad === true && !state.optedOut && !privacySignal();}
     function metadata(){return state.sitewide ? {page_location:location.origin+'/',page_title:'Storefront',page_referrer:''} : {};}
     function emit(name,payload={}) {
         if (!active()) return false;
@@ -108,16 +118,19 @@
         let success=false;
         try {
             const sent=purchaseAck;
-            const result=await post(purchasePath,{...(sent||{}),...contextBody()});
+            const result=await post(purchasePath,{...(sent||{}),...deliveryBody()});
             purchasePollStatus='ok';purchaseHttpStatus=null;purchaseReason=result.purchaseReason||'unknown';
+            readDelivery(result);
             if(result.allowed!==true){purchaseBlocked=true;return;}
             if(sent===purchaseAck)purchaseAck=null;
             if(!active())return;
-            purchaseEvent(result.purchase);success=true;
+            // Do not emit from a document that is navigating away or from an expired reservation.
+            if(document.visibilityState==='visible' && currentLease(result)) purchaseEvent(result.purchase);
+            success=true;
         }catch(error){purchasePollStatus='request-failed';purchaseHttpStatus=error?.httpStatus??null;}
         finally {
             purchasePolling=false;
-            if(purchaseAck || purchaseReason!=='already-dispatched')schedulePurchase(success?(purchaseAck?250:2000):8000);
+            if(purchaseAck || purchaseReason!=='already-dispatched')schedulePurchase(success?(purchaseAck?0:(purchaseRetryAfter??2000)):8000);
         }
     }
     function schedule(delay=pollInterval()) {clearTimeout(timer);if(active())timer=setTimeout(poll,delay);}
@@ -186,6 +199,7 @@
         tag.src='https://www.googletagmanager.com/'+(direct?'gtag/js?id=':'gtm.js?id=')+encodeURIComponent(id);
         loaded=true;status='loading';
         tag.onload=()=>{
+            if(leaving)return;
             if(privacySignal() || state.optedOut){status='browser-or-saved-opt-out';return;}
             status='loaded';ready=true;
             if(direct)gtag('event','page_view',{...metadata(),send_to:id});
@@ -194,7 +208,8 @@
                 // Dispatch a server-confirmed snapshot immediately; independent endpoint then acknowledges/retries.
                 if(successSnapshot && page==='success'){
                     purchaseReason=initialPurchaseReason;
-                    purchaseEvent(successSnapshot.purchase);
+                    readDelivery(successSnapshot);
+                    if(currentLease(successSnapshot)) purchaseEvent(successSnapshot.purchase);
                     successSnapshot=null;
                 }
                 if(shouldCheckPurchase())checkPurchase();
@@ -229,12 +244,14 @@
         section.append(message);(document.querySelector('footer')||document.body).append(section);
     }
     async function init(){try{readSuccessContext();await getState();controls();start();}catch(_){status='state-unavailable';}}
-    window.AnalyticsProGoogleTag=Object.freeze({status:()=>({status,configured:state?.configured===true,enabled:state?.enabled===true,eligible:state?.eligible===true,consent:state?.consent??null,sitewide:state?.sitewide===true,worldwide:state?.worldwide===true,mode:state?.mode??null,reason:state?.reason??null,mayLoad:state?.mayLoad===true,regionUS:state?.regionUS===true,optedOut:state?.optedOut===true,storageMode:state?.sitewide?'denied-defaults':'legacy-opt-in',commerceDelivery:state?.commerceDelivery===true,directGoogle:state?.directGoogle===true,journeyEnabled:state?.journeyEnabled===true,queuedEvents:delivered,loaded:ready,pollStatus,lastHttpStatus,purchaseReason,successContextPresent:!!successContext,purchaseContextAvailable:state?.purchaseContextAvailable===true,page,initialPurchaseReason,purchasePollStatus,purchaseHttpStatus,purchaseDispatchCount,version:'1.7.6',adsReason:state?.adsReason??null,adsScope:state?.adsScope??null,adsSwitchEnabled:state?.adsSwitchEnabled??null,adsIdValid:state?.adsIdValid??null,adsLabelValid:state?.adsLabelValid??null,adsConfigQueued,adsDispatchCount,ga4PurchaseDispatchCount})});
+    window.AnalyticsProGoogleTag=Object.freeze({status:()=>({status,configured:state?.configured===true,enabled:state?.enabled===true,eligible:state?.eligible===true,consent:state?.consent??null,sitewide:state?.sitewide===true,worldwide:state?.worldwide===true,mode:state?.mode??null,reason:state?.reason??null,mayLoad:state?.mayLoad===true,regionUS:state?.regionUS===true,optedOut:state?.optedOut===true,storageMode:state?.sitewide?'denied-defaults':'legacy-opt-in',commerceDelivery:state?.commerceDelivery===true,directGoogle:state?.directGoogle===true,journeyEnabled:state?.journeyEnabled===true,queuedEvents:delivered,loaded:ready,pollStatus,lastHttpStatus,purchaseReason,successContextPresent:!!successContext,purchaseContextAvailable:state?.purchaseContextAvailable===true,page,initialPurchaseReason,purchasePollStatus,purchaseHttpStatus,purchaseDispatchCount,version:'1.7.7',deliveryProtection,purchaseRetryAfter,leaving,adsReason:state?.adsReason??null,adsScope:state?.adsScope??null,adsSwitchEnabled:state?.adsSwitchEnabled??null,adsIdValid:state?.adsIdValid??null,adsLabelValid:state?.adsLabelValid??null,adsConfigQueued,adsDispatchCount,ga4PurchaseDispatchCount})});
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
     document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible' && active()){schedule(0);if(shouldCheckPurchase() && purchaseReason!=='already-dispatched')schedulePurchase(0);}});
     window.addEventListener('pagehide',()=>{
-        if(active() && ack.length)post(journeyPath,{ack:[...ack],behavior_only:true}).catch(()=>{});
-        if(active() && purchaseAck && purchasePath)post(purchasePath,{...purchaseAck,...contextBody()}).catch(()=>{});
+        const wasActive=active();
+        leaving=true;clearTimeout(timer);clearTimeout(purchaseTimer);
+        if(wasActive && ack.length)post(journeyPath,{ack:[...ack],behavior_only:true}).catch(()=>{});
+        if(wasActive && purchaseAck && purchasePath)post(purchasePath,{...purchaseAck,...deliveryBody(),ack_only:true}).catch(()=>{});
     });
-    window.addEventListener('pageshow',e=>{if(e.persisted && loaded)location.reload();});
+    window.addEventListener('pageshow',e=>{if(e.persisted){if(loaded)location.reload();else {leaving=false;if(state)start();}}});
 })();

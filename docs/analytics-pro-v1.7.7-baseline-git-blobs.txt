@@ -1,0 +1,5 @@
+Baseline commit: c0ffcb081ec75a7a9f9f8f764c189ef79e282e58
+9e2a1de073766f7e68407f49b23770e439dddb7d  app/AnalyticsPro/Services/GooglePurchase.php
+f64ab91030934aa2a9e7063874d124a20784a00f  app/AnalyticsPro/Http/GoogleTagController.php
+c0a6b5054c6a130ef85b3172db47ce8b3e9e927b  public/analytics-pro/google-tag.js
+ffb9daf1a2a09a2339dd88686035e4e16248e71d  resources/views/analytics-pro/bootstrap.blade.php
