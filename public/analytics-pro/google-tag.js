@@ -1,9 +1,9 @@
-/* Analytics Pro 1.7.7 — optional Google delivery of privacy-minimized storefront events. */
+/* Analytics Pro 1.7.8 — optional Google delivery of privacy-minimized storefront events. */
 (function () {
     'use strict';
     const bootstrap = document.currentScript;
     if (!bootstrap || window.AnalyticsProGoogleTag) return;
-    const {apGooglePage:page, apGoogleState:statePath, apGoogleConsent:consentPath, apGoogleJourney:journeyPath, apGooglePurchase:purchasePath} = bootstrap.dataset;
+    const {apGooglePage:page, apGooglePageKind:pageKind, apGoogleState:statePath, apGoogleConsent:consentPath, apGoogleJourney:journeyPath, apGooglePurchase:purchasePath} = bootstrap.dataset;
     let state = null, loaded = false, ready = false, busy = false, polling = false, timer, status = 'idle', delivered = 0;
     const seen = new Set();
     let leaving=false, deliveryOwner=null, deliveryProtection=null, purchaseRetryAfter=null, serverClockOffset=0;
@@ -62,7 +62,58 @@
     }
     function gtag(){window.dataLayer.push(arguments);}
     function active(){return !leaving && ready && state?.journeyEnabled === true && state?.mayLoad === true && !state.optedOut && !privacySignal();}
-    function metadata(){return state.sitewide ? {page_location:location.origin+'/',page_title:'Storefront',page_referrer:''} : {};}
+    // Page groups are intentionally not product slugs or personal URLs. Campaign values are tightly bounded.
+    const PAGE_GROUPS = Object.freeze({home:['/','Home'],contact:['/contact-us','Contact'],checkout:['/checkout/onepage','Checkout'],success:['/checkout/onepage/success','Order confirmation'],cart:['/checkout/cart','Cart'],search:['/search','Search'],product:['/_analytics/product','Product page'],category:['/_analytics/category','Category page'],catalog:['/_analytics/catalog','Catalog page'],other:['/_analytics/other','Other storefront page']});
+    const SOURCES = new Set(['google','bing','yahoo','duckduckgo','facebook','instagram','tiktok','pinterest','reddit','youtube','newsletter','email','direct','test']);
+    const MEDIUMS = new Set(['cpc','ppc','paid','paid_search','paid_social','social','organic','email','referral','display','affiliate','none','test']);
+    function storageSignals(){
+        const receipt=state?.storageControls && state?.storageConsent;
+        const allowed=receipt && !privacySignal() && !state.optedOut;
+        return {...DENIED,analytics_storage:allowed && receipt.analytics===true?'granted':'denied',ad_storage:allowed && state.adsStorageChoice===true && receipt.ads===true?'granted':'denied'};
+    }
+    function group(){
+        if(page==='home'||page==='contact'||page==='checkout'||page==='success')return page;
+        if(document.querySelector('[data-ap-view-product]'))return 'product';
+        if(document.querySelector('[data-ap-category]'))return 'category';
+        return ['cart','search','catalog'].includes(pageKind)?pageKind:'other';
+    }
+    function safeReferrer(){
+        try{
+            if(!document.referrer)return '';
+            const u=new URL(document.referrer);
+            if(!['https:','http:'].includes(u.protocol)||u.username||u.password)return '';
+            if(u.origin===location.origin){
+                const match=Object.values(PAGE_GROUPS).find(([path])=>!path.startsWith('/_analytics/')&&path===u.pathname);
+                return location.origin+(match?match[0]:'/_analytics/other');
+            }
+            // Never forward arbitrary third-party domains, paths, search terms or query strings.
+            const host=u.hostname.toLowerCase();
+            if(/^(?:www\.)?(?:google\.(?:com|al|co\.uk|de|fr|it|ca|com\.au)|bing\.com|duckduckgo\.com|search\.yahoo\.com|facebook\.com|instagram\.com|t\.co|reddit\.com|pinterest\.com|youtube\.com)$/.test(host))return u.origin+'/';
+        }catch(_){}
+        return '';
+    }
+    function metadata(){
+        if(!state.sitewide)return {};
+        const [path,title]=PAGE_GROUPS[group()];const url=new URL(path,location.origin);
+        const live=new URL(location.href);const signals=storageSignals();
+        if(signals.analytics_storage==='granted'){
+            const source=live.searchParams.get('utm_source');const medium=live.searchParams.get('utm_medium');
+            if(SOURCES.has(source))url.searchParams.set('utm_source',source);
+            if(MEDIUMS.has(medium))url.searchParams.set('utm_medium',medium);
+            for(const key of ['utm_id','utm_campaign']){const value=live.searchParams.get(key);if(/^\d{1,20}$/.test(value||''))url.searchParams.set(key,value);}
+        }
+        // Standard click attribution only following a separate explicit advertising storage choice.
+        if(signals.ad_storage==='granted'){
+            for(const key of ['gclid','gbraid','wbraid']){const value=live.searchParams.get(key);if(/^[A-Za-z0-9_-]{10,200}$/.test(value||''))url.searchParams.set(key,value);}
+        }
+        return {page_location:url.href,page_title:title,page_referrer:signals.analytics_storage==='granted'?safeReferrer():''};
+    }
+    function applyStorage(update){
+        const signals=storageSignals();
+        gtag('set','restricted_data_processing',!(state.relaxRdpOnConsent===true && signals.ad_storage==='granted'));
+        if(state.sitewide)gtag('set',metadata());
+        if(update)gtag('consent','update',signals);
+    }
     function emit(name,payload={}) {
         if (!active()) return false;
         if (state.directGoogle) gtag('event',name,{...payload,...metadata(),send_to:state.measurementId});
@@ -181,11 +232,11 @@
         window.dataLayer=window.dataLayer || [];
         gtag('consent','default',DENIED);
         if(!state.sitewide)gtag('consent','update',GRANTED);
-        gtag('set','restricted_data_processing',true);
+        if(state.sitewide)applyStorage(!!(state.storageControls && state.storageConsent));
+        else gtag('set','restricted_data_processing',true);
         gtag('set','allow_ad_personalization_signals',false);
         gtag('set','allow_google_signals',false);
         gtag('set','ads_data_redaction',true);
-        if(state.sitewide)gtag('set',metadata());
         if(direct){
             gtag('set','send_page_view',false);
             gtag('js',new Date());
@@ -219,7 +270,44 @@
         tag.onerror=()=>{status='load-failed';ready=false;};
         document.head.appendChild(tag);
     }
+    function storageControls(){
+        if(!state?.sitewide || !state.storageControls || !state.mayLoad || state.optedOut || privacySignal() || document.getElementById('ap-google-storage'))return;
+        const section=document.createElement('section');section.id='ap-google-storage';section.setAttribute('aria-label','Optional measurement cookies');
+        section.style.cssText='max-width:960px;margin:12px auto;padding:12px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;font:14px/1.5 system-ui,sans-serif';
+        const text=document.createElement('span');text.textContent='Optional measurement cookies: Google Analytics and, if offered, Google Ads measurement. No personalized ads. Keep cookies denied or change your choices at any time.';section.append(text);
+        const makeChoice=(title,checked)=>{const label=document.createElement('label');const input=document.createElement('input');input.type='checkbox';input.checked=checked;label.append(input,document.createTextNode(' '+title));section.append(label);return input;};
+        const analytics=makeChoice('Allow analytics cookies',storageSignals().analytics_storage==='granted');
+        const ads=state.adsStorageChoice===true?makeChoice('Allow advertising measurement cookies',storageSignals().ad_storage==='granted'):null;
+        const message=document.createElement('span');message.setAttribute('role','status');message.textContent=state.storageConsent?'Preference saved':'Optional storage is denied by default';
+        const save=document.createElement('button');save.type='button';save.textContent='Save choices';
+        const deny=document.createElement('button');deny.type='button';deny.textContent='Keep cookies denied';
+        for(const button of [save,deny]){button.style.cssText='border:1px solid currentColor;border-radius:5px;padding:6px 12px;background:transparent;cursor:pointer';section.append(button);}
+        async function choose(allowAnalytics,allowAds){
+            if(busy||leaving||privacySignal())return;
+            busy=true;save.disabled=deny.disabled=true;
+            // Apply any withdrawal immediately. Never grant storage until the server confirms the explicit choice.
+            const prior=storageSignals();
+            if((!allowAnalytics&&prior.analytics_storage==='granted')||(!allowAds&&prior.ad_storage==='granted')){
+                state.storageConsent={analytics:allowAnalytics&&prior.analytics_storage==='granted',ads:allowAds&&prior.ad_storage==='granted'};
+                if(loaded)applyStorage(true);
+            }
+            try{
+                const result=await post(consentPath,{storage_preferences:true,analytics:allowAnalytics,ads:allowAds});
+                if(leaving)return;
+                if(typeof result?.storageConsent?.analytics!=='boolean'||typeof result?.storageConsent?.ads!=='boolean')throw new Error('Invalid preference');
+                state.storageConsent=result.storageConsent;
+                if(loaded)applyStorage(true);else start();
+                analytics.checked=storageSignals().analytics_storage==='granted';if(ads)ads.checked=storageSignals().ad_storage==='granted';
+                message.textContent='Preference saved';
+            }catch(_){message.textContent='Preference could not be saved. Please retry before leaving this page.';}
+            finally{busy=false;save.disabled=deny.disabled=false;}
+        }
+        save.addEventListener('click',()=>choose(analytics.checked,ads?.checked===true));
+        deny.addEventListener('click',()=>{analytics.checked=false;if(ads)ads.checked=false;return choose(false,false);});
+        section.append(message);(document.querySelector('footer')||document.body).append(section);
+    }
     function controls() {
+        if(state?.sitewide){try{storageControls();}catch(_){/* Optional UI must not interrupt measurement. */}return;}
         if(state?.sitewide || !state?.eligible || !approvedContext(state.pages) || document.getElementById('ap-google-privacy')) return;
         const section=document.createElement('section');section.id='ap-google-privacy';
         section.style.cssText='max-width:960px;margin:12px auto;padding:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;font:14px/1.5 system-ui,sans-serif';
@@ -244,7 +332,7 @@
         section.append(message);(document.querySelector('footer')||document.body).append(section);
     }
     async function init(){try{readSuccessContext();await getState();controls();start();}catch(_){status='state-unavailable';}}
-    window.AnalyticsProGoogleTag=Object.freeze({status:()=>({status,configured:state?.configured===true,enabled:state?.enabled===true,eligible:state?.eligible===true,consent:state?.consent??null,sitewide:state?.sitewide===true,worldwide:state?.worldwide===true,mode:state?.mode??null,reason:state?.reason??null,mayLoad:state?.mayLoad===true,regionUS:state?.regionUS===true,optedOut:state?.optedOut===true,storageMode:state?.sitewide?'denied-defaults':'legacy-opt-in',commerceDelivery:state?.commerceDelivery===true,directGoogle:state?.directGoogle===true,journeyEnabled:state?.journeyEnabled===true,queuedEvents:delivered,loaded:ready,pollStatus,lastHttpStatus,purchaseReason,successContextPresent:!!successContext,purchaseContextAvailable:state?.purchaseContextAvailable===true,page,initialPurchaseReason,purchasePollStatus,purchaseHttpStatus,purchaseDispatchCount,version:'1.7.7',deliveryProtection,purchaseRetryAfter,leaving,adsReason:state?.adsReason??null,adsScope:state?.adsScope??null,adsSwitchEnabled:state?.adsSwitchEnabled??null,adsIdValid:state?.adsIdValid??null,adsLabelValid:state?.adsLabelValid??null,adsConfigQueued,adsDispatchCount,ga4PurchaseDispatchCount})});
+    window.AnalyticsProGoogleTag=Object.freeze({status:()=>({status,configured:state?.configured===true,enabled:state?.enabled===true,eligible:state?.eligible===true,consent:state?.consent??null,sitewide:state?.sitewide===true,worldwide:state?.worldwide===true,mode:state?.mode??null,reason:state?.reason??null,mayLoad:state?.mayLoad===true,regionUS:state?.regionUS===true,optedOut:state?.optedOut===true,storageMode:state?.sitewide?(state.storageControls?'explicit-choice':'denied-defaults'):'legacy-opt-in',storageConsent:state?.sitewide?storageSignals():null,pageGroup:state?.sitewide?group():null,commerceDelivery:state?.commerceDelivery===true,directGoogle:state?.directGoogle===true,journeyEnabled:state?.journeyEnabled===true,queuedEvents:delivered,loaded:ready,pollStatus,lastHttpStatus,purchaseReason,successContextPresent:!!successContext,purchaseContextAvailable:state?.purchaseContextAvailable===true,page,initialPurchaseReason,purchasePollStatus,purchaseHttpStatus,purchaseDispatchCount,version:'1.7.8',deliveryProtection,purchaseRetryAfter,leaving,adsReason:state?.adsReason??null,adsScope:state?.adsScope??null,adsSwitchEnabled:state?.adsSwitchEnabled??null,adsIdValid:state?.adsIdValid??null,adsLabelValid:state?.adsLabelValid??null,adsConfigQueued,adsDispatchCount,ga4PurchaseDispatchCount})});
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
     document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible' && active()){schedule(0);if(shouldCheckPurchase() && purchaseReason!=='already-dispatched')schedulePurchase(0);}});
     window.addEventListener('pagehide',()=>{

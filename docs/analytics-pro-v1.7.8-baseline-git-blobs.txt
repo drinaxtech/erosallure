@@ -1,0 +1,9 @@
+Baseline commit: d94265889097c7f94218e854ab21186f4a38c3e2
+6fc29333535670c157ee06106e8b206c092af9ed  app/AnalyticsPro/Config/system.php
+5369badfc900c4e79380d1b20c7f3ce3397038e0  app/AnalyticsPro/Http/AdminController.php
+721542633eda3f29cf08655dff99d4455143fead  app/AnalyticsPro/Http/GoogleTagController.php
+80523587269a6f432028b7214a6c10cce9bae897  app/AnalyticsPro/Services/GoogleTagPolicy.php
+d141089568cb2b433fe8d9d9163b195ff1c037c6  public/analytics-pro/google-tag.js
+6bb7028fd94d98441e3ac811ee3096be0f3467d6  resources/views/analytics-pro/bootstrap.blade.php
+1e6577b72d51fd813fed7af2e4bc6bd32aa8d126  resources/views/analytics-pro/dashboard.blade.php
+ac100be8a0a79eba54addb71cb5d3bd5e65d769e  app/AnalyticsPro/Services/GooglePurchase.php

@@ -46,6 +46,9 @@ final class GoogleTagPolicy
             'adsSwitchEnabled'=>$adsSwitchEnabled,'adsIdValid'=>$adsIdValid,'adsLabelValid'=>$adsLabelValid,
             'adsId'=>$adsEnabled ? $ads : null,'adsLabel'=>$adsEnabled ? $label : null,
             'journeyEnabled'=>self::flag($read('journey_enabled')),
+            'storageControls'=>self::flag($read('storage_consent_controls')),
+            'adsStorageChoice'=>self::flag($read('ads_storage_choice')),
+            'relaxRdpOnConsent'=>self::flag($read('relax_rdp_on_consent')),
             'usSitewide'=>$us,'worldwideSitewide'=>$worldwide];
     }
 
@@ -77,6 +80,49 @@ final class GoogleTagPolicy
         return $request->headers->get('Sec-GPC') === '1'
             || $request->headers->get('DNT') === '1'
             || (is_array($receipt) && ($receipt['granted'] ?? null) === false && ($receipt['expires'] ?? 0) > time());
+    }
+
+    /** Separate explicit storage preference; legacy opt-out and journey eligibility are unchanged. */
+    public function storageCookieName(): string
+    {
+        return 'ap_google_storage_'.substr(hash('sha256', $this->settings->channel()), 0, 16);
+    }
+
+    public function storageControlsAllowed($request, array $config): bool
+    {
+        return $config['storageControls'] && $config['enabled'] && $config['directGoogle']
+            && ($config['worldwideSitewide'] || ($config['usSitewide'] && $this->usRegion($request)))
+            && !$this->optOut($request);
+    }
+
+    private function storageScope(array $config): string
+    {
+        // A changed account, label, permission or storefront channel requires a fresh choice.
+        return hash('sha256', json_encode([$this->settings->channel(), $config['measurementId'],
+            $config['adsId'], $config['adsLabel'], $config['adsStorageChoice'], $config['relaxRdpOnConsent'],
+            $config['worldwideSitewide'], $config['usSitewide']], JSON_THROW_ON_ERROR));
+    }
+
+    public function storageDecision($request, array $config): ?array
+    {
+        if (!$this->storageControlsAllowed($request, $config)) return null;
+        try {
+            $raw = $request->cookie($this->storageCookieName());
+            if (!is_string($raw) || strlen($raw) > 4096) return null;
+            $receipt = json_decode(\Illuminate\Support\Facades\Crypt::decryptString($raw), true, 8, JSON_THROW_ON_ERROR);
+            if (!is_array($receipt) || ($receipt['scope'] ?? null) !== $this->storageScope($config)
+                || ($receipt['expires'] ?? 0) <= time() || !is_bool($receipt['analytics'] ?? null)
+                || !is_bool($receipt['ads'] ?? null)) return null;
+            return ['analytics'=>$receipt['analytics'], 'ads'=>$config['adsStorageChoice'] && $config['adsEnabled'] && $receipt['ads']];
+        } catch (\Throwable) { return null; }
+    }
+
+    public function storageReceipt(array $config, bool $analytics, bool $ads): string
+    {
+        return \Illuminate\Support\Facades\Crypt::encryptString(json_encode([
+            'scope'=>$this->storageScope($config), 'expires'=>time()+90*86400,
+            'analytics'=>$analytics, 'ads'=>$config['adsStorageChoice'] && $config['adsEnabled'] && $ads,
+        ], JSON_THROW_ON_ERROR));
     }
 
     public function receiptKey(): string

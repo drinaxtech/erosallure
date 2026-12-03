@@ -27,6 +27,10 @@ final class GoogleTagController
         return response()->json([
             'configured'=>$config['configured'], 'enabled'=>$config['enabled'], 'eligible'=>$eligible,
             'pages'=>(object)$config['pages'], 'consent'=>$decision,
+            'storageControls'=>$mayLoad && $policy->storageControlsAllowed($request, $config),
+            'adsStorageChoice'=>$ads && $config['adsStorageChoice'],
+            'relaxRdpOnConsent'=>$config['relaxRdpOnConsent'],
+            'storageConsent'=>$mayLoad ? $policy->storageDecision($request, $config) : null,
             'container'=>$mayLoad ? $config['container'] : null,
             'directGoogle'=>$mayLoad && $config['directGoogle'], 'measurementId'=>$mayLoad ? $config['measurementId'] : null,
             'adsId'=>$ads ? $config['adsId'] : null,'adsLabel'=>$ads ? $config['adsLabel'] : null,
@@ -81,6 +85,18 @@ final class GoogleTagController
 
     public function consent(Request $request, GoogleTagPolicy $policy)
     {
+        if ($request->boolean('storage_preferences')) {
+            $request->validate(['storage_preferences'=>'required|boolean','analytics'=>'required|boolean','ads'=>'required|boolean']);
+            $config = $policy->configuration();
+            abort_unless($policy->storageControlsAllowed($request, $config), 403);
+            $analytics = $request->boolean('analytics');
+            $ads = $request->boolean('ads') && $config['adsStorageChoice'] && $policy->adsReason($request, $config) === 'ready';
+            $receipt = $policy->storageReceipt($config, $analytics, $ads);
+            // Explicit preference only; no new visitor identifier, no session-write race with checkout polling.
+            return response()->json(['storageConsent'=>['analytics'=>$analytics,'ads'=>$ads]])
+                ->cookie($policy->storageCookieName(), $receipt, 90*1440, '/', null, true, true, false, 'lax')
+                ->header('Cache-Control','private, no-store');
+        }
         $data = $request->validate(['analytics'=>'required|boolean','page'=>'required|in:home,contact,other,success']);
         $config = $policy->configuration();
         $granted = $request->boolean('analytics');

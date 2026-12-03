@@ -59,6 +59,26 @@ final class AdminController
             ->selectRaw('SUM(views) AS views,SUM(additions) AS additions,SUM(purchased) AS purchased')
             ->groupBy('product_id')->orderByDesc('views')->limit(100)->get();
         $names=DB::table('products')->whereIn('id',$products->pluck('product_id'))->pluck('sku','id');
+        // Category totals use the complete filtered product aggregate, not the top-100 table.
+        // Inherit parent categories for variants and use UNION DISTINCT to avoid double membership.
+        $categories=null;
+        $categoryNames=collect();
+        try {
+            $memberships=DB::table('product_categories')->select('product_id','category_id')
+                ->union(DB::table('products as variant')->join('product_categories as pc','pc.product_id','=','variant.parent_id')
+                    ->select('variant.id as product_id','pc.category_id'));
+            $categories=DB::query()->fromSub(clone $combined,'category_products')
+                ->joinSub($memberships,'membership','membership.product_id','=','category_products.product_id')
+                ->select('membership.category_id')
+                ->selectRaw('SUM(views) AS views,SUM(additions) AS additions,SUM(purchased) AS purchased')
+                ->groupBy('membership.category_id')->orderByDesc('purchased')->orderByDesc('views')->get();
+            $categoryNames=DB::table('category_translations')->whereIn('category_id',$categories->pluck('category_id'))
+                ->where('locale',app()->getLocale())->orderBy('id')->pluck('name','category_id');
+        } catch (\Throwable $e) {
+            // An optional reporting query must never prevent the existing dashboard from opening.
+            $categories=null;
+            try { logger()->warning('AnalyticsPro category report unavailable',['exception'=>get_class($e)]); } catch (\Throwable) {}
+        }
         $platforms=require __DIR__.'/../Config/platforms.php';
         $stored=Credential::query()->where('channel_code',$channel)->pluck('provider')->all();
         $mapping=app(\App\AnalyticsPro\Integrations\MappingPreview::class)->all();
@@ -68,7 +88,7 @@ final class AdminController
         $channelId=Channel::query()->where('code',$channel)->value('id');
         $orders=DB::table('orders')->where('channel_id',$channelId)->where('created_at','>=',$since)
             ->whereNotIn('status',['canceled','fraud'])->selectRaw('order_currency_code AS currency,COUNT(*) AS orders,SUM(grand_total) AS total')->groupBy('order_currency_code')->get();
-        return view('analytics-pro::dashboard',compact('channels','channel','days','counts','revenue','daily','platforms','stored','active','behavior','orders','products','names','mapping','pageViews','pageViewEnabled','automaticBehavior')); 
+        return view('analytics-pro::dashboard',compact('channels','channel','days','counts','revenue','daily','platforms','stored','active','behavior','orders','products','names','mapping','pageViews','pageViewEnabled','automaticBehavior','categories','categoryNames')); 
     }
     private function column(string $alias,string $column): string
     {
