@@ -1,0 +1,85 @@
+Baseline GitHub commit ce8a0e010bf62d76397b3e9e4581841c8d413eec
+473ae839c2ac04cf4b6b04b72a4ac47c72730c42  public/analytics-pro/google-tag.js
+473ae839c2ac04cf4b6b04b72a4ac47c72730c42  public/analytics-pro/google-tag-v1.8.0.js
+685c27fc442cc602a5b9f4e6c6212699576649a7  resources/views/analytics-pro/bootstrap.blade.php
+765d679ff7f79b5017987d1ac6f6ab856136437e  app/AnalyticsPro/Http/GoogleTagController.php
+1bd1fadcf9b1a4752430c6b8cfe276fd07ce1881  app/AnalyticsPro/Services/GoogleTagPolicy.php
+b4901211eca64fd35a35e7d38a1e3cb0547d41ba  docs/analytics-pro-v1.8.0-browser-smoke.cjs
+
+All source blob hashes verified. Stable/versioned JS byte-identical.
+
+$ node --check public/analytics-pro/google-tag.js
+Exit code: 0
+
+$ node --check public/analytics-pro/google-tag-v1.8.1.js
+Exit code: 0
+
+$ php -l app/AnalyticsPro/Services/GoogleTagPolicy.php
+No syntax errors detected in app/AnalyticsPro/Services/GoogleTagPolicy.php
+Exit code: 0
+
+$ php -l app/AnalyticsPro/Http/GoogleTagController.php
+No syntax errors detected in app/AnalyticsPro/Http/GoogleTagController.php
+Exit code: 0
+
+$ node docs/analytics-pro-v1.8.1-browser-smoke.cjs
+PASS actual controller snapshot emits once, correct GA4/Ads values, independent ack during failed journey cache
+PASS dedicated endpoint recovers missing marker and deduplicates
+PASS snapshot survives independent purchase endpoint failure; retry scheduled
+PASS unpaid order not counted
+PASS server denial prevents Ads independently of GA4
+PASS worldwide direct Ads: measurement default, regional denial, no new consent UI
+PASS home, catalog, checkout and success initialize consistent defaults before config; no fake stored receipt
+PASS valid saved rejection remains denied when controls are hidden
+PASS saved opt-in remains scoped to its actual storage permissions
+PASS explicit choice mode does not auto grant
+PASS GTM defaults unchanged
+PASS server opt-out blocks Google loader
+PASS opt-out blocks all external dispatch
+PASS master journey disabled
+PASS GTM mode
+PASS authorized delayed payment on later page
+PASS unrelated page has no purchase polling
+PASS confirmed order discovered during checkout with dynamic Admin destinations
+PASS checkout without confirmed order does not create purchase
+PASS exact checkout-to-success regression: one GA4 and one Ads command total, no browser storage
+PASS stalled checkout recovers after server delay and unload sends receipt-only ack
+PASS in-flight purchase response after navigation cannot dispatch
+PASS competing tab waits then recovers from an expired lease
+PASS expired success snapshot is revalidated, not dispatched
+PASS acknowledged GA4 does not suppress pending Ads
+PASS server clock calibration tolerates browser clock skew
+PASS denied mode reports distinct page group, coarse source/medium and approved origin, without raw URL or click ID
+PASS category page group without category identity
+PASS search path strips terms
+PASS saved explicit consent before loader; restricted campaign fields; no personalization or enhanced matching
+PASS analytics-only choice cannot enable Ads storage or disable RDP
+PASS explicit UI choice updates without repeating page view or purchases
+PASS withdrawal updates all signals and preserves dispatch deduplication
+PASS failed consent save cannot grant storage
+PASS two real prices, one purchase and conversion, private identifiers excluded, version handshake
+PASS invalid line totals do not manufacture average prices
+PASS recovered cart event uses original safe group, not checkout group
+PASS 12 list entries, not one fake quantity of 12
+PASS bounded shipping and payment metadata
+PASS successful cart action can request prompt polling
+PASS mismatched server version visible without blocking existing events
+PASS history route metadata and queued events updated without a second manual page view
+PASS replaceState and back navigation update previous safe URL
+PASS no synthetic paths; protected URLs use real origin and separate content group
+PASS verified cart Axios success flushes existing server event, no synthetic addition
+PASS Buy Now attempts dispatch and acknowledgement before redirect
+PASS unsuccessful cart responses do not dispatch or change response
+PASS cart hook obeys browser opt-out
+PASS stalled analytics request cannot delay Buy Now beyond bounded 350ms timer
+Exit code: 0
+
+No real browser or Google service, Laravel runtime, live CDN, database or payment gateway was tested.
+PASS disabled optional UI stays disabled
+PASS valid saved denial still read with hidden controls
+PASS valid saved grant still read with hidden controls
+PASS absent receipt remains null
+PASS invalid receipt rejected
+PASS changed account invalidates prior receipt
+PASS disabled integration cannot restore consent
+PASS GPC prevents receipt restoration

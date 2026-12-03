@@ -1,4 +1,4 @@
-/* Analytics Pro 1.8.0 — optional Google delivery of privacy-minimized storefront events. */
+/* Analytics Pro 1.8.1 — optional Google delivery of privacy-minimized storefront events. */
 (function () {
     'use strict';
     const bootstrap = document.currentScript;
@@ -35,6 +35,19 @@
     let ack = [], purchaseAck = null, purchaseReason = 'not-checked', pollStatus = 'not-started',lastHttpStatus=null;
     const DENIED = {analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'};
     const GRANTED = {...DENIED,analytics_storage:'granted'};
+    const MEASUREMENT_DEFAULT = Object.freeze({
+        analytics_storage:'granted',
+        ad_storage:'granted',
+        ad_user_data:'granted',
+        ad_personalization:'denied'
+    });
+    // Google's regional default takes precedence over the unscoped default.
+    const CONSENT_REQUIRED_REGIONS = Object.freeze(['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IS','IE','IT','LV','LI','LT','LU','MT','NL','NO','PL','PT','RO','SK','SI','ES','SE','GB','CH']);
+    // Do not turn a stored rejection, an explicit-choice configuration, or a legacy GTM mode into an automatic grant.
+    function measurementDefault(){
+        return state?.sitewide===true && state.directGoogle===true && state.mayLoad===true && !state.storageControls && !state.storageConsent && !state.optedOut && !privacySignal();
+    }
+    function defaultStorageSignals(){return measurementDefault()?{...MEASUREMENT_DEFAULT}:(state?.sitewide?storageSignals():{...DENIED});}
     const EVENTS = new Set(['view_item','view_item_list','select_item','add_to_cart','remove_from_cart','view_cart','begin_checkout','add_shipping_info','add_payment_info','search','add_to_wishlist']);
     const endpoint = path => {
         if (!path) throw new Error('Missing endpoint');
@@ -68,7 +81,8 @@
     const SOURCES = new Set(['google','bing','yahoo','duckduckgo','facebook','instagram','tiktok','pinterest','reddit','youtube','newsletter','email','direct','test']);
     const MEDIUMS = new Set(['cpc','ppc','paid','paid_search','paid_social','social','organic','email','referral','display','affiliate','none','test']);
     function storageSignals(){
-        const receipt=state?.storageControls && state?.storageConsent;
+        // A server-validated saved choice remains valid when its optional UI is hidden.
+        const receipt=state?.storageConsent;
         const allowed=receipt && !privacySignal() && !state.optedOut;
         return {...DENIED,analytics_storage:allowed && receipt.analytics===true?'granted':'denied',ad_storage:allowed && state.adsStorageChoice===true && receipt.ads===true?'granted':'denied'};
     }
@@ -336,7 +350,8 @@
         if(!(direct?/^G-[A-Z0-9]{1,32}$/:/^GTM-[A-Z0-9]{1,32}$/).test(id || '')){status='invalid-container';return;}
         if(window.google_tag_manager || document.querySelector('script[src*="googletagmanager.com/"]') || (window.dataLayer!==undefined && (!Array.isArray(window.dataLayer) || window.dataLayer.length))){status='conflicting-tag';return;}
         window.dataLayer=window.dataLayer || [];
-        gtag('consent','default',state.sitewide?storageSignals():DENIED);
+        gtag('consent','default',defaultStorageSignals());
+        if(measurementDefault())gtag('consent','default',{...DENIED,region:[...CONSENT_REQUIRED_REGIONS]});
         if(!state.sitewide)gtag('consent','update',GRANTED);
         if(state.sitewide)applyStorage(false);
         else gtag('set','restricted_data_processing',true);
@@ -438,7 +453,7 @@
         section.append(message);(document.querySelector('footer')||document.body).append(section);
     }
     async function init(){try{readSuccessContext();await getState();if(state?.sitewide && state.mayLoad && !state.optedOut && !privacySignal()){installRouteTracking();installCartHook();}controls();start();}catch(_){status='state-unavailable';}}
-    window.AnalyticsProGoogleTag=Object.freeze({flushJourney,status:()=>({status,configured:state?.configured===true,enabled:state?.enabled===true,eligible:state?.eligible===true,consent:state?.consent??null,sitewide:state?.sitewide===true,worldwide:state?.worldwide===true,mode:state?.mode??null,reason:state?.reason??null,mayLoad:state?.mayLoad===true,regionUS:state?.regionUS===true,optedOut:state?.optedOut===true,storageMode:state?.sitewide?(state.storageControls?'explicit-choice':'denied-defaults'):'legacy-opt-in',storageConsent:state?.sitewide?storageSignals():null,pageGroup:state?.sitewide?group():null,commerceDelivery:state?.commerceDelivery===true,directGoogle:state?.directGoogle===true,journeyEnabled:state?.journeyEnabled===true,queuedEvents:delivered,loaded:ready,pollStatus,lastHttpStatus,purchaseReason,successContextPresent:!!successContext,purchaseContextAvailable:state?.purchaseContextAvailable===true,page,initialPurchaseReason,purchasePollStatus,purchaseHttpStatus,purchaseDispatchCount,version:'1.8.0',serverVersion:state?.adapterVersion??null,bootstrapVersion:bootstrap.dataset.apGoogleVersion??null,versionMatch:state?.adapterVersion==='1.8.0' && bootstrap.dataset.apGoogleVersion==='1.8.0',deliveryProtection,purchaseRetryAfter,leaving,cartHookInstalled,cartSuccessCount,adsReason:state?.adsReason??null,adsScope:state?.adsScope??null,adsSwitchEnabled:state?.adsSwitchEnabled??null,adsIdValid:state?.adsIdValid??null,adsLabelValid:state?.adsLabelValid??null,adsConfigQueued,adsDispatchCount,ga4PurchaseDispatchCount})});
+    window.AnalyticsProGoogleTag=Object.freeze({flushJourney,status:()=>({status,configured:state?.configured===true,enabled:state?.enabled===true,eligible:state?.eligible===true,consent:state?.consent??null,sitewide:state?.sitewide===true,worldwide:state?.worldwide===true,mode:state?.mode??null,reason:state?.reason??null,mayLoad:state?.mayLoad===true,regionUS:state?.regionUS===true,optedOut:state?.optedOut===true,storageMode:state?.sitewide?(state.storageControls?'explicit-choice':(measurementDefault()?'measurement-default-with-regional-denial':(state.storageConsent?'saved-choice':'denied-defaults'))):'legacy-opt-in',storageConsent:state?.sitewide?storageSignals():null,googleConsentDefault:state?defaultStorageSignals():null,googleConsentDeniedRegions:measurementDefault()?[...CONSENT_REQUIRED_REGIONS]:[],pageGroup:state?.sitewide?group():null,commerceDelivery:state?.commerceDelivery===true,directGoogle:state?.directGoogle===true,journeyEnabled:state?.journeyEnabled===true,queuedEvents:delivered,loaded:ready,pollStatus,lastHttpStatus,purchaseReason,successContextPresent:!!successContext,purchaseContextAvailable:state?.purchaseContextAvailable===true,page,initialPurchaseReason,purchasePollStatus,purchaseHttpStatus,purchaseDispatchCount,version:'1.8.1',serverVersion:state?.adapterVersion??null,bootstrapVersion:bootstrap.dataset.apGoogleVersion??null,versionMatch:state?.adapterVersion==='1.8.1' && bootstrap.dataset.apGoogleVersion==='1.8.1',deliveryProtection,purchaseRetryAfter,leaving,cartHookInstalled,cartSuccessCount,adsReason:state?.adsReason??null,adsScope:state?.adsScope??null,adsSwitchEnabled:state?.adsSwitchEnabled??null,adsIdValid:state?.adsIdValid??null,adsLabelValid:state?.adsLabelValid??null,adsConfigQueued,adsDispatchCount,ga4PurchaseDispatchCount})});
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
     document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible' && active()){schedule(0);if(shouldCheckPurchase() && purchaseReason!=='already-dispatched')schedulePurchase(0);}});
     window.addEventListener('pagehide',()=>{

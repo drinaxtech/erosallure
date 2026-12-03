@@ -105,7 +105,9 @@ final class GoogleTagPolicy
 
     public function storageDecision($request, array $config): ?array
     {
-        if (!$this->storageControlsAllowed($request, $config)) return null;
+        // Keep valid existing preferences when the optional controls are disabled.
+        // All eligibility and opt-out checks remain enforced.
+        if (!$this->storageControlsAllowed($request, array_replace($config, ['storageControls'=>true]))) return null;
         try {
             $raw = $request->cookie($this->storageCookieName());
             if (!is_string($raw) || strlen($raw) > 4096) return null;
