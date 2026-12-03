@@ -32,11 +32,9 @@ final class GooglePurchase
         $total = (float) $order->grand_total;
         $invoiced = (float) $order->grand_total_invoiced;
         if (!is_finite($total) || !is_finite($invoiced) || $total < 0 || $invoiced < 0) return 'invalid-order-total';
+        if ($offline && $order->payment?->method === 'cashondelivery') return 'eligible';
         if ($total <= 0) return 'zero-order-total';
-        if (!$order->invoices()->exists()) {
-            // The local COD placement option does not establish that payment was collected.
-            return $offline && $order->payment?->method === 'cashondelivery' ? 'cod-awaiting-payment' : 'no-invoice';
-        }
+        if (!$order->invoices()->exists()) return $order->payment?->method === 'cashondelivery' ? 'cod-not-enabled' : 'no-invoice';
         if (($order->invoices()->where('state','!=','paid')->exists() || $order->invoices()->whereNull('state')->exists())) return 'invoice-not-paid';
         // Bagisto stores amounts at four decimal places. Ignore binary float noise only.
         if (round($invoiced, 4) < round($total, 4)) return 'invoice-total-below-order-total';
