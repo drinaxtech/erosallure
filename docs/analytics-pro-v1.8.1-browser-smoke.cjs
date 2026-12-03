@@ -1,7 +1,9 @@
 'use strict';
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
-const source=fs.readFileSync(require('node:path').join(__dirname,'../public/analytics-pro/google-tag.js'),'utf8');
-const base={adapterVersion:'1.8.1',configured:true,enabled:true,eligible:true,mayLoad:true,sitewide:true,worldwide:true,regionUS:true,journeyEnabled:true,commerceDelivery:true,directGoogle:true,measurementId:'G-TEST',adsId:'AW-123',adsLabel:'testLabel',csrf:'test'};
+const version = process.argv[2] || '1.8.2';
+assert.ok(['1.8.1', '1.8.2'].includes(version));
+const source = fs.readFileSync(require('node:path').join(__dirname, '../public/analytics-pro/google-tag-v' + version + '.js'), 'utf8');
+const base={adapterVersion:version,configured:true,enabled:true,eligible:true,mayLoad:true,sitewide:true,worldwide:true,regionUS:true,journeyEnabled:true,commerceDelivery:true,directGoogle:true,measurementId:'G-TEST',adsId:'AW-123',adsLabel:'testLabel',csrf:'test'};
 const tx='a'.repeat(64), id='12345678-0000-4000-8000-000000000001';
 const sale={transaction_id:tx,currency:'USD',value:18.3,ads_value:18.3,shipping:0,tax:2,quantity:1,ga4:true,ads:true};
 const flush=()=>new Promise(r=>setImmediate(r));
@@ -9,7 +11,7 @@ async function run({state={},snapshot={reason:'eligible-pending',purchase:sale,c
  const tags=[],calls=[],timers=new Map(),windowEvents={},documentEvents={};let next=0, removed=false, acknowledged=false;
  const settings={...base,purchaseContextAvailable:purchaseContext,...state};
  const nodes=[];const makeElement=()=>({style:{},children:[],events:{},append(...children){this.children.push(...children);},setAttribute(){},addEventListener(name,fn){this.events[name]=fn;}});const footer=makeElement();
- const document={currentScript:{dataset:{apGoogleVersion:'1.8.1',apGooglePage:page,apGooglePageKind:pageKind,apGoogleState:'/state',apGoogleConsent:'/consent',apGoogleJourney:'/journey',apGooglePurchase:'/purchase',apGoogleCartStore:'/cart-api'}},readyState:'complete',visibilityState:'visible',referrer,body:footer,getElementById:()=>null,createTextNode:t=>t,querySelector(selector){if(selector==='footer')return footer;if(selector==='[data-ap-view-product]'&&productMarker)return {};if(selector==='[data-ap-category]'&&categoryMarker)return {};if(selector==='[data-ap-google-purchase-snapshot]'&&snapshot)return {dataset:{apGooglePurchaseSnapshot:JSON.stringify(snapshot)},remove(){removed=true;}};return null;},head:{appendChild(tag){tags.push(tag);tag.onload();}},createElement:()=>{const n=makeElement();nodes.push(n);return n;},addEventListener(name,fn){documentEvents[name]=fn;}};
+ const document={currentScript:{dataset:{apGoogleVersion:version,apGooglePage:page,apGooglePageKind:pageKind,apGoogleState:'/state',apGoogleConsent:'/consent',apGoogleJourney:'/journey',apGooglePurchase:'/purchase',apGoogleCartStore:'/cart-api'}},readyState:'complete',visibilityState:'visible',referrer,body:footer,getElementById:()=>null,createTextNode:t=>t,querySelector(selector){if(selector==='footer')return footer;if(selector==='[data-ap-view-product]'&&productMarker)return {};if(selector==='[data-ap-category]'&&categoryMarker)return {};if(selector==='[data-ap-google-purchase-snapshot]'&&snapshot)return {dataset:{apGooglePurchaseSnapshot:JSON.stringify(snapshot)},remove(){removed=true;}};return null;},head:{appendChild(tag){tags.push(tag);tag.onload();}},createElement:()=>{const n=makeElement();nodes.push(n);return n;},addEventListener(name,fn){documentEvents[name]=fn;}};
  href=href||('https://example.test'+({home:'/',contact:'/contact-us',checkout:'/checkout/onepage',success:'/checkout/onepage/success'}[page]||'/catalog'));
  const loc={origin:'https://example.test',href};
  const reqHooks=[],resHooks=[];
@@ -26,7 +28,7 @@ async function run({state={},snapshot={reason:'eligible-pending',purchase:sale,c
 }
 function events(r,n){return (r.window.dataLayer||[]).filter(x=>x[0]==='event'&&x[1]===n);}
 (async()=>{
- let r=await run({failJourney:true});assert.equal(events(r,'purchase').length,1);assert.equal(events(r,'conversion').length,1);assert.equal(events(r,'purchase')[0][2].value,18.3);assert.equal(events(r,'conversion')[0][2].value,18.3);assert.equal(events(r,'purchase')[0][2].currency,'USD');assert.equal(events(r,'purchase')[0][2].items[0].quantity,1);assert.equal(r.window.AnalyticsProGoogleTag.status().pollStatus,'request-failed');assert.equal(r.window.AnalyticsProGoogleTag.status().purchasePollStatus,'ok');assert.equal(r.ack(),true);assert.equal(r.removed,true);assert.equal(r.window.AnalyticsProGoogleTag.status().version,'1.8.1');assert.equal(r.window.AnalyticsProGoogleTag.status().adsConfigQueued,true);assert.equal(r.window.AnalyticsProGoogleTag.status().adsDispatchCount,1);assert.equal(r.window.AnalyticsProGoogleTag.status().ga4PurchaseDispatchCount,1);assert.ok(!JSON.stringify(r.window.dataLayer).includes('opaque-test-token'));console.log('PASS actual controller snapshot emits once, correct GA4/Ads values, independent ack during failed journey cache');
+ let r=await run({failJourney:true});assert.equal(events(r,'purchase').length,1);assert.equal(events(r,'conversion').length,1);assert.equal(events(r,'purchase')[0][2].value,18.3);assert.equal(events(r,'conversion')[0][2].value,18.3);assert.equal(events(r,'purchase')[0][2].currency,'USD');assert.equal(events(r,'purchase')[0][2].items[0].quantity,1);assert.equal(r.window.AnalyticsProGoogleTag.status().pollStatus,'request-failed');assert.equal(r.window.AnalyticsProGoogleTag.status().purchasePollStatus,'ok');assert.equal(r.ack(),true);assert.equal(r.removed,true);assert.equal(r.window.AnalyticsProGoogleTag.status().version,version);assert.equal(r.window.AnalyticsProGoogleTag.status().adsConfigQueued,true);assert.equal(r.window.AnalyticsProGoogleTag.status().adsDispatchCount,1);assert.equal(r.window.AnalyticsProGoogleTag.status().ga4PurchaseDispatchCount,1);assert.ok(!JSON.stringify(r.window.dataLayer).includes('opaque-test-token'));console.log('PASS actual controller snapshot emits once, correct GA4/Ads values, independent ack during failed journey cache');
  r=await run({snapshot:null,failJourney:true});assert.equal(events(r,'purchase').length,1);assert.equal(events(r,'conversion').length,1);const pending=[...r.timers.values()].find(x=>x.delay===0);assert.ok(pending);await pending.fn();await flush();assert.equal(events(r,'purchase').length,1);assert.equal(r.ack(),true);console.log('PASS dedicated endpoint recovers missing marker and deduplicates');
  r=await run({failPurchase:true});assert.equal(events(r,'purchase').length,1);assert.equal(r.window.AnalyticsProGoogleTag.status().purchasePollStatus,'request-failed');console.log('PASS snapshot survives independent purchase endpoint failure; retry scheduled');
  r=await run({snapshot:{reason:'no-invoice',purchase:null,context:'opaque-test-token'},purchase:null});assert.equal(events(r,'purchase').length,0);assert.equal(events(r,'conversion').length,0);assert.equal(r.window.AnalyticsProGoogleTag.status().initialPurchaseReason,'no-invoice');assert.equal(r.window.AnalyticsProGoogleTag.status().purchaseReason,'no-invoice');console.log('PASS unpaid order not counted');
@@ -87,6 +89,35 @@ function events(r,n){return (r.window.dataLayer||[]).filter(x=>x[0]==='event'&&x
  r=await run({state:{storageControls:true,adsStorageChoice:true,storageConsent:null}});let before=r.window.dataLayer.filter(x=>x[0]==='consent'&&x[1]==='update').length;assert.equal(before,0);let save=r.nodes.find(n=>n.textContent==='Save choices'),deny=r.nodes.find(n=>n.textContent==='Keep cookies denied'),checks=r.nodes.filter(n=>n.type==='checkbox');assert.equal(checks.length,2);assert.ok(checks.every(n=>!n.checked));checks.forEach(n=>n.checked=true);await save.events.click();await flush();assert.equal(r.window.AnalyticsProGoogleTag.status().storageConsent.analytics_storage,'granted');assert.equal(r.window.AnalyticsProGoogleTag.status().storageConsent.ad_storage,'granted');assert.equal(events(r,'page_view').length,1);assert.equal(events(r,'purchase').length,1);assert.equal(events(r,'conversion').length,1);console.log('PASS explicit UI choice updates without repeating page view or purchases');
  await deny.events.click();await flush();assert.ok(Object.values(r.window.AnalyticsProGoogleTag.status().storageConsent).every(v=>v==='denied'));assert.equal(events(r,'purchase').length,1);assert.equal(events(r,'conversion').length,1);console.log('PASS withdrawal updates all signals and preserves dispatch deduplication');
  r=await run({state:{storageControls:true,adsStorageChoice:true,storageConsent:null},onConsent:()=>({ok:false,status:403})});save=r.nodes.find(n=>n.textContent==='Save choices');r.nodes.filter(n=>n.type==='checkbox').forEach(n=>n.checked=true);await save.events.click();await flush();assert.ok(Object.values(r.window.AnalyticsProGoogleTag.status().storageConsent).every(v=>v==='denied'));console.log('PASS failed consent save cannot grant storage');
+ if (version === '1.8.2') {
+    const landing = 'https://example.test/search?sort=created_at-asc&utm_source=google&utm_medium=cpc&utm_campaign=ea_us_s01';
+    const privateParams = '&q=private&gclid=PrivateClick98765&utm_content=111-222&utm_id=12345';
+    async function landingUrl(href, state = {}) {
+        const visit = await run({page:'other', pageKind:'search', href, state, snapshot:null});
+        return new URL(events(visit, 'page_view')[0][2].page_location);
+    }
+    const tagged = await landingUrl(landing + privateParams);
+    assert.equal(tagged.search, '?sort=created_at-asc&utm_source=google&utm_medium=cpc&utm_campaign=ea_us_s01');
+    console.log('PASS public Search campaign survives the default storefront filter without individual click data');
+    const refused = await landingUrl(landing, {storageConsent:{analytics:false, ads:false}});
+    assert.equal(refused.searchParams.has('utm_campaign'), false);
+    const undecided = await landingUrl(landing, {storageControls:true});
+    assert.equal(undecided.searchParams.has('utm_campaign'), false);
+    const granted = await landingUrl(landing, {storageControls:true, storageConsent:{analytics:true, ads:false}});
+    assert.equal(granted.searchParams.get('utm_campaign'), 'ea_us_s01');
+    const arbitrary = await landingUrl(landing.replace('ea_us_s01', 'private_campaign'));
+    assert.equal(arbitrary.searchParams.has('utm_campaign'), false);
+    console.log('PASS saved choices, unknown campaign names and consent settings limit attribution');
+    for (const source of ['fb', 'ig']) {
+        const social = await landingUrl(landing.replace('google', source).replace('cpc', 'paid'));
+        assert.equal(social.searchParams.get('utm_source'), source);
+        assert.equal(social.searchParams.get('utm_medium'), 'paid');
+        assert.equal(social.searchParams.has('utm_campaign'), false);
+    }
+    const blocked = await run({page:'home', href:landing, snapshot:null, nav:{globalPrivacyControl:true}});
+    assert.equal(events(blocked, 'page_view').length, 0);
+    console.log('PASS paid social source aliases survive redaction and GPC suppresses collection');
+ }
  // v1.8.1: real per-line quantities/prices, safe fallback, equal purchase values.
  const two={...sale,value:53.69,ads_value:53.69,quantity:2,lines:[{quantity:1,price:18.3,item_id:'private'},{quantity:1,price:35.39}]};
  r=await run({snapshot:{reason:'eligible-pending',purchase:two,context:'opaque-test-token'},purchase:two});

@@ -26,7 +26,7 @@ namespace Illuminate\Support\Facades {
 }
 namespace Illuminate\Support {class Str {public static function uuid(){static $n=0;return sprintf('12345678-0000-4000-8000-%012d',++$n);}}}
 namespace App\AnalyticsPro\Services {
-    final class Settings {public function channel():string{return 'default';}public function enabled(?string $channel=null):bool{return $GLOBALS['module'];}public function get($key){return false;}}
+    final class Settings {public function channel():string{return 'default';}public function enabled(?string $channel=null):bool{return $GLOBALS['module'];}public function get($key){return $key === 'offline_purchase' && !empty($GLOBALS['localCodOnPlacement']);}}
     final class Recorder {public function safe($fn){$fn();}}
 }
 namespace Webkul\Sales\Models {class Order {public static $order; public static function query(){return new class {public function with($items){return $this;} public function find($id){return $id===42?Order::$order:null;}};}}}
@@ -83,14 +83,14 @@ namespace {
     check(CheckoutObservation::steps($shipping,['step'=>'review'],true,true)===['add_shipping_info','add_payment_info'],'manual shipping and automatic payment');
     check(CheckoutObservation::steps('shop.checkout.onepage.payment_methods.store',['cart'=>[]],true,true)===['add_payment_info'],'manual payment');
     check(CheckoutObservation::steps($proceed,['redirect_url'=>'/cart','step'=>'review'],true,true)===[],'redirect not a successful checkout transition');
-    $order=new class {public $id=42,$status='processing',$grand_total=59.99,$grand_total_invoiced=59.99,$shipping_amount=0,$tax_amount=4.00,$items,$order_currency_code='USD',$increment_id='ORDER-42',$paid=true,$exists=true,$payment,$channel;public function __construct(){$this->items=[(object)['qty_ordered'=>2]];$this->payment=(object)['method'=>'paypal_smart_button'];$this->channel=(object)['code'=>'default'];}public function invoices(){return new class($this->paid,$this->exists){public function __construct(public $paid,public $exists){}public function exists(){return $this->exists;}public function where($a,$b,$c){$this->exists=!$this->paid && $this->exists;return $this;}public function whereNull($field){$this->exists=false;return $this;}};}};
+    $order=new class {public $id=42,$status='processing',$grand_total=59.99,$grand_total_invoiced=59.99,$shipping_amount=0,$shipping_discount_amount=0,$tax_amount=4.00,$items,$order_currency_code='USD',$increment_id='ORDER-42',$paid=true,$exists=true,$payment,$channel;public function __construct(){$this->items=[(object)['qty_ordered'=>2]];$this->payment=(object)['method'=>'paypal_smart_button'];$this->channel=(object)['code'=>'default'];}public function invoices(){return new class($this->paid,$this->exists){public function __construct(public $paid,public $exists){}public function exists(){return $this->exists;}public function where($a,$b,$c){$this->exists=!$this->paid && $this->exists;return $this;}public function whereNull($field){$this->exists=false;return $this;}};}};
     Order::$order=$order;
     check(GooglePurchase::eligible($order,false),'fully invoiced paid order eligible');
     $order->paid=false;check(!GooglePurchase::eligible($order,false),'unpaid invoice rejected');$order->paid=true;
     $order->grand_total_invoiced=20;check(!GooglePurchase::eligible($order,false),'partially paid rejected');$order->grand_total_invoiced=59.99;
     $order->status='canceled';check(!GooglePurchase::eligible($order,false),'cancelled rejected');$order->status='processing';
     $order->exists=false;check(!GooglePurchase::eligible($order,false),'invoice must exist');$order->exists=true;
-    $order->grand_total_invoiced=0;$order->payment->method='cashondelivery';check(!GooglePurchase::eligible($order,false) && GooglePurchase::eligible($order,true),'COD requires explicit setting');$order->grand_total_invoiced=59.99;$order->payment->method='paypal_smart_button';
+    $order->grand_total_invoiced=0;$order->payment->method='cashondelivery';check(!GooglePurchase::eligible($order,false) && !GooglePurchase::eligible($order,true),'unpaid COD excluded regardless of local placement setting');$order->grand_total_invoiced=59.99;$order->payment->method='paypal_smart_button';
     check($purchase->inspect($request)['reason']==='no-authorized-order-context','missing success context diagnosed');
     $token=$purchase->contextToken($request,$order);
     check(is_string($token) && $token!=='' ,'authorized success creates token');
@@ -107,6 +107,24 @@ namespace {
     \Illuminate\Support\Facades\Cache::$data=[];
     $p=$purchase->pending($request);
     check($p!==null,'authorized session fallback survives cache eviction');
+    $localCodOnPlacement = true;
+    $order->payment->method = 'cashondelivery';
+    $order->exists = false;
+    $order->grand_total_invoiced = 0;
+    $unpaid = $purchase->inspect($request);
+    check($unpaid['reason'] === 'cod-awaiting-payment' && $unpaid['purchase'] === null, 'Google excludes uninvoiced COD with local placement counting enabled');
+    $order->exists = true;
+    $order->paid = false;
+    check($purchase->inspect($request)['purchase'] === null, 'Google excludes a pending COD invoice');
+    $order->paid = true;
+    $order->grand_total_invoiced = 20;
+    check($purchase->inspect($request)['purchase'] === null, 'Google excludes partly paid COD');
+    $order->grand_total = $order->grand_total_invoiced = 0;
+    check($purchase->inspect($request)['reason'] === 'zero-order-total', 'Google excludes zero-value COD');
+    $order->grand_total = $order->grand_total_invoiced = 59.99;
+    check($purchase->inspect($request)['purchase']['value'] === 55.99, 'Google accepts paid COD at its real merchandise value');
+    $order->payment->method = 'paypal_smart_button';
+    $localCodOnPlacement = false;
     $order->paid=false;check($purchase->inspect($request)['reason']==='invoice-not-paid','unpaid reason diagnosed');$order->paid=true;
     check($p['ga4'] && !$p['ads'] && $p['value']===55.99 && $p['ads_value']===55.99 && $p['quantity']===2 && $p['tax']===4.0 && $p['currency']==='USD' && preg_match('/^[a-f0-9]{64}$/',$p['transaction_id']),'server order value and opaque purchase identity');
     check($purchase->pending(new Request('other','session-b'))===null,'purchase isolated by session');

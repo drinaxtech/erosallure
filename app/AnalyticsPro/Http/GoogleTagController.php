@@ -42,7 +42,7 @@ final class GoogleTagController
             'adsIdValid'=>$config['adsIdValid'], 'adsLabelValid'=>$config['adsLabelValid'], 'adsScope'=>$worldwide ? 'worldwide' : ($config['usSitewide'] ? 'us' : 'disabled'),
             'mayLoad'=>$mayLoad, 'csrf'=>$request->session()->token(), 'commerceDelivery'=>$ads, 'purchaseTransaction'=>null,
             'purchaseContextAvailable'=>$context !== null, 'purchaseContextRevision'=>$context,
-            'serverTimeMs'=>(int) floor(microtime(true)*1000), 'adapterVersion'=>'1.8.1',
+            'serverTimeMs'=>(int) floor(microtime(true)*1000), 'adapterVersion'=>'1.8.2',
         ])->header('Cache-Control','private, no-store');
     }
 
