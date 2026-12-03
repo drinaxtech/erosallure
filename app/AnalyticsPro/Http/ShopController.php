@@ -52,6 +52,23 @@ final class ShopController
                 ->where('status',1)->where('visible_individually',1)->distinct()->pluck('product_id')->map(fn($id)=>(int)$id)->all();
             foreach ($ids as $id) if (in_array((int)$id,$valid,true)) $items[]=['item_id'=>(string)$id,'quantity'=>1];
             if (! $items) return response()->noContent();
+            // A simple product's one-unit final display price is available from the same
+            // type API used by the storefront ProductResource. Do not guess a selected
+            // variant price for configurable products or query the entire impression list.
+            if (in_array($event,['view_item','select_item'],true) && count($items) === 1) {
+                try {
+                    $product = \Webkul\Product\Models\Product::query()->find((int)$items[0]['item_id']);
+                    if ($product && $product->type === 'simple') {
+                        $prices = $product->getTypeInstance()->getProductPrices();
+                        $price = $prices['final']['price'] ?? null;
+                        $code = core()->getCurrentCurrencyCode();
+                        if (is_numeric($price) && is_finite((float)$price) && (float)$price >= 0 && is_string($code) && preg_match('/\A[A-Z]{3}\z/',$code)) {
+                            $items[0]['price'] = round((float)$price,2);
+                            $currency = $code; $value = $items[0]['price'];
+                        }
+                    }
+                } catch (\Throwable) { /* The existing impression still counts if a price cannot be resolved. */ }
+            }
         }
         $recorder->safe(fn () => $recorder->record($event,$channel,['items'=>$items,'item_list_id'=>$data['list']??'other'],$currency,$value,null,'browser',$data['event_id']??null));
         return response()->noContent();

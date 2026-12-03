@@ -201,12 +201,28 @@ final class GooglePurchase
         $value = (float) $order->grand_total;
         if (! preg_match('/\A[A-Z]{3}\z/', $currency) || ! is_finite($value) || $value < 0) return ['reason'=>'invalid-order-money','purchase'=>null];
         $items = [];
-        foreach ($order->items as $item) $items[] = ['quantity'=>(int) $item->qty_ordered];
+        foreach ($order->items as $item) {
+            $qty = (int)$item->qty_ordered;
+            $line = ['quantity'=>$qty];
+            // Bagisto snapshots net-tax-exclusive price and line discount on order creation.
+            // Reconcile below against the verified order total; omit prices on mismatch.
+            if ($qty > 0 && is_numeric($item->price ?? null) && is_numeric($item->discount_amount ?? null)) {
+                $price = (float)$item->price; $discount = (float)$item->discount_amount;
+                if (is_finite($price) && is_finite($discount) && $price >= 0 && $discount >= 0 && $price*$qty >= $discount) $line['price'] = ($price*$qty-$discount)/$qty;
+            }
+            $items[] = $line;
+        }
         $quantity = GoogleJourney::aggregate($items)['quantity'] ?? 0;
-        $shipping = (float) $order->shipping_amount;
+        $grossShipping = (float) $order->shipping_amount;
+        $shippingDiscount = (float) ($order->shipping_discount_amount ?? 0);
+        if (!is_finite($grossShipping) || !is_finite($shippingDiscount) || $grossShipping < 0 || $shippingDiscount < 0 || $shippingDiscount > $grossShipping + 0.0001) return ['reason'=>'invalid-order-breakdown','purchase'=>null];
+        // Cart::collectShippingTotals adds shipping price minus shipping discount to grand total.
+        $shipping = max(0, $grossShipping - $shippingDiscount);
         $tax = (float) $order->tax_amount;
         $merchandise = $value - $shipping - $tax;
         if (!$quantity || !is_finite($shipping) || !is_finite($tax) || $shipping < 0 || $tax < 0 || $merchandise < -0.0001) return ['reason'=>'invalid-order-breakdown','purchase'=>null];
+        $merchandise = round(max(0,$merchandise),2);
+        $lines = GoogleJourney::lines($items,['quantity'=>$quantity,'currency'=>$currency,'value'=>$merchandise]);
         $transaction = hash_hmac('sha256', 'analytics-pro|'.$this->settings->channel().'|'.$order->increment_id, (string) config('app.key'));
         $config = $this->policy->configuration();
         // Same decision as the tag state endpoint; worldwide does not require country detection.
@@ -214,8 +230,8 @@ final class GooglePurchase
         $ga4Pending = !$this->acknowledged($transaction, 'ga4');
         $adsPending = $ads && !$this->acknowledged($transaction, 'ads');
         return ['reason'=>($ga4Pending || $adsPending) ? 'eligible-pending' : 'already-dispatched', 'purchase'=>[
-            'transaction_id'=>$transaction, 'currency'=>$currency, 'value'=>round(max(0, $merchandise), 4),
-            'ads_value'=>round($value, 4), 'shipping'=>round($shipping, 4), 'tax'=>round($tax, 4), 'quantity'=>$quantity,
+            'transaction_id'=>$transaction, 'currency'=>$currency, 'value'=>$merchandise,
+            'ads_value'=>$merchandise, 'shipping'=>round($shipping, 2), 'tax'=>round($tax, 2), 'quantity'=>$quantity, 'lines'=>$lines,
             'ga4'=>$ga4Pending, 'ads'=>$adsPending,
         ]];
     }

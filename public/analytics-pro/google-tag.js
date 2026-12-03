@@ -1,10 +1,10 @@
-/* Analytics Pro 1.7.8 — optional Google delivery of privacy-minimized storefront events. */
+/* Analytics Pro 1.7.9 — optional Google delivery of privacy-minimized storefront events. */
 (function () {
     'use strict';
     const bootstrap = document.currentScript;
     if (!bootstrap || window.AnalyticsProGoogleTag) return;
     const {apGooglePage:page, apGooglePageKind:pageKind, apGoogleState:statePath, apGoogleConsent:consentPath, apGoogleJourney:journeyPath, apGooglePurchase:purchasePath} = bootstrap.dataset;
-    let state = null, loaded = false, ready = false, busy = false, polling = false, timer, status = 'idle', delivered = 0;
+    let state = null, loaded = false, ready = false, busy = false, polling = false, timer, status = 'idle', delivered = 0, flushRequested = false;
     const seen = new Set();
     let leaving=false, deliveryOwner=null, deliveryProtection=null, purchaseRetryAfter=null, serverClockOffset=0;
     let successContext = null, successSnapshot = null, purchaseTimer, purchasePolling=false, purchasePollStatus="not-started", purchaseHttpStatus=null, initialPurchaseReason=null, purchaseDispatchCount=0, purchaseBlocked=false, adsConfigQueued=false, adsDispatchCount=0, ga4PurchaseDispatchCount=0;
@@ -92,21 +92,24 @@
         }catch(_){}
         return '';
     }
-    function metadata(){
+    function metadata(sourceGroup){
         if(!state.sitewide)return {};
-        const [path,title]=PAGE_GROUPS[group()];const url=new URL(path,location.origin);
+        const current=group();const chosen=Object.prototype.hasOwnProperty.call(PAGE_GROUPS,sourceGroup)?sourceGroup:current;
+        const [path,title]=PAGE_GROUPS[chosen];const url=new URL(path,location.origin);
         const live=new URL(location.href);const signals=storageSignals();
-        if(signals.analytics_storage==='granted'){
+        if(chosen===current){
+            // Coarse public channel labels are not visitor IDs. Retain only fixed values
+            // for the existing cookieless measurement mode; finer campaign IDs require a choice.
             const source=live.searchParams.get('utm_source');const medium=live.searchParams.get('utm_medium');
             if(SOURCES.has(source))url.searchParams.set('utm_source',source);
             if(MEDIUMS.has(medium))url.searchParams.set('utm_medium',medium);
-            for(const key of ['utm_id','utm_campaign']){const value=live.searchParams.get(key);if(/^\d{1,20}$/.test(value||''))url.searchParams.set(key,value);}
+            if(signals.analytics_storage==='granted') for(const key of ['utm_id','utm_campaign']){const value=live.searchParams.get(key);if(/^\d{1,20}$/.test(value||''))url.searchParams.set(key,value);}
         }
         // Standard click attribution only following a separate explicit advertising storage choice.
-        if(signals.ad_storage==='granted'){
+        if(chosen===current && signals.ad_storage==='granted'){
             for(const key of ['gclid','gbraid','wbraid']){const value=live.searchParams.get(key);if(/^[A-Za-z0-9_-]{10,200}$/.test(value||''))url.searchParams.set(key,value);}
         }
-        return {page_location:url.href,page_title:title,page_referrer:signals.analytics_storage==='granted'?safeReferrer():''};
+        return {page_location:url.href,page_title:title,page_referrer:chosen===current?safeReferrer():''};
     }
     function applyStorage(update){
         const signals=storageSignals();
@@ -114,12 +117,12 @@
         if(state.sitewide)gtag('set',metadata());
         if(update)gtag('consent','update',signals);
     }
-    function emit(name,payload={}) {
+    function emit(name,payload={},sourceGroup) {
         if (!active()) return false;
-        if (state.directGoogle) gtag('event',name,{...payload,...metadata(),send_to:state.measurementId});
+        if (state.directGoogle) gtag('event',name,{...payload,...metadata(sourceGroup),send_to:state.measurementId});
         else {
             window.dataLayer.push({ecommerce:null});
-            window.dataLayer.push({event:name,analytics_pro:true,...metadata(),ecommerce:payload});
+            window.dataLayer.push({event:name,analytics_pro:true,...metadata(sourceGroup),ecommerce:payload});
         }
         delivered++;
         return true;
@@ -127,12 +130,26 @@
     function aggregatePayload(entry) {
         const qty=entry.quantity;
         if(!Number.isSafeInteger(qty) || qty<1 || qty>1000000) return {};
-        const item={item_id:'store_item',quantity:qty};
-        const payload={items:[item]};
-        if(typeof entry.value==='number' && Number.isFinite(entry.value) && entry.value>=0 && /^[A-Z]{3}$/.test(entry.currency || '')) {
-            payload.value=entry.value; payload.currency=entry.currency;
-            item.price=Number((entry.value/qty).toFixed(8));
+        const money=typeof entry.value==='number' && Number.isFinite(entry.value) && entry.value>=0 && /^[A-Z]{3}$/.test(entry.currency || '');
+        const value=money?Number(entry.value.toFixed(2)):null;
+        const source=Array.isArray(entry.lines)&&entry.lines.length>0&&entry.lines.length<=200 ? entry.lines : null;
+        let items=[];
+        if(source && source.every(l=>l && Number.isSafeInteger(l.quantity)&&l.quantity>0&&l.quantity<=1000000) && source.reduce((sum,l)=>sum+l.quantity,0)===qty){
+            const priced=money && source.every(l=>typeof l.price==='number'&&Number.isFinite(l.price)&&l.price>=0&&l.price<=100000000) && source.reduce((sum,l)=>sum+Math.round(l.price*100)*l.quantity,0)===Math.round(value*100);
+            items=source.map(l=>({item_id:'store_item',quantity:l.quantity,...(priced?{price:Number(l.price.toFixed(2))}:{})}));
+        }else{
+            // Compatibility with a previously queued aggregate or snapshot. Only one unit has a known price.
+            items=[{item_id:'store_item',quantity:qty,...(money&&qty===1?{price:value}:{})}];
         }
+        const payload={items};
+        if(money){payload.value=value;payload.currency=entry.currency;}
+        if(entry.name==='view_item_list'||entry.name==='select_item'){
+            const list=entry.listKind==='category'?'Category':entry.listKind==='search'?'Search results':'Storefront list';
+            payload.item_list_name=list;
+            payload.items=items.map((l,index)=>({...l,index,item_list_name:list}));
+        }
+        if(entry.name==='add_shipping_info'&&entry.shippingTier==='Free shipping')payload.shipping_tier=entry.shippingTier;
+        if(entry.name==='add_payment_info'&&['cashondelivery','paypal_smart_button','paypal_standard','moneytransfer'].includes(entry.paymentType))payload.payment_type=entry.paymentType;
         return payload;
     }
     function purchaseEvent(p) {
@@ -151,7 +168,7 @@
                 ga4PurchaseDispatchCount++;
             } else {
                 if (!active() || (state.directGoogle && !adsConfigQueued) || !/^AW-[0-9]+$/.test(state.adsId || '') || !/^[A-Za-z0-9_-]{1,128}$/.test(state.adsLabel || '')) continue;
-                const {transaction_id,currency}=payload; const value=p.ads_value;
+                const {transaction_id,currency,value}=payload;
                 if(state.directGoogle) gtag('event','conversion',{send_to:state.adsId+'/'+state.adsLabel,transaction_id,currency,value,...metadata()});
                 else window.dataLayer.push({event:'analytics_pro_ads_purchase',analytics_pro:true,transaction_id,currency,value,...metadata()});
                 adsDispatchCount++;
@@ -185,6 +202,8 @@
         }
     }
     function schedule(delay=pollInterval()) {clearTimeout(timer);if(active())timer=setTimeout(poll,delay);}
+    // Called only after the actual cart action returns success. Never manufacture an event here.
+    function flushJourney(){if(!active())return; if(polling){flushRequested=true;return;} schedule(0);}
     async function poll() {
         if(polling || !active()) return;
         if(document.visibilityState==='hidden'){schedule();return;}
@@ -207,14 +226,14 @@
                 if(!seen.has(entry.id)) {
                     const payload=entry.name==='search'?{}:aggregatePayload(entry);
                     if(!payload.items && entry.name!=='search' && entry.name!=='view_cart') {ack.push(entry.id);continue;}
-                    if(!emit(entry.name,payload)) continue;
+                    if(!emit(entry.name,payload,entry.sourceGroup)) continue;
                     seen.add(entry.id);
                 }
                 ack.push(entry.id);
             }
             if(seen.size>1000) {for(const key of seen){if(!key.includes(':'))seen.delete(key);if(seen.size<=500)break;}}
         }catch(error){pollStatus='request-failed';lastHttpStatus=error?.httpStatus??null;/* retry the same acknowledgments; never interrupt checkout */}
-        finally {polling=false;schedule(succeeded && ack.length ? 250 : (succeeded ? pollInterval() : 8000));}
+        finally {polling=false;const flush=flushRequested;flushRequested=false;schedule(succeeded && flush ? 0 : (succeeded && ack.length ? 250 : (succeeded ? pollInterval() : 8000)));}
     }
     function start() {
         if(loaded) return;
@@ -332,7 +351,7 @@
         section.append(message);(document.querySelector('footer')||document.body).append(section);
     }
     async function init(){try{readSuccessContext();await getState();controls();start();}catch(_){status='state-unavailable';}}
-    window.AnalyticsProGoogleTag=Object.freeze({status:()=>({status,configured:state?.configured===true,enabled:state?.enabled===true,eligible:state?.eligible===true,consent:state?.consent??null,sitewide:state?.sitewide===true,worldwide:state?.worldwide===true,mode:state?.mode??null,reason:state?.reason??null,mayLoad:state?.mayLoad===true,regionUS:state?.regionUS===true,optedOut:state?.optedOut===true,storageMode:state?.sitewide?(state.storageControls?'explicit-choice':'denied-defaults'):'legacy-opt-in',storageConsent:state?.sitewide?storageSignals():null,pageGroup:state?.sitewide?group():null,commerceDelivery:state?.commerceDelivery===true,directGoogle:state?.directGoogle===true,journeyEnabled:state?.journeyEnabled===true,queuedEvents:delivered,loaded:ready,pollStatus,lastHttpStatus,purchaseReason,successContextPresent:!!successContext,purchaseContextAvailable:state?.purchaseContextAvailable===true,page,initialPurchaseReason,purchasePollStatus,purchaseHttpStatus,purchaseDispatchCount,version:'1.7.8',deliveryProtection,purchaseRetryAfter,leaving,adsReason:state?.adsReason??null,adsScope:state?.adsScope??null,adsSwitchEnabled:state?.adsSwitchEnabled??null,adsIdValid:state?.adsIdValid??null,adsLabelValid:state?.adsLabelValid??null,adsConfigQueued,adsDispatchCount,ga4PurchaseDispatchCount})});
+    window.AnalyticsProGoogleTag=Object.freeze({flushJourney,status:()=>({status,configured:state?.configured===true,enabled:state?.enabled===true,eligible:state?.eligible===true,consent:state?.consent??null,sitewide:state?.sitewide===true,worldwide:state?.worldwide===true,mode:state?.mode??null,reason:state?.reason??null,mayLoad:state?.mayLoad===true,regionUS:state?.regionUS===true,optedOut:state?.optedOut===true,storageMode:state?.sitewide?(state.storageControls?'explicit-choice':'denied-defaults'):'legacy-opt-in',storageConsent:state?.sitewide?storageSignals():null,pageGroup:state?.sitewide?group():null,commerceDelivery:state?.commerceDelivery===true,directGoogle:state?.directGoogle===true,journeyEnabled:state?.journeyEnabled===true,queuedEvents:delivered,loaded:ready,pollStatus,lastHttpStatus,purchaseReason,successContextPresent:!!successContext,purchaseContextAvailable:state?.purchaseContextAvailable===true,page,initialPurchaseReason,purchasePollStatus,purchaseHttpStatus,purchaseDispatchCount,version:'1.7.9',serverVersion:state?.adapterVersion??null,bootstrapVersion:bootstrap.dataset.apGoogleVersion??null,versionMatch:state?.adapterVersion==='1.7.9' && bootstrap.dataset.apGoogleVersion==='1.7.9',deliveryProtection,purchaseRetryAfter,leaving,adsReason:state?.adsReason??null,adsScope:state?.adsScope??null,adsSwitchEnabled:state?.adsSwitchEnabled??null,adsIdValid:state?.adsIdValid??null,adsLabelValid:state?.adsLabelValid??null,adsConfigQueued,adsDispatchCount,ga4PurchaseDispatchCount})});
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
     document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible' && active()){schedule(0);if(shouldCheckPurchase() && purchaseReason!=='already-dispatched')schedulePurchase(0);}});
     window.addEventListener('pagehide',()=>{

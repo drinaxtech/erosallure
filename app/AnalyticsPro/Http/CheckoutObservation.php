@@ -88,8 +88,11 @@ final class CheckoutObservation
                     if ($settings->automaticBehavior() && str_starts_with((string) $response->headers->get('Content-Type'),'text/html')) {
                         $cart = Cart::getCart();
                         if ($cart) {
-                            $items = array_values(app(Commerce::class)->snapshot($cart));
-                            app(GoogleJourney::class)->enqueue('begin_checkout', $items, $cart->cart_currency_code, Commerce::value($items));
+                            $snapshot = app(Commerce::class)->snapshot($cart);
+                            ksort($snapshot,SORT_NUMERIC);
+                            $items = array_values($snapshot);
+                            $checkoutKey = (string)$cart->id.'|'.hash('sha256',json_encode($snapshot,JSON_THROW_ON_ERROR));
+                            app(GoogleJourney::class)->enqueue('begin_checkout', $items, $cart->cart_currency_code, Commerce::value($items), [], $checkoutKey);
                         }
                     }
                     return;

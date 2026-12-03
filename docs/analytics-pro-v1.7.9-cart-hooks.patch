@@ -1,0 +1,41 @@
+diff --git a/resources/themes/default/views/products/view.blade.php b/resources/themes/default/views/products/view.blade.php
+--- a/resources/themes/default/views/products/view.blade.php
++++ b/resources/themes/default/views/products/view.blade.php
+@@ -688,12 +688,14 @@
+ 
+                         this.$axios.post('{{ route("shop.api.checkout.cart.store") }}', formData, {
+                                 headers: {
+-                                    'Content-Type': 'multipart/form-data'
++                                    'Content-Type': 'multipart/form-data',
++                                    'X-Analytics-Pro-Source-Group': 'product'
+                                 }
+                             })
+                             .then(response => {
+                                 if (response.data.message) {
+-                                    this.$emitter.emit('update-mini-cart', response.data.data);
++                                    this.$emitter.emit('update-mini-cart', response.data.data);
++                                    try { window.AnalyticsProGoogleTag?.flushJourney?.(); } catch (_) {}
+ 
+                                     this.$emitter.emit('add-flash', { type: 'success', message: response.data.message });
+ 
+diff --git a/packages/Webkul/Shop/src/Resources/views/components/products/card.blade.php b/packages/Webkul/Shop/src/Resources/views/components/products/card.blade.php
+--- a/packages/Webkul/Shop/src/Resources/views/components/products/card.blade.php
++++ b/packages/Webkul/Shop/src/Resources/views/components/products/card.blade.php
+@@ -423,11 +423,14 @@
+ 
+                     this.$axios.post('{{ route("shop.api.checkout.cart.store") }}', {
+                             'quantity': 1,
+-                            'product_id': this.product.id,
+-                        })
++                            'product_id': this.product.id,
++                        }, {
++                            headers: { 'X-Analytics-Pro-Source-Group': window.AnalyticsProGoogleTag?.status?.()?.pageGroup || '' }
++                        })
+                         .then(response => {
+                             if (response.data.message) {
+-                                this.$emitter.emit('update-mini-cart', response.data.data );
++                                this.$emitter.emit('update-mini-cart', response.data.data );
++                                try { window.AnalyticsProGoogleTag?.flushJourney?.(); } catch (_) {}
+ 
+                                 this.$emitter.emit('add-flash', { type: 'success', message: response.data.message });
+                             } else {

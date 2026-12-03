@@ -1,0 +1,13 @@
+Repository: drinaxtech/erosallure
+Commit: 9de2aee722d1b98d20c73bed2e86529819515448
+118bb9107ca0ecf3037480daf3ae733466fd0a7d app/AnalyticsPro/Services/GoogleJourney.php
+7b113cc60d5f6c4c7dc629a08d683b60efe1e6e5 app/AnalyticsPro/Services/Recorder.php
+ac100be8a0a79eba54addb71cb5d3bd5e65d769e app/AnalyticsPro/Services/GooglePurchase.php
+228132983f3b69e9e175c873b9566c6b3e921ef9 app/AnalyticsPro/Http/CheckoutObservation.php
+b2ec66a07b58d4a5109b4e3c7b5efafe39336cd7 app/AnalyticsPro/Http/GoogleTagController.php
+65a850d6ac0f03a6f1b2c0c0346573a58c8af376 app/AnalyticsPro/Http/ShopController.php
+eae9a5c770adf7ff44bf20493e44c6c9d8ad6d77 public/analytics-pro/google-tag.js
+5bb040884c81257134729a074677dee654d44033 public/analytics-pro/analytics.js
+224c6d7bece8ec19c9387dae69b391872d57bc6f resources/views/analytics-pro/bootstrap.blade.php
+876c31fb6889a7bd4ac7e739433bbd5e0d4757ed resources/themes/default/views/products/view.blade.php
+be8cc3cbf4f61f6d77f780a0f3ac90c6f74a8718 packages/Webkul/Shop/src/Resources/views/components/products/card.blade.php

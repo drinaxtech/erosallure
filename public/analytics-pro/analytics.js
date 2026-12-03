@@ -1,4 +1,4 @@
-/* AnalyticsPro 1.3.0 — automatic aggregate or legacy opt-in; no external data layer. */
+/* AnalyticsPro 1.3.1 — automatic aggregate or legacy opt-in; no external data layer. */
 (function () {
     'use strict';
     const script = document.currentScript;
@@ -34,8 +34,9 @@
         if (!state.enabled || !state.allowed || !allowedEvents.has(event)) return;
         try {
             const ids = Array.from(new Set(items.map(Number).filter(x=>Number.isSafeInteger(x)&&x>0))).slice(0,100);
-            const payload = state.anonymousBehavior ? {event,items:ids} : {event,event_id:uuid(),items:ids,list};
+            const payload = state.anonymousBehavior ? {event,items:ids,list} : {event,event_id:uuid(),items:ids,list};
             await post('apEvents', payload);
+            try { window.AnalyticsProGoogleTag?.flushJourney?.(); } catch (_) {}
         } catch (_) { /* never interfere with storefront */ }
     }
     function scan() {
