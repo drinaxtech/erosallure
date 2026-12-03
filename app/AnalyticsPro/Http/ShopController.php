@@ -52,22 +52,32 @@ final class ShopController
                 ->where('status',1)->where('visible_individually',1)->distinct()->pluck('product_id')->map(fn($id)=>(int)$id)->all();
             foreach ($ids as $id) if (in_array((int)$id,$valid,true)) $items[]=['item_id'=>(string)$id,'quantity'=>1];
             if (! $items) return response()->noContent();
-            // A simple product's one-unit final display price is available from the same
-            // type API used by the storefront ProductResource. Do not guess a selected
-            // variant price for configurable products or query the entire impression list.
-            if (in_array($event,['view_item','select_item'],true) && count($items) === 1) {
+            // Displayed one-unit prices, not a selected configurable variant or a cart quote.
+            // Batch-load the product price indices; preserve impression counts if any price is unknown.
+            if (in_array($event,['view_item','select_item','view_item_list'],true)) {
                 try {
-                    $product = \Webkul\Product\Models\Product::query()->find((int)$items[0]['item_id']);
-                    if ($product && $product->type === 'simple') {
-                        $prices = $product->getTypeInstance()->getProductPrices();
-                        $price = $prices['final']['price'] ?? null;
-                        $code = core()->getCurrentCurrencyCode();
-                        if (is_numeric($price) && is_finite((float)$price) && (float)$price >= 0 && is_string($code) && preg_match('/\A[A-Z]{3}\z/',$code)) {
-                            $items[0]['price'] = round((float)$price,2);
-                            $currency = $code; $value = $items[0]['price'];
+                    $code = core()->getCurrentCurrencyCode();
+                    if (is_string($code) && preg_match('/\A[A-Z]{3}\z/',$code)) {
+                        $products = \Webkul\Product\Models\Product::query()->with('price_indices')
+                            ->whereIn('id',array_column($items,'item_id'))->get()->keyBy('id');
+                        $priced = $items; $complete = true;
+                        foreach ($priced as &$item) {
+                            $product = $products->get((int)$item['item_id']);
+                            if (!$product || !in_array($product->type,['simple','configurable'],true)) { $complete = false; break; }
+                            $type = $product->getTypeInstance();
+                            // Configurable product's displayed minimum is in base currency.
+                            // Require an index: never interpret a missing variant price as zero.
+                            if ($product->type === 'configurable' && !$type->getPriceIndex()) { $complete = false; break; }
+                            $basePrice = $type->getMinimalPrice();
+                            if (!is_numeric($basePrice) || !is_finite((float)$basePrice) || (float)$basePrice < 0) { $complete = false; break; }
+                            $price = core()->convertPrice((float)$basePrice);
+                            if (!is_numeric($price) || !is_finite((float)$price) || (float)$price < 0 || (float)$price > 100000000) { $complete = false; break; }
+                            $item['price'] = round((float)$price,2);
                         }
+                        unset($item);
+                        if ($complete) { $items = $priced; $currency = $code; $value = Commerce::value($items); }
                     }
-                } catch (\Throwable) { /* The existing impression still counts if a price cannot be resolved. */ }
+                } catch (\Throwable) { /* Missing price never suppresses a valid impression. */ }
             }
         }
         $recorder->safe(fn () => $recorder->record($event,$channel,['items'=>$items,'item_list_id'=>$data['list']??'other'],$currency,$value,null,'browser',$data['event_id']??null));

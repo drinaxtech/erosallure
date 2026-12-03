@@ -1,11 +1,12 @@
-/* Analytics Pro 1.7.9 — optional Google delivery of privacy-minimized storefront events. */
+/* Analytics Pro 1.8.0 — optional Google delivery of privacy-minimized storefront events. */
 (function () {
     'use strict';
     const bootstrap = document.currentScript;
     if (!bootstrap || window.AnalyticsProGoogleTag) return;
-    const {apGooglePage:page, apGooglePageKind:pageKind, apGoogleState:statePath, apGoogleConsent:consentPath, apGoogleJourney:journeyPath, apGooglePurchase:purchasePath} = bootstrap.dataset;
+    const {apGooglePage:page, apGooglePageKind:pageKind, apGoogleState:statePath, apGoogleConsent:consentPath, apGoogleJourney:journeyPath, apGooglePurchase:purchasePath, apGoogleCartStore:cartStorePath} = bootstrap.dataset;
     let state = null, loaded = false, ready = false, busy = false, polling = false, timer, status = 'idle', delivered = 0, flushRequested = false;
     const seen = new Set();
+    let pollInFlight=null, cartHookInstalled=false, cartSuccessCount=0;
     let leaving=false, deliveryOwner=null, deliveryProtection=null, purchaseRetryAfter=null, serverClockOffset=0;
     let successContext = null, successSnapshot = null, purchaseTimer, purchasePolling=false, purchasePollStatus="not-started", purchaseHttpStatus=null, initialPurchaseReason=null, purchaseDispatchCount=0, purchaseBlocked=false, adsConfigQueued=false, adsDispatchCount=0, ga4PurchaseDispatchCount=0;
     // Consume the same-origin success token before loading Google; never put it in the data layer.
@@ -63,7 +64,7 @@
     function gtag(){window.dataLayer.push(arguments);}
     function active(){return !leaving && ready && state?.journeyEnabled === true && state?.mayLoad === true && !state.optedOut && !privacySignal();}
     // Page groups are intentionally not product slugs or personal URLs. Campaign values are tightly bounded.
-    const PAGE_GROUPS = Object.freeze({home:['/','Home'],contact:['/contact-us','Contact'],checkout:['/checkout/onepage','Checkout'],success:['/checkout/onepage/success','Order confirmation'],cart:['/checkout/cart','Cart'],search:['/search','Search'],product:['/_analytics/product','Product page'],category:['/_analytics/category','Category page'],catalog:['/_analytics/catalog','Catalog page'],other:['/_analytics/other','Other storefront page']});
+    const PAGE_GROUPS = Object.freeze({home:['/','Home'],contact:['/contact-us','Contact'],checkout:['/checkout/onepage','Checkout'],success:['/checkout/onepage/success','Order confirmation'],cart:['/checkout/cart','Cart'],search:['/search','Search'],product:['/','Product page'],category:['/','Category page'],catalog:['/','Catalog page'],other:['/','Other storefront page']});
     const SOURCES = new Set(['google','bing','yahoo','duckduckgo','facebook','instagram','tiktok','pinterest','reddit','youtube','newsletter','email','direct','test']);
     const MEDIUMS = new Set(['cpc','ppc','paid','paid_search','paid_social','social','organic','email','referral','display','affiliate','none','test']);
     function storageSignals(){
@@ -77,39 +78,74 @@
         if(document.querySelector('[data-ap-category]'))return 'category';
         return ['cart','search','catalog'].includes(pageKind)?pageKind:'other';
     }
-    function safeReferrer(){
+    // Do not export raw product slugs, search terms, tokens, or unrestricted query strings.
+    // Public route metadata follows the live URL; protected routes report the actual origin
+    // and a separate content_group, rather than an invented URL.
+    const PUBLIC_PATHS = new Set(['/','/contact-us','/checkout/onepage','/checkout/onepage/success','/checkout/cart','/search']);
+    const SORTS = new Set(['price-asc','price-desc','name-asc','name-desc','created_at-asc','created_at-desc']);
+    let routeLocation=location.href, routeReferrer=document.referrer || '';
+    function publicURL(input){
+        const u=new URL(input,location.origin);
+        const path=PUBLIC_PATHS.has(u.pathname)?u.pathname:'/';
+        const result=new URL(path,location.origin);
+        if(path==='/search'){
+            const sort=u.searchParams.get('sort');
+            if(SORTS.has(sort))result.searchParams.set('sort',sort);
+        }
+        return result;
+    }
+    function safeReferrer(input=routeReferrer){
         try{
-            if(!document.referrer)return '';
-            const u=new URL(document.referrer);
+            if(!input)return '';
+            const u=new URL(input);
             if(!['https:','http:'].includes(u.protocol)||u.username||u.password)return '';
-            if(u.origin===location.origin){
-                const match=Object.values(PAGE_GROUPS).find(([path])=>!path.startsWith('/_analytics/')&&path===u.pathname);
-                return location.origin+(match?match[0]:'/_analytics/other');
-            }
-            // Never forward arbitrary third-party domains, paths, search terms or query strings.
+            if(u.origin===location.origin)return publicURL(u.href).href;
             const host=u.hostname.toLowerCase();
             if(/^(?:www\.)?(?:google\.(?:com|al|co\.uk|de|fr|it|ca|com\.au)|bing\.com|duckduckgo\.com|search\.yahoo\.com|facebook\.com|instagram\.com|t\.co|reddit\.com|pinterest\.com|youtube\.com)$/.test(host))return u.origin+'/';
         }catch(_){}
         return '';
     }
+    function syncRoute(){
+        try{
+            const before=new URL(routeLocation), after=new URL(location.href);
+            if(before.origin+before.pathname+before.search===after.origin+after.pathname+after.search)return false;
+            routeReferrer=routeLocation;routeLocation=location.href;
+            return true;
+        }catch(_){return false;}
+    }
     function metadata(sourceGroup){
-        if(!state.sitewide)return {};
+        if(!state?.sitewide)return {};
+        syncRoute();
         const current=group();const chosen=Object.prototype.hasOwnProperty.call(PAGE_GROUPS,sourceGroup)?sourceGroup:current;
-        const [path,title]=PAGE_GROUPS[chosen];const url=new URL(path,location.origin);
-        const live=new URL(location.href);const signals=storageSignals();
+        const [path,title]=PAGE_GROUPS[chosen];
+        const live=new URL(location.href);const url=chosen===current&&PUBLIC_PATHS.has(live.pathname)?publicURL(live.href):new URL(path,location.origin);
+        const signals=storageSignals();
         if(chosen===current){
-            // Coarse public channel labels are not visitor IDs. Retain only fixed values
-            // for the existing cookieless measurement mode; finer campaign IDs require a choice.
             const source=live.searchParams.get('utm_source');const medium=live.searchParams.get('utm_medium');
             if(SOURCES.has(source))url.searchParams.set('utm_source',source);
             if(MEDIUMS.has(medium))url.searchParams.set('utm_medium',medium);
             if(signals.analytics_storage==='granted') for(const key of ['utm_id','utm_campaign']){const value=live.searchParams.get(key);if(/^\d{1,20}$/.test(value||''))url.searchParams.set(key,value);}
         }
-        // Standard click attribution only following a separate explicit advertising storage choice.
         if(chosen===current && signals.ad_storage==='granted'){
             for(const key of ['gclid','gbraid','wbraid']){const value=live.searchParams.get(key);if(/^[A-Za-z0-9_-]{10,200}$/.test(value||''))url.searchParams.set(key,value);}
         }
-        return {page_location:url.href,page_title:title,page_referrer:chosen===current?safeReferrer():''};
+        return {page_location:url.href,page_title:title,page_referrer:chosen===current?safeReferrer():'',content_group:chosen};
+    }
+    function routeChanged(){
+        if(syncRoute() && loaded && !leaving && state?.sitewide && !state.optedOut && !privacySignal())gtag('set',metadata());
+        // GA4 history measurement owns route page_view; never emit a second here.
+    }
+    function installRouteTracking(){
+        try{
+            const history=window.history;
+            if(!history)return;
+            for(const method of ['pushState','replaceState']){
+                const original=history[method];
+                if(typeof original!=='function')continue;
+                history[method]=function(...args){const result=original.apply(this,args);try{routeChanged();}catch(_){}return result;};
+            }
+            window.addEventListener('popstate',routeChanged);
+        }catch(_){/* metadata still checks location on every explicit event */}
     }
     function applyStorage(update){
         const signals=storageSignals();
@@ -119,6 +155,7 @@
     }
     function emit(name,payload={},sourceGroup) {
         if (!active()) return false;
+        routeChanged();
         if (state.directGoogle) gtag('event',name,{...payload,...metadata(sourceGroup),send_to:state.measurementId});
         else {
             window.dataLayer.push({ecommerce:null});
@@ -204,7 +241,13 @@
     function schedule(delay=pollInterval()) {clearTimeout(timer);if(active())timer=setTimeout(poll,delay);}
     // Called only after the actual cart action returns success. Never manufacture an event here.
     function flushJourney(){if(!active())return; if(polling){flushRequested=true;return;} schedule(0);}
-    async function poll() {
+    function poll(){
+        if(pollInFlight)return pollInFlight;
+        const work=pollOnce();pollInFlight=work;
+        work.then(()=>{if(pollInFlight===work)pollInFlight=null;},()=>{if(pollInFlight===work)pollInFlight=null;});
+        return work;
+    }
+    async function pollOnce() {
         if(polling || !active()) return;
         if(document.visibilityState==='hidden'){schedule();return;}
         polling=true;
@@ -235,6 +278,50 @@
         }catch(error){pollStatus='request-failed';lastHttpStatus=error?.httpStatus??null;/* retry the same acknowledgments; never interrupt checkout */}
         finally {polling=false;const flush=flushRequested;flushRequested=false;schedule(succeeded && flush ? 0 : (succeeded && ack.length ? 250 : (succeeded ? pollInterval() : 8000)));}
     }
+    function isCartStore(config,axios){
+        try{
+            if(!cartStorePath||String(config?.method||'').toLowerCase()!=='post')return false;
+            const expected=endpoint(cartStorePath);
+            const actual=new URL(axios.getUri(config),location.origin);
+            return actual.origin===expected.origin && actual.pathname===expected.pathname;
+        }catch(_){return false;}
+    }
+    async function drainCart(){
+        if(pollInFlight)await pollInFlight;
+        if(!active())return;
+        clearTimeout(timer);await poll();
+        if(active()&&ack.length){clearTimeout(timer);await poll();}
+    }
+    function installCartHook(){
+        if(cartHookInstalled||!cartStorePath)return;
+        const axios=window.axios;
+        if(!axios?.interceptors?.request?.use||!axios?.interceptors?.response?.use||typeof axios.getUri!=='function')return;
+        try{
+            axios.interceptors.request.use(config=>{
+                try{
+                    if(state?.journeyEnabled && state.mayLoad && !state.optedOut && !privacySignal() && isCartStore(config,axios)){
+                        if(typeof config.headers?.set==='function')config.headers.set('X-Analytics-Pro-Source-Group',group());
+                        else config.headers={...(config.headers||{}),'X-Analytics-Pro-Source-Group':group()};
+                    }
+                }catch(_){}
+                return config;
+            });
+            axios.interceptors.response.use(async response=>{
+                try{
+                    if(!isCartStore(response.config,axios)||response.status<200||response.status>=300||typeof response.data?.message!=='string'||!response.data?.data||!active())return response;
+                    cartSuccessCount++;
+                    if(!response.data.redirect){flushJourney();return response;}
+                    // Buy Now navigation is prioritized. Give the existing queue a brief chance
+                    // to dispatch/ack on this page; recovery remains available if it is slow.
+                    let deadline;
+                    try{await Promise.race([drainCart().catch(()=>{}),new Promise(resolve=>{deadline=setTimeout(resolve,350);})]);}
+                    finally{clearTimeout(deadline);}
+                }catch(_){}
+                return response;
+            });
+            cartHookInstalled=true;
+        }catch(_){/* Existing polling remains the fallback. */}
+    }
     function start() {
         if(loaded) return;
         if(!state?.enabled){status='disabled';return;}
@@ -249,9 +336,9 @@
         if(!(direct?/^G-[A-Z0-9]{1,32}$/:/^GTM-[A-Z0-9]{1,32}$/).test(id || '')){status='invalid-container';return;}
         if(window.google_tag_manager || document.querySelector('script[src*="googletagmanager.com/"]') || (window.dataLayer!==undefined && (!Array.isArray(window.dataLayer) || window.dataLayer.length))){status='conflicting-tag';return;}
         window.dataLayer=window.dataLayer || [];
-        gtag('consent','default',DENIED);
+        gtag('consent','default',state.sitewide?storageSignals():DENIED);
         if(!state.sitewide)gtag('consent','update',GRANTED);
-        if(state.sitewide)applyStorage(!!(state.storageControls && state.storageConsent));
+        if(state.sitewide)applyStorage(false);
         else gtag('set','restricted_data_processing',true);
         gtag('set','allow_ad_personalization_signals',false);
         gtag('set','allow_google_signals',false);
@@ -350,8 +437,8 @@
         message.textContent=privacySignal()?'Browser privacy preference: disabled':state.consent===true?'Allowed':'Not allowed';
         section.append(message);(document.querySelector('footer')||document.body).append(section);
     }
-    async function init(){try{readSuccessContext();await getState();controls();start();}catch(_){status='state-unavailable';}}
-    window.AnalyticsProGoogleTag=Object.freeze({flushJourney,status:()=>({status,configured:state?.configured===true,enabled:state?.enabled===true,eligible:state?.eligible===true,consent:state?.consent??null,sitewide:state?.sitewide===true,worldwide:state?.worldwide===true,mode:state?.mode??null,reason:state?.reason??null,mayLoad:state?.mayLoad===true,regionUS:state?.regionUS===true,optedOut:state?.optedOut===true,storageMode:state?.sitewide?(state.storageControls?'explicit-choice':'denied-defaults'):'legacy-opt-in',storageConsent:state?.sitewide?storageSignals():null,pageGroup:state?.sitewide?group():null,commerceDelivery:state?.commerceDelivery===true,directGoogle:state?.directGoogle===true,journeyEnabled:state?.journeyEnabled===true,queuedEvents:delivered,loaded:ready,pollStatus,lastHttpStatus,purchaseReason,successContextPresent:!!successContext,purchaseContextAvailable:state?.purchaseContextAvailable===true,page,initialPurchaseReason,purchasePollStatus,purchaseHttpStatus,purchaseDispatchCount,version:'1.7.9',serverVersion:state?.adapterVersion??null,bootstrapVersion:bootstrap.dataset.apGoogleVersion??null,versionMatch:state?.adapterVersion==='1.7.9' && bootstrap.dataset.apGoogleVersion==='1.7.9',deliveryProtection,purchaseRetryAfter,leaving,adsReason:state?.adsReason??null,adsScope:state?.adsScope??null,adsSwitchEnabled:state?.adsSwitchEnabled??null,adsIdValid:state?.adsIdValid??null,adsLabelValid:state?.adsLabelValid??null,adsConfigQueued,adsDispatchCount,ga4PurchaseDispatchCount})});
+    async function init(){try{readSuccessContext();await getState();if(state?.sitewide && state.mayLoad && !state.optedOut && !privacySignal()){installRouteTracking();installCartHook();}controls();start();}catch(_){status='state-unavailable';}}
+    window.AnalyticsProGoogleTag=Object.freeze({flushJourney,status:()=>({status,configured:state?.configured===true,enabled:state?.enabled===true,eligible:state?.eligible===true,consent:state?.consent??null,sitewide:state?.sitewide===true,worldwide:state?.worldwide===true,mode:state?.mode??null,reason:state?.reason??null,mayLoad:state?.mayLoad===true,regionUS:state?.regionUS===true,optedOut:state?.optedOut===true,storageMode:state?.sitewide?(state.storageControls?'explicit-choice':'denied-defaults'):'legacy-opt-in',storageConsent:state?.sitewide?storageSignals():null,pageGroup:state?.sitewide?group():null,commerceDelivery:state?.commerceDelivery===true,directGoogle:state?.directGoogle===true,journeyEnabled:state?.journeyEnabled===true,queuedEvents:delivered,loaded:ready,pollStatus,lastHttpStatus,purchaseReason,successContextPresent:!!successContext,purchaseContextAvailable:state?.purchaseContextAvailable===true,page,initialPurchaseReason,purchasePollStatus,purchaseHttpStatus,purchaseDispatchCount,version:'1.8.0',serverVersion:state?.adapterVersion??null,bootstrapVersion:bootstrap.dataset.apGoogleVersion??null,versionMatch:state?.adapterVersion==='1.8.0' && bootstrap.dataset.apGoogleVersion==='1.8.0',deliveryProtection,purchaseRetryAfter,leaving,cartHookInstalled,cartSuccessCount,adsReason:state?.adsReason??null,adsScope:state?.adsScope??null,adsSwitchEnabled:state?.adsSwitchEnabled??null,adsIdValid:state?.adsIdValid??null,adsLabelValid:state?.adsLabelValid??null,adsConfigQueued,adsDispatchCount,ga4PurchaseDispatchCount})});
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
     document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible' && active()){schedule(0);if(shouldCheckPurchase() && purchaseReason!=='already-dispatched')schedulePurchase(0);}});
     window.addEventListener('pagehide',()=>{

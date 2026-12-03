@@ -1,0 +1,180 @@
+No syntax errors detected in app/AnalyticsPro/Http/GoogleTagController.php
+No syntax errors detected in app/AnalyticsPro/Http/ShopController.php
+PASS worldwide GTM works without US header
+PASS journey enabled; Ads disabled by default
+PASS missing Ads switch distinguished
+PASS invalid Ads ID distinguished
+PASS invalid Ads label distinguished
+PASS valid configuration ready
+PASS direct mode mutually exclusive with GTM
+PASS invalid direct measurement ID fails closed
+PASS honor Sec-GPC
+PASS honor DNT
+PASS saved opt-out preserved
+PASS new journey switch disables buffer
+PASS only allowed behavior event names queued
+PASS unknown quantity not fabricated
+PASS aggregate quantities and totals, no real SKU
+PASS invalid currency omitted
+PASS different session cannot read queue
+PASS ack removes one event and preserves others
+PASS automatic shipping and automatic payment
+PASS automatic shipping only
+PASS shipping selection still pending
+PASS manual shipping and automatic payment
+PASS manual payment
+PASS redirect not a successful checkout transition
+PASS fully invoiced paid order eligible
+PASS unpaid invoice rejected
+PASS partially paid rejected
+PASS cancelled rejected
+PASS invoice must exist
+PASS COD requires explicit setting
+PASS missing success context diagnosed
+PASS authorized success creates token
+PASS token restores missing session and cache context
+PASS token rejected in another session
+PASS tampered token rejected
+PASS 4-decimal total handles binary rounding
+PASS real underpayment still rejected
+PASS missing invoice distinct diagnosis
+PASS authorized session fallback survives cache eviction
+PASS unpaid reason diagnosed
+PASS server order value and opaque purchase identity
+PASS purchase isolated by session
+PASS repeat acknowledged GA4 purchase suppressed
+PASS worldwide Ads eligible without any country header
+PASS worldwide state/purchase parity []
+PASS worldwide state/purchase parity {"CF-IPCountry":"AL"}
+PASS worldwide state/purchase parity {"CF-IPCountry":"DE"}
+PASS worldwide state/purchase parity {"CF-IPCountry":"US"}
+PASS worldwide state/purchase parity {"CF-IPCountry":"XX"}
+PASS worldwide independent of US mode
+PASS optional US-only fails closed without header
+PASS optional US-only rejects non-US
+PASS optional US-only accepts US
+PASS explicit Ads off honored worldwide
+PASS invalid Ads ID rejected worldwide
+PASS worldwide Ads honors opt-out
+PASS separate Ads acknowledgment
+PASS repeat Ads purchase suppressed
+PASS dispatch status diagnosed
+PASS controller success snapshot independent of behavioral cache lock
+PASS separate purchase endpoint returns verified amounts despite failed cache lock
+PASS behavioral cache failure remains isolated
+PASS independent acknowledgment preserves persistent dedup
+PASS invalid supplied token cannot fall back to stale order
+PASS controller cannot prepare unrelated order
+PASS success page does not turn unpaid order into purchase
+PASS success snapshot honors opt-out
+PASS confirmed placement authorizes both destinations before success navigation
+PASS placement cache survives session context loss
+PASS state sees cache-only placement context
+PASS placement context cannot cross sessions
+PASS old or missing flash does not authorize placement
+PASS unrelated route cannot authorize placement
+PASS confirmed PayPal placement authorized
+PASS analytics preserves only order flash and response
+PASS order API success recognized
+PASS cart redirect is not a purchase
+PASS failed capture rejected
+PASS successful capture recognized
+PASS standard payment success redirect recognized
+PASS standard cancel redirect rejected
+PASS arbitrary admin-provided destinations are used dynamically
+PASS actual observer preserves placement response and stores authorized order
+PASS actual observer does not reuse stale flash
+PASS checkout waits for success page after confirmed placement
+PASS other page also honors success priority
+PASS success hint alone cannot bypass priority for placement context
+PASS success snapshot gets immediate exclusive dispatch lease
+PASS second success document cannot dispatch same pending transaction
+PASS same owner recovers pending dispatch through independent endpoint
+PASS unload acknowledgment is receipt-only and preserves pending Ads
+PASS partial acknowledgment suppresses GA4 only
+PASS both acknowledged destinations cannot be resent
+PASS stalled navigation recovers both destinations after priority window
+PASS late success waits for outstanding recovery lease
+PASS abandoned lease expires and permits later success recovery
+PASS cache reservation failure retains existing success snapshot delivery
+PASS new dispatch protection does not override opt-out
+PASS default cookieless journey and Ads preserved
+PASS disabled preference control rejects grant
+PASS enabled controls still default to denied
+PASS server rejects Ads storage when admin has not enabled it
+PASS preference cookie secure HttpOnly SameSite Lax
+PASS explicit analytics preference persists across page requests
+PASS new Ads option invalidates old preference scope
+PASS separate Ads storage choice persists only when authorized
+PASS GPC overrides saved grant
+PASS GPC rejects consent write
+PASS changed destination invalidates previous preference
+PASS tampered preference fails closed
+PASS withdrawal retains existing cookieless delivery
+PASS GTM mode unchanged; its consent managed separately
+All offline PHP checks passed.
+PASS two real net price lines, no sensitive identifier
+PASS mismatching prices omitted, never averaged
+PASS unpriced list does not fabricate a price
+PASS discount rounding mismatch does not invent a cent
+PASS safe source group strips search terms
+PASS cross-origin referrer not accepted
+PASS unknown product paths not transmitted
+PASS checkout queues real line quantities
+PASS checkout refresh after ack does not queue duplicate
+PASS new cart still creates begin checkout
+PASS cart action retains originating page group
+PASS shipping and payment labels limited to known codes
+PASS verified purchase line totals and net shipping, identical Ads merchandise value
+PASS actual controller snapshot emits once, correct GA4/Ads values, independent ack during failed journey cache
+PASS dedicated endpoint recovers missing marker and deduplicates
+PASS snapshot survives independent purchase endpoint failure; retry scheduled
+PASS unpaid order not counted
+PASS server denial prevents Ads independently of GA4
+PASS worldwide direct Ads with no US region; correct route and all consent defaults denied
+PASS opt-out blocks all external dispatch
+PASS master journey disabled
+PASS GTM mode
+PASS authorized delayed payment on later page
+PASS unrelated page has no purchase polling
+PASS confirmed order discovered during checkout with dynamic Admin destinations
+PASS checkout without confirmed order does not create purchase
+PASS exact checkout-to-success regression: one GA4 and one Ads command total, no browser storage
+PASS stalled checkout recovers after server delay and unload sends receipt-only ack
+PASS in-flight purchase response after navigation cannot dispatch
+PASS competing tab waits then recovers from an expired lease
+PASS expired success snapshot is revalidated, not dispatched
+PASS acknowledged GA4 does not suppress pending Ads
+PASS server clock calibration tolerates browser clock skew
+PASS denied mode reports distinct page group, coarse source/medium and approved origin, without raw URL or click ID
+PASS category page group without category identity
+PASS search path strips terms
+PASS saved explicit consent before loader; restricted campaign fields; no personalization or enhanced matching
+PASS analytics-only choice cannot enable Ads storage or disable RDP
+PASS explicit UI choice updates without repeating page view or purchases
+PASS withdrawal updates all signals and preserves dispatch deduplication
+PASS failed consent save cannot grant storage
+PASS two real prices, one purchase and conversion, private identifiers excluded, version handshake
+PASS invalid line totals do not manufacture average prices
+PASS recovered cart event uses original safe group, not checkout group
+PASS 12 list entries, not one fake quantity of 12
+PASS bounded shipping and payment metadata
+PASS successful cart action can request prompt polling
+PASS mismatched server version visible without blocking existing events
+PASS history route metadata and queued events updated without a second manual page view
+PASS replaceState and back navigation update previous safe URL
+PASS no synthetic paths; protected URLs use real origin and separate content group
+PASS verified cart Axios success flushes existing server event, no synthetic addition
+PASS Buy Now attempts dispatch and acknowledgement before redirect
+PASS unsuccessful cart responses do not dispatch or change response
+PASS cart hook obeys browser opt-out
+PASS stalled analytics request cannot delay Buy Now beyond bounded 350ms timer
+PASS catalog list retains both verified display prices and total
+PASS configurable indexed display minimum is used, not invented variant price
+PASS simple product selected price uses display price API
+PASS missing price index retains list count without invented total
+PASS missing simple price is not converted to zero
+PASS ineligible catalog product rejected
+PASS search count preserved without raw search term
+PASS category membership: duplicate rows deduplicated, parent categories inherited, direct variant categories retained, uncategorized excluded, overlapping categories not store totals
+PASS purchase, journey and checkout-observation baseline unchanged
