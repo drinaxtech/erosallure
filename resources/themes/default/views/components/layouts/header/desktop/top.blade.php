@@ -177,6 +177,8 @@
             >
                 <img
                     :src="locale.logo_url || '{{ bagisto_asset('images/default-language.svg') }}'"
+                    :alt="locale.name"
+                    aria-hidden="true"
                     width="24"
                     height="16"
                 />

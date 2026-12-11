@@ -1,8 +1,15 @@
-@props(['options'])
+@props(['options', 'heading' => null])
 @php
+    $subline = config('erosallure-storefront.home.subline');
     $slides = collect($options['images'] ?? [])->map(function ($slide) {
         $slide['url'] = bagisto_theme_storage()->url($slide['image'] ?? null);
         $slide['link'] = filled($slide['link'] ?? null) ? url($slide['link']) : null;
+        $slide['alt'] = trim((string) ($slide['alt'] ?? '')) ?: match (basename((string) ($slide['image'] ?? ''))) {
+            'erosallure-intimacy.svg', 'intimacy.svg' => 'Personal massagers on a stone display.',
+            'erosallure-together.svg', 'together.svg' => 'Couples’ massager beside an intimate-care bottle.',
+            'erosallure-discreet.svg', 'discreet.svg' => 'Unbranded shipping box beside a lock symbol.',
+            default => 'Featured image from the ErosAllure wellness collection.',
+        };
 
         return $slide;
     })->filter(fn ($slide) => filled($slide['url']))->values()->all();
@@ -12,18 +19,26 @@
     @push('meta')
         <link rel="preload" as="image" href="{{ $first['url'] }}" fetchpriority="high">
     @endpush
-    <v-erosallure-carousel :slides='@json($slides)' {{ $attributes }}>
+    <v-erosallure-carousel :slides='@json($slides)' heading="{{ $heading }}" subline="{{ $subline }}" {{ $attributes }}>
         <section class="ea-hero" aria-label="Featured ErosAllure collection">
             <div class="ea-hero-copy">
                 <p class="ea-eyebrow">{{ $first['eyebrow'] ?? 'EROSALLURE' }}</p>
-                <h1>{{ $first['title'] ?? 'Intimacy, on your terms.' }}</h1>
+                @if ($heading)
+                    <h1>{{ $heading }}</h1>
+                    <p class="mb-2 font-semibold">{{ $subline }}</p>
+                    @if (filled($first['title'] ?? null) && $first['title'] !== $subline)
+                        <p class="mb-2 font-semibold">{{ $first['title'] }}</p>
+                    @endif
+                @elseif (filled($first['title'] ?? null))
+                    <h2>{{ $first['title'] }}</h2>
+                @endif
                 <p class="ea-hero-description">{{ $first['description'] ?? '' }}</p>
                 @if ($first['link'])
                     <a class="ea-button" href="{{ $first['link'] }}">{{ $first['button'] ?? 'Explore the collection' }} <span aria-hidden="true">→</span></a>
                 @endif
                 <p class="ea-hero-note">DISCREET PACKAGING <span aria-hidden="true">·</span> US DELIVERY <span aria-hidden="true">·</span> 18+</p>
             </div>
-            <div class="ea-hero-art"><img src="{{ $first['url'] }}" alt="{{ $first['alt'] ?? $first['title'] ?? 'ErosAllure intimate wellness collection' }}" width="900" height="780" fetchpriority="high" decoding="async"></div>
+            <div class="ea-hero-art"><img src="{{ $first['url'] }}" alt="{{ $first['alt'] }}" width="900" height="780" fetchpriority="high" decoding="async"></div>
         </section>
     </v-erosallure-carousel>
     @pushOnce('scripts')
@@ -32,12 +47,17 @@
                 <div v-for="(slide, index) in slides" :key="index" v-show="active === index" :aria-hidden="active !== index" class="ea-hero" role="group" aria-roledescription="slide" :aria-label="`${index + 1} of ${slides.length}`">
                     <div class="ea-hero-copy">
                         <p class="ea-eyebrow">@{{ slide.eyebrow || 'EROSALLURE' }}</p>
-                        <component :is="index === 0 ? 'h1' : 'h2'">@{{ slide.title }}</component>
+                        <template v-if="heading && active === index">
+                            <h1>@{{ heading }}</h1>
+                            <p class="mb-2 font-semibold">@{{ subline }}</p>
+                            <p v-if="slide.title && slide.title !== subline" class="mb-2 font-semibold">@{{ slide.title }}</p>
+                        </template>
+                        <h2 v-if="!heading && slide.title">@{{ slide.title }}</h2>
                         <p class="ea-hero-description">@{{ slide.description }}</p>
                         <a v-if="slide.link" class="ea-button" :href="slide.link">@{{ slide.button || 'Explore the collection' }} <span aria-hidden="true">→</span></a>
                         <p class="ea-hero-note">DISCREET PACKAGING <span aria-hidden="true">·</span> US DELIVERY <span aria-hidden="true">·</span> 18+</p>
                     </div>
-                    <div class="ea-hero-art"><img :src="slide.url" :alt="slide.alt || slide.title || 'ErosAllure intimate wellness collection'" width="900" height="780" :loading="index === 0 ? 'eager' : 'lazy'" :fetchpriority="index === 0 ? 'high' : 'low'" decoding="async"></div>
+                    <div class="ea-hero-art"><img :src="slide.url" :alt="slide.alt" width="900" height="780" :loading="index === 0 ? 'eager' : 'lazy'" :fetchpriority="index === 0 ? 'high' : 'low'" decoding="async"></div>
                 </div>
                 <div class="ea-carousel-controls" v-if="slides.length > 1">
                     <button type="button" @click="go(active - 1)" aria-label="@lang('erosallure.previous')">←</button>
@@ -50,7 +70,11 @@
         <script type="module">
             app.component('v-erosallure-carousel', {
                 template: '#v-erosallure-carousel-template',
-                props: { slides: { type: Array, required: true } },
+                props: {
+                    slides: { type: Array, required: true },
+                    heading: String,
+                    subline: String,
+                },
                 data() {
                     return { active: 0, playing: false, hovered: false, focused: false, touchX: 0, timer: null };
                 },

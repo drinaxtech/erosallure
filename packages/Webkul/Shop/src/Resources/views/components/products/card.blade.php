@@ -34,7 +34,7 @@
                         ::index="product.id"
                         width="291"
                         height="300"
-                        ::alt="product.base_image.alt"
+                        ::alt="imageAlt"
                     />
                 </a>
 
@@ -198,7 +198,10 @@
 
                 {!! view_render_event('bagisto.shop.components.products.card.image.before') !!}
 
-                <a :href="'{{ route('shop.product_or_category.index', ':slug') }}'.replace(':slug', product.url_key)">
+                <a
+                    :href="'{{ route('shop.product_or_category.index', ':slug') }}'.replace(':slug', product.url_key)"
+                    :aria-label="product.name"
+                >
                     <x-shop::media.images.lazy
                         class="after:content-[' '] relative min-w-62.5 bg-zinc-100 transition-all duration-300 after:block after:pb-[calc(100%+9px)] group-hover:scale-105"
                         ::src="product.base_image.medium_image_url"
@@ -206,7 +209,7 @@
                         ::index="product.id"
                         width="291"
                         height="300"
-                        ::alt="product.base_image.alt"
+                        ::alt="imageAlt"
                     />
                 </a>
 
@@ -335,6 +338,16 @@
             template: '#v-product-card-template',
 
             props: ['mode', 'product'],
+
+            computed: {
+                imageAlt() {
+                    @if (request()->routeIs('shop.home.index', 'shop.appearance.preview'))
+                        return @js(trans('shop::app.products.view.gallery.product-image')) + ' ' + this.product.id;
+                    @else
+                        return this.product.base_image.alt;
+                    @endif
+                },
+            },
 
             data() {
                 return {

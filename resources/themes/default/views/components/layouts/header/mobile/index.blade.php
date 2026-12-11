@@ -283,7 +283,9 @@
                         <div class="grid grid-cols-[auto_1fr] items-center gap-4 rounded-xl border border-zinc-200 p-2.5">
                             <div>
                                 <img
-                                src="{{ auth()->user()?->image_url ??  bagisto_asset('images/user-placeholder.png') }}"
+                                    src="{{ auth()->user()?->image_url ?? bagisto_asset('images/user-placeholder.png') }}"
+                                    alt="{{ trans('shop::app.components.layouts.header.desktop.bottom.profile') }}"
+                                    aria-hidden="true"
                                     class="h-15 w-15 rounded-full max-md:rounded-full"
                                 >
                             </div>

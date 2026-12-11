@@ -82,10 +82,14 @@
                             {!! view_render_event('bagisto.shop.checkout.mini-cart.drawer.content.image.before') !!}
 
                             <div class="">
-                                <a :href="'{{ route('shop.product_or_category.index', ':slug') }}'.replace(':slug', item.product_url_key)">
+                                <a :href="'{{ route('shop.product_or_category.index', ':slug') }}'.replace(':slug', item.product_url_key)" :aria-label="item.name">
                                     <img
                                         :src="item.base_image.small_image_url"
-                                        :alt="item.base_image.alt"
+                                        @if (request()->routeIs('shop.home.index', 'shop.appearance.preview'))
+                                            alt="{{ trans('shop::app.products.view.gallery.product-image') }}"
+                                        @else
+                                            :alt="item.base_image.alt ?? @js(trans('shop::app.products.view.gallery.product-image'))"
+                                        @endif
                                         class="max-w-28 max-h-28 rounded-xl max-md:max-h-20 max-md:max-w-19"
                                     />
                                 </a>
@@ -240,6 +244,8 @@
                             <img
                                 class="max-md:h-25 max-md:w-25"
                                 src="{{ bagisto_asset('images/thank-you.png') }}"
+                                alt="{{ __('Shopping bag illustration') }}"
+                                aria-hidden="true"
                                 loading="lazy"
                                 decoding="async"
                             >

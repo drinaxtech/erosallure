@@ -1,33 +1,29 @@
 @php
     $channel = core()->getCurrentChannel();
+    $homeCopy = config('erosallure-storefront.home');
+    $metaTitle = trim((string) ($channel->home_seo['meta_title'] ?? '')) ?: $homeCopy['title'];
+    $metaDescription = trim((string) ($channel->home_seo['meta_description'] ?? '')) ?: $homeCopy['description'];
+    $socialImage = asset('erosallure/brand/social-card.png');
+    $hero = $sections->first(fn ($section) => $section->type === \Webkul\Theme\Enums\SectionTypeEnum::IMAGE_CAROUSEL->value
+        && collect($section->options['images'] ?? [])->contains(fn ($image) => filled($image['image'] ?? null)));
 @endphp
 
 @push('meta')
+    <meta name="title" content="{{ $metaTitle }}">
+    <meta name="description" content="{{ $metaDescription }}">
+    @if (filled($channel->home_seo['meta_keywords'] ?? null))
+        <meta name="keywords" content="{{ $channel->home_seo['meta_keywords'] }}">
+    @endif
     <meta property="og:type" content="website">
-    <meta property="og:title" content="{{ $channel->home_seo['meta_title'] ?? 'ErosAllure' }}">
-    <meta property="og:description" content="{{ $channel->home_seo['meta_description'] ?? '' }}">
+    <meta property="og:title" content="{{ $metaTitle }}">
+    <meta property="og:description" content="{{ $metaDescription }}">
     <meta property="og:url" content="{{ route('shop.home.index') }}">
-    <meta property="og:image" content="{{ asset('erosallure/brand/social-card.png') }}">
+    <meta property="og:image" content="{{ $socialImage }}">
     <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ $metaTitle }}">
+    <meta name="twitter:description" content="{{ $metaDescription }}">
+    <meta name="twitter:image" content="{{ $socialImage }}">
 @endpush
-
-<!-- SEO Meta Content -->
-@push ('meta')
-    <meta
-        name="title"
-        content="{{ $channel->home_seo['meta_title'] ?? '' }}"
-    />
-
-    <meta
-        name="description"
-        content="{{ $channel->home_seo['meta_description'] ?? '' }}"
-    />
-
-    <meta
-        name="keywords"
-        content="{{ $channel->home_seo['meta_keywords'] ?? '' }}"
-    />
-@endPush
 
 @push ('scripts')
     @if (! empty($categories))
@@ -40,8 +36,15 @@
 <x-shop::layouts>
     <!-- Page Title -->
     <x-slot:title>
-        {{ $channel->home_seo['meta_title'] ?? '' }}
+        {{ $metaTitle }}
     </x-slot>
+
+    @unless ($hero)
+        <header class="ea-section">
+            <h1>{{ $homeCopy['heading'] }}</h1>
+            <p>{{ $homeCopy['subline'] }}</p>
+        </header>
+    @endunless
 
     <!-- Storefront Sections -->
     @foreach ($sections as $section)
@@ -65,6 +68,7 @@
                 <!-- Image Carousel -->
                 <x-shop::carousel
                     :options="$section->getTypeInstance()?->sanitize((array) $data) ?? $data"
+                    :heading="$section === $hero ? $homeCopy['heading'] : null"
                     aria-label="{{ trans('shop::app.home.index.image-carousel') }}"
                 />
 

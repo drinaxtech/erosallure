@@ -17,6 +17,7 @@
 
         <img
             v-bind="$attrs"
+            :alt="$attrs.alt ?? @js(trans('shop::app.products.view.gallery.product-image'))"
             :data-src="src"
             :id="'image-' + $.uid"
             @load="onLoad"
@@ -27,6 +28,7 @@
 
         <img
             v-bind="$attrs"
+            :alt="$attrs.alt ?? @js(trans('shop::app.products.view.gallery.product-image'))"
             :data-src="src"
             :id="'image-' + $.uid"
             @load="onLoad"
