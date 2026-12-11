@@ -19,7 +19,7 @@ it('publishes the category and product links before hydration using actual price
     Storage::fake();
     $product = $this->createSimpleProduct(['price' => ['float_value' => 37]]);
     $path = 'products/'.$product->id.'/front.webp';
-    Storage::put($path, file_get_contents(public_path('erosallure/home/burgundy-wand.webp')));
+    Storage::put($path, file_get_contents(public_path('storage/themes/default/sections/1/erosallure-intimacy.svg')));
     ProductImage::create(['product_id' => $product->id, 'type' => 'images', 'position' => 1, 'path' => $path]);
     config(['erosallure-homepage.products' => [$product->sku => ['Reviewed catalog item', 'front.webp']]]);
 
@@ -60,7 +60,7 @@ it('publishes the category and product links before hydration using actual price
 
 it('counts only eligible paid units once after the verified sales cutoff', function () {
     Storage::fake();
-    Storage::put('products/front.webp', file_get_contents(public_path('erosallure/home/burgundy-wand.webp')));
+    Storage::put('products/front.webp', file_get_contents(public_path('storage/themes/default/sections/1/erosallure-intimacy.svg')));
     $product = $this->createSimpleProduct();
     ProductImage::create(['product_id' => $product->id, 'type' => 'images', 'position' => 1, 'path' => 'products/front.webp']);
     config(['erosallure-homepage.products' => [$product->sku => ['Reviewed catalog item', 'front.webp']]]);

@@ -45,7 +45,7 @@
 
     @unless ($hero)
         <x-shop::carousel
-            :options="['images' => [['image' => asset('erosallure/home/burgundy-wand.webp'), 'alt' => trans('erosallure-home.hero-alt'), 'description' => trans('erosallure-home.hero-description')]]]"
+            :options="['images' => [['image' => asset('storage/themes/default/sections/1/erosallure-intimacy.svg'), 'alt' => trans('erosallure-home.hero-alt'), 'description' => trans('erosallure-home.hero-description')]]]"
             :heading="$homeCopy['heading']"
             :shop-url="$homeCategories['vibrators']['url'] ?? null"
         />

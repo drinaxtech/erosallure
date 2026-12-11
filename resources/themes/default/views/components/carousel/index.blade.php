@@ -6,7 +6,7 @@
         'Our discreet delivery promise' => route('shop.cms.page', 'shipping-policy'),
     ];
     $subline = config('erosallure-storefront.home.subline');
-    $photoUrl = asset('erosallure/home/burgundy-wand.webp');
+    $photoUrl = asset('storage/themes/default/sections/1/erosallure-intimacy.svg');
     $slides = collect($options['images'] ?? [])->map(function ($slide) {
         $slide['url'] = bagisto_theme_storage()->url($slide['image'] ?? null);
 
