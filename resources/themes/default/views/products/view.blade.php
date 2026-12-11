@@ -9,16 +9,24 @@
     $customAttributeValues = $productViewHelper->getAdditionalData($product);
 
     $attributeData = collect($customAttributeValues)->filter(fn ($item) => ! empty($item['value']));
+
+    $productSeo = app(\Webkul\Product\Helpers\SEO::class);
+    $reviewed = $productSeo instanceof \App\ErosAllure\ProductSEO ? $productSeo->reviewedCopy($product) : null;
+    $displayName = $reviewed['name'] ?? $product->name;
+    $socialDescription = $reviewed['description'] ?? trim(strip_tags((string) $product->description));
+    $variantConfig = $product->type === 'configurable' ? app(\App\ErosAllure\ProductOptions::class)->configuration($product) : null;
 @endphp
 
 @push('meta')
-    <meta name="description" content="{{ trim($product->meta_description) != "" ? $product->meta_description : \Illuminate\Support\Str::limit(strip_tags($product->description), 120, '') }}"/>
+    <meta name="description" content="{{ $reviewed['description'] ?? (trim((string) $product->meta_description) ?: \Illuminate\Support\Str::limit($socialDescription, 120, '')) }}"/>
 
-    <meta name="keywords" content="{{ $product->meta_keywords }}"/>
+    @if (! $reviewed && filled($product->meta_keywords))
+        <meta name="keywords" content="{{ $product->meta_keywords }}"/>
+    @endif
 
     @if (core()->getConfigData('catalog.rich_snippets.products.enable'))
         <script type="application/ld+json">
-            {!! app(\Webkul\Product\Helpers\SEO::class)->getProductJsonLd($product) !!}
+            {!! $productSeo->getProductJsonLd($product, $variantConfig) !!}
         </script>
     @endif
 
@@ -26,21 +34,23 @@
 
     <meta name="twitter:card" content="summary_large_image" />
 
-    <meta name="twitter:title" content="{{ $product->name }}" />
+    <meta name="twitter:title" content="{{ $displayName }}" />
 
-    <meta name="twitter:description" content="{!! htmlspecialchars(trim(strip_tags($product->description))) !!}" />
+    <meta name="twitter:description" content="{{ $socialDescription }}" />
 
-    <meta name="twitter:image:alt" content="" />
+    @if ($reviewed)
+        <meta name="twitter:image:alt" content="{{ $displayName }}" />
+    @endif
 
     <meta name="twitter:image" content="{{ $productBaseImage['medium_image_url'] }}" />
 
     <meta property="og:type" content="og:product" />
 
-    <meta property="og:title" content="{{ $product->name }}" />
+    <meta property="og:title" content="{{ $displayName }}" />
 
     <meta property="og:image" content="{{ $productBaseImage['medium_image_url'] }}" />
 
-    <meta property="og:description" content="{!! htmlspecialchars(trim(strip_tags($product->description))) !!}" />
+    <meta property="og:description" content="{{ $socialDescription }}" />
 
     <meta property="og:url" content="{{ route('shop.product_or_category.index', $product->url_key) }}" />
 @endPush
@@ -52,7 +62,7 @@
 <x-shop::layouts>
     
     <x-slot:title>
-        {{ trim($product->meta_title) != "" ? $product->meta_title : $product->name }}
+        {{ $reviewed ? $displayName.' | ErosAllure' : (trim((string) $product->meta_title) ?: $product->name) }}
     </x-slot>
 
     <div class="ea-product-page">
@@ -297,7 +307,7 @@
 
                                 <div class="ea-product-title-row">
                                     <h1 class="ea-product-title" v-pre>
-                                        {{ $product->name }}
+                                        {{ $displayName }}
                                     </h1>
 
                                     @if (core()->getConfigData('customer.settings.wishlist.wishlist_option'))
@@ -321,7 +331,11 @@
                                 {!! view_render_event('bagisto.shop.products.short_description.before', ['product' => $product]) !!}
 
                                 <div class="ea-product-intro" v-pre>
-                                    {!! $product->short_description !!}
+                                    @if ($reviewed)
+                                        <p>{{ $reviewed['description'] }}</p>
+                                    @else
+                                        {!! $product->short_description !!}
+                                    @endif
                                 </div>
 
                                 {!! view_render_event('bagisto.shop.products.short_description.after', ['product' => $product]) !!}

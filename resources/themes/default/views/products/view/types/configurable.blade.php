@@ -61,7 +61,7 @@
                  */
                 data() {
                     return {
-                        config: @json(app(\App\ErosAllure\ProductOptions::class)->configuration($product)),
+                        config: @json($variantConfig ?? app(\App\ErosAllure\ProductOptions::class)->configuration($product)),
 
                         childAttributes: [],
 

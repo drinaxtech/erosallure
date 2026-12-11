@@ -1,6 +1,7 @@
 @php
     $choices = app(\App\ErosAllure\Catalog\CategoryChoices::class);
-    $row = $choices->flatten($choices->tree(core()->getCurrentChannel()->root_category_id))[$category->id] ?? null;
+    $visibleCategories = $choices->flatten($choices->tree(core()->getCurrentChannel()->root_category_id));
+    $row = $visibleCategories[$category->id] ?? null;
 @endphp
 @if ($row && $row['managed'])
     <header v-pre class="ea-category-heading container">
@@ -16,4 +17,12 @@
             </nav>
         @endif
     </header>
+
+    @if (request()->integer('page', 1) <= 1)
+        @php $intro = trans('erosallure-guides.categories')[$category->slug] ?? null; @endphp
+
+        @if ($intro)
+            @include('erosallure.storefront.category-intro', ['intro' => $intro, 'visibleCategories' => $visibleCategories])
+        @endif
+    @endif
 @endif

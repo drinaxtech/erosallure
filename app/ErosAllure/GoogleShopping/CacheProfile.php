@@ -8,11 +8,13 @@ use Webkul\FPC\CacheProfiles\FullPageCacheProfile;
 class CacheProfile extends FullPageCacheProfile
 {
     /**
-     * Render variant deep links freshly instead of sharing the default product page cache.
+     * Keep variant offers and paginated category introductions out of the base URL's cache.
      */
     public function enabled(Request $request): bool
     {
-        if ($request->routeIs('shop.product_or_category.index') && $request->query->has('variant')) {
+        if ($request->routeIs('shop.product_or_category.index')
+            && ($request->query->has('variant') || $request->integer('page', 1) > 1)
+        ) {
             return false;
         }
 
