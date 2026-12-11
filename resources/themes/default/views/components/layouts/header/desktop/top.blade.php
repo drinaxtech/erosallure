@@ -92,7 +92,8 @@
                 class="py-3 text-xs font-medium"
                 v-pre
             >
-                {{ core()->getConfigData('general.content.header_offer.title') }}
+                @php $offerTitle = core()->getConfigData('general.content.header_offer.title'); @endphp
+                {{ request()->routeIs('shop.home.index', 'shop.appearance.preview') && $offerTitle === 'Discreet packaging · United States delivery · Adults 18+' ? trans('erosallure-home.age-and-region') : $offerTitle }}
                 
                 <a 
                     href="{{ url(core()->getConfigData('general.content.header_offer.redirection_link') ?: route('shop.home.index')) }}" 

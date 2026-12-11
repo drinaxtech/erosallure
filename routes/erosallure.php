@@ -6,6 +6,10 @@ use Illuminate\Support\Facades\Route;
 use Webkul\Core\Http\Middleware\PreventRequestsDuringMaintenance;
 
 Route::middleware(['web', 'shop'])->group(function () {
+    Route::view('guides/find-your-fit', 'shop::home.find-your-fit')
+        ->middleware(PreventRequestsDuringMaintenance::class)
+        ->name('shop.erosallure.find_your_fit');
+
     Route::get('erosallure-sitemap-pages.xml', [SitemapController::class, 'pages'])
         ->name('shop.erosallure.sitemap_pages');
 

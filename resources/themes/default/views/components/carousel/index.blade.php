@@ -1,25 +1,50 @@
-@props(['options', 'heading' => null])
+@props(['options', 'heading' => null, 'shopUrl' => null])
 @php
+    $stockLinks = [
+        'Explore the collection' => url('search'),
+        'Discover adult essentials' => url('search'),
+        'Our discreet delivery promise' => route('shop.cms.page', 'shipping-policy'),
+    ];
     $subline = config('erosallure-storefront.home.subline');
+    $photoUrl = asset('erosallure/home/burgundy-wand.webp');
     $slides = collect($options['images'] ?? [])->map(function ($slide) {
         $slide['url'] = bagisto_theme_storage()->url($slide['image'] ?? null);
+
+        return $slide;
+    })->filter(fn ($slide) => filled($slide['url']))->values()->map(function ($slide, $index) use ($heading, $stockLinks, $photoUrl) {
+        $image = basename((string) $slide['image']);
         $slide['link'] = filled($slide['link'] ?? null) ? url($slide['link']) : null;
-        $slide['alt'] = trim((string) ($slide['alt'] ?? '')) ?: match (basename((string) ($slide['image'] ?? ''))) {
+        $slide['showLink'] = $slide['link'] && (! $heading || ($stockLinks[$slide['button'] ?? ''] ?? null) !== $slide['link']);
+        $slide['alt'] = trim((string) ($slide['alt'] ?? '')) ?: match ($image) {
             'erosallure-intimacy.svg', 'intimacy.svg' => 'Personal massagers on a stone display.',
             'erosallure-together.svg', 'together.svg' => 'Couples’ massager beside an intimate-care bottle.',
             'erosallure-discreet.svg', 'discreet.svg' => 'Unbranded shipping box beside a lock symbol.',
             default => 'Featured image from the ErosAllure wellness collection.',
         };
 
+        if ($heading && $index === 0 && in_array($image, ['intimacy.svg', 'erosallure-intimacy.svg'], true)) {
+            $slide['url'] = $photoUrl;
+            $slide['alt'] = trans('erosallure-home.hero-alt');
+        }
+
+        if ($heading && in_array($slide['description'] ?? '', [
+            'Explore adult toys and intimate essentials with confidence. Thoughtful choices, discreet packaging, delivered across the United States.',
+            'Discreet outer packaging. United States delivery. Customer care without judgment, whenever you need a little guidance.',
+        ], true)) {
+            $slide['description'] = trans('erosallure-home.hero-description');
+        }
+
+        $slide['catalogPhoto'] = $slide['url'] === $photoUrl;
+
         return $slide;
-    })->filter(fn ($slide) => filled($slide['url']))->values()->all();
+    })->all();
     $first = $slides[0] ?? null;
 @endphp
 @if ($first)
     @push('meta')
         <link rel="preload" as="image" href="{{ $first['url'] }}" fetchpriority="high">
     @endpush
-    <v-erosallure-carousel :slides='@json($slides)' heading="{{ $heading }}" subline="{{ $subline }}" {{ $attributes }}>
+    <v-erosallure-carousel :slides='@json($slides)' heading="{{ $heading }}" subline="{{ $subline }}" shop-url="{{ $shopUrl }}" {{ $attributes }}>
         <section class="ea-hero" aria-label="Featured ErosAllure collection">
             <div class="ea-hero-copy">
                 <p class="ea-eyebrow">{{ $first['eyebrow'] ?? 'EROSALLURE' }}</p>
@@ -33,12 +58,20 @@
                     <h2>{{ $first['title'] }}</h2>
                 @endif
                 <p class="ea-hero-description">{{ $first['description'] ?? '' }}</p>
-                @if ($first['link'])
+                @if ($heading)
+                    <div class="ea-hero-actions">
+                        @if ($shopUrl)
+                            <a class="ea-button" href="{{ $shopUrl }}">@lang('erosallure-home.shop-vibrators')</a>
+                        @endif
+                        <a class="ea-button ea-fit-button" href="{{ route('shop.erosallure.find_your_fit') }}">@lang('erosallure-home.find-fit')</a>
+                    </div>
+                @endif
+                @if ($first['showLink'])
                     <a class="ea-button" href="{{ $first['link'] }}">{{ $first['button'] ?? 'Explore the collection' }} <span aria-hidden="true">→</span></a>
                 @endif
-                <p class="ea-hero-note">DISCREET PACKAGING <span aria-hidden="true">·</span> US DELIVERY <span aria-hidden="true">·</span> 18+</p>
+                <p class="ea-hero-note">18+</p>
             </div>
-            <div class="ea-hero-art"><img src="{{ $first['url'] }}" alt="{{ $first['alt'] }}" width="900" height="780" fetchpriority="high" decoding="async"></div>
+            <div @class(['ea-hero-art', 'ea-catalog-photo' => $first['catalogPhoto']])><img src="{{ $first['url'] }}" alt="{{ $first['alt'] }}" width="{{ $first['catalogPhoto'] ? 1000 : 900 }}" height="{{ $first['catalogPhoto'] ? 1000 : 780 }}" fetchpriority="high" decoding="async"></div>
         </section>
     </v-erosallure-carousel>
     @pushOnce('scripts')
@@ -54,10 +87,14 @@
                         </template>
                         <h2 v-if="!heading && slide.title">@{{ slide.title }}</h2>
                         <p class="ea-hero-description">@{{ slide.description }}</p>
-                        <a v-if="slide.link" class="ea-button" :href="slide.link">@{{ slide.button || 'Explore the collection' }} <span aria-hidden="true">→</span></a>
-                        <p class="ea-hero-note">DISCREET PACKAGING <span aria-hidden="true">·</span> US DELIVERY <span aria-hidden="true">·</span> 18+</p>
+                        <div v-if="heading" class="ea-hero-actions">
+                            <a v-if="shopUrl" class="ea-button" :href="shopUrl">@lang('erosallure-home.shop-vibrators')</a>
+                            <a class="ea-button ea-fit-button" href="{{ route('shop.erosallure.find_your_fit') }}">@lang('erosallure-home.find-fit')</a>
+                        </div>
+                        <a v-if="slide.showLink" class="ea-button" :href="slide.link">@{{ slide.button || 'Explore the collection' }} <span aria-hidden="true">→</span></a>
+                        <p class="ea-hero-note">18+</p>
                     </div>
-                    <div class="ea-hero-art"><img :src="slide.url" :alt="slide.alt" width="900" height="780" :loading="index === 0 ? 'eager' : 'lazy'" :fetchpriority="index === 0 ? 'high' : 'low'" decoding="async"></div>
+                    <div class="ea-hero-art" :class="{ 'ea-catalog-photo': slide.catalogPhoto }"><img :src="slide.url" :alt="slide.alt" :width="slide.catalogPhoto ? 1000 : 900" :height="slide.catalogPhoto ? 1000 : 780" :loading="index === 0 ? 'eager' : 'lazy'" :fetchpriority="index === 0 ? 'high' : 'low'" decoding="async"></div>
                 </div>
                 <div class="ea-carousel-controls" v-if="slides.length > 1">
                     <button type="button" @click="go(active - 1)" aria-label="@lang('erosallure.previous')">←</button>
@@ -74,11 +111,14 @@
                     slides: { type: Array, required: true },
                     heading: String,
                     subline: String,
+                    shopUrl: String,
                 },
                 data() {
                     return { active: 0, playing: false, hovered: false, focused: false, touchX: 0, timer: null };
                 },
                 mounted() {
+                    if (this.slides.length < 2) return;
+
                     this.playing = ! window.matchMedia('(prefers-reduced-motion: reduce)').matches;
                     this.timer = window.setInterval(() => {
                         if (this.playing && ! this.hovered && ! this.focused && ! document.hidden) {

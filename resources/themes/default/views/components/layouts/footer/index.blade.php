@@ -12,6 +12,8 @@
         app()->getLocale()
     );
 
+    $homeCategories = app(\App\ErosAllure\Catalog\HomeCollectionRepository::class)->categories();
+    $newsletterOffer = trim((string) config('erosallure-homepage.newsletter_offer'));
     $columns = collect($section?->getTypeInstance()?->sanitize((array) $section->options) ?? [])
         ->map(fn ($links) => array_filter((array) $links, fn ($link) => filled($link['title'] ?? null)))
         ->filter();
@@ -26,9 +28,23 @@
 >
     <div class="ea-footer-brand">
         <a href="{{ route('shop.home.index') }}" aria-label="ErosAllure home"><img src="{{ asset('erosallure/brand/logo.png') }}" alt="ErosAllure: Where Passion Meets Desire" width="265" height="75" loading="lazy"></a>
-        <p>Adult toys &amp; intimate wellness. Discreet packaging. United States delivery.</p>
+        @if (request()->routeIs('shop.home.index', 'shop.appearance.preview'))
+            <p>@lang('erosallure-home.footer-intro')</p>
+        @else
+            <p>Adult toys &amp; intimate wellness. Discreet packaging. United States delivery.</p>
+        @endif
         <span>For adults 18 and over.</span>
     </div>
+    @if ($homeCategories)
+        <nav class="ea-footer-categories" aria-label="@lang('erosallure-home.shop-categories')">
+            <strong>@lang('erosallure-home.shop-categories')</strong>
+            <ul>
+                @foreach ($homeCategories as $category)
+                    <li><a href="{{ $category['url'] }}">{{ $category['name'] }}</a></li>
+                @endforeach
+            </ul>
+        </nav>
+    @endif
     <div class="flex justify-between gap-x-6 gap-y-8 p-15 max-1060:flex-col-reverse max-md:gap-5 max-md:p-8 max-sm:px-4 max-sm:py-5">
         <!-- For Desktop View -->
         <div
@@ -92,7 +108,7 @@
                 </p>
 
                 <p class="text-xs">
-                    @lang('shop::app.components.layouts.footer.subscribe-stay-touch')
+                    {{ $newsletterOffer !== '' && $newsletterOffer !== 'YOUR_NEWSLETTER_OFFER' ? $newsletterOffer : trans('erosallure-home.newsletter-default') }}
                 </p>
 
                 <div>

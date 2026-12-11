@@ -1,9 +1,13 @@
 @php
     $channel = core()->getCurrentChannel();
+    $homeCategories = app(\App\ErosAllure\Catalog\HomeCollectionRepository::class)->categories();
+    $seed = \Illuminate\Support\Facades\File::json(database_path('data/erosallure.json'));
+    $stockBlocks = [$seed['static'][0] => 'trust', $seed['static'][1] => 'categories', $seed['static'][3] => 'delivery'];
     $homeCopy = config('erosallure-storefront.home');
     $metaTitle = trim((string) ($channel->home_seo['meta_title'] ?? '')) ?: $homeCopy['title'];
     $metaDescription = trim((string) ($channel->home_seo['meta_description'] ?? '')) ?: $homeCopy['description'];
     $socialImage = asset('erosallure/brand/social-card.png');
+    $productSection = $sections->firstWhere('type', \Webkul\Theme\Enums\SectionTypeEnum::PRODUCT_CAROUSEL->value);
     $hero = $sections->first(fn ($section) => $section->type === \Webkul\Theme\Enums\SectionTypeEnum::IMAGE_CAROUSEL->value
         && collect($section->options['images'] ?? [])->contains(fn ($image) => filled($image['image'] ?? null)));
 @endphp
@@ -40,10 +44,11 @@
     </x-slot>
 
     @unless ($hero)
-        <header class="ea-section">
-            <h1>{{ $homeCopy['heading'] }}</h1>
-            <p>{{ $homeCopy['subline'] }}</p>
-        </header>
+        <x-shop::carousel
+            :options="['images' => [['image' => asset('erosallure/home/burgundy-wand.webp'), 'alt' => trans('erosallure-home.hero-alt'), 'description' => trans('erosallure-home.hero-description')]]]"
+            :heading="$homeCopy['heading']"
+            :shop-url="$homeCategories['vibrators']['url'] ?? null"
+        />
     @endunless
 
     <!-- Storefront Sections -->
@@ -69,6 +74,7 @@
                 <x-shop::carousel
                     :options="$section->getTypeInstance()?->sanitize((array) $data) ?? $data"
                     :heading="$section === $hero ? $homeCopy['heading'] : null"
+                    :shop-url="$homeCategories['vibrators']['url'] ?? null"
                     aria-label="{{ trans('shop::app.home.index.image-carousel') }}"
                 />
 
@@ -84,7 +90,9 @@
                 @endif
 
                 <!-- Render HTML -->
-                @if (! empty($data['html']))
+                @if (isset($stockBlocks[$data['html'] ?? '']))
+                    @include('shop::home.sections.'.$stockBlocks[$data['html']])
+                @elseif (! empty($data['html']))
                     {!! bagisto_theme_storage()->resolveMarkup($data['html']) !!}
                 @endif
 
@@ -100,13 +108,20 @@
 
                 @break
             @case (\Webkul\Theme\Enums\SectionTypeEnum::PRODUCT_CAROUSEL->value)
-                <!-- Product Carousel -->
-                <x-shop::products.carousel
-                    :title="$data['title'] ?? ''"
-                    :src="route('shop.api.products.index', array_merge((array) ($data['filters'] ?? []), $catalogQuery ?? []))"
-                    :navigation-link="route('shop.search.index', $data['filters'] ?? [])"
-                    aria-label="{{ trans('shop::app.home.index.product-carousel') }}"
-                />
+                @if ($section === $productSection)
+                    @php
+                        $filters = (array) ($data['filters'] ?? []);
+                        $collection = app(\App\ErosAllure\Catalog\HomeCollectionRepository::class)->section($filters);
+                    @endphp
+                    @include('shop::home.sections.collection')
+                @else
+                    <x-shop::products.carousel
+                        :title="$data['title'] ?? ''"
+                        :src="route('shop.api.products.index', array_merge((array) ($data['filters'] ?? []), $catalogQuery ?? []))"
+                        :navigation-link="route('shop.search.index', $data['filters'] ?? [])"
+                        aria-label="{{ trans('shop::app.home.index.product-carousel') }}"
+                    />
+                @endif
 
                 @break
         @endswitch

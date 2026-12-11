@@ -1,6 +1,6 @@
 @php
     $routeName = request()->route()?->getName() ?? '';
-    $noindex = request()->routeIs('shop.search.*', 'shop.checkout.*', 'shop.customer.*', 'shop.compare.*', 'shop.appearance.*', 'shop.subscription.*', 'shop.eu_withdrawal.*');
+    $noindex = request()->routeIs('shop.search.*', 'shop.checkout.*', 'shop.customer.*', 'shop.compare.*', 'shop.appearance.*', 'shop.erosallure.find_your_fit', 'shop.subscription.*', 'shop.eu_withdrawal.*');
     $canonical = request()->url();
 
     if ((int) request('page') > 1 && ! $noindex) {

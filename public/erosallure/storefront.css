@@ -171,3 +171,52 @@
     .ea-category-heading nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; }
     .ea-category-heading nav a { font-size: .875rem; line-height: 1.3; padding: .4rem .65rem; }
 }
+
+/* The homepage shares the storefront's type, color and focus treatments. */
+.ea-hero h1 { text-wrap: balance; }
+.ea-hero-note { color: var(--ea-muted); }
+.ea-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; margin: .75rem 0; }
+.ea-hero-actions .ea-fit-button { background: transparent; color: var(--ea-ink) !important; border: 1px solid var(--ea-ink); }
+.ea-hero-actions .ea-fit-button:hover { background: #fff; }
+.ea-hero-art.ea-catalog-photo { background: #fff; }
+.ea-hero-art.ea-catalog-photo img { position: absolute; inset: 0; margin: auto; object-fit: contain; object-position: center; max-height: 36rem; }
+.ea-home-section, .ea-home-trust, .ea-footer-categories { padding-inline: clamp(1.25rem, 5vw, 6rem); }
+.ea-home-section { max-width: 92rem; margin-inline: auto; padding-block: clamp(2rem, 5vw, 4.25rem); }
+.ea-home-section h2, .ea-fit-guide h1 { margin: 0; color: var(--ea-ink); font: 500 clamp(1.8rem, 4vw, 3rem)/1.15 Georgia, serif; }
+.ea-home-section-heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .75rem; }
+.ea-home-trust { display: grid; gap: .4rem; padding-block: .9rem; border-block: 1px solid var(--ea-line); background: var(--ea-paper); }
+.ea-home-trust a { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; min-height: 44px; padding-block: .55rem; }
+.ea-home-trust span { color: var(--ea-muted); font-size: .875rem; text-decoration: underline; text-underline-offset: .2em; }
+.ea-home-categories, .ea-home-product-grid, .ea-footer-categories ul { list-style: none; padding: 0; }
+.ea-home-categories, .ea-home-product-grid { display: grid; gap: .85rem; margin: 1.5rem 0 0; }
+.ea-home-categories a { height: 100%; position: relative; display: grid; align-content: center; gap: .4rem; min-height: 6rem; padding: 1rem 2.5rem 1rem 1.2rem; border: 1px solid var(--ea-line); border-radius: .75rem; background: var(--ea-paper); }
+.ea-home-categories a:hover { border-color: var(--ea-pink); }
+.ea-home-category-name { color: var(--ea-ink); font-weight: 750; }
+.ea-home-category-detail { color: var(--ea-muted); font-size: .9rem; line-height: 1.45; }
+.ea-home-arrow { position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); color: var(--ea-pink); }
+.ea-home-product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ea-home-product-grid > li, .ea-home-product-grid > li > .group > div { min-width: 0; }
+.ea-home-product { display: grid; gap: .45rem; align-content: start; font-weight: 650; }
+.ea-home-product img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; border: 1px solid var(--ea-line); border-radius: .65rem; }
+.ea-home-product small { font-weight: 400; color: var(--ea-muted); }
+.ea-home-price { color: var(--ea-ink); }
+.ea-fit-guide p { max-width: 55ch; margin-block: 1rem; }
+.ea-footer-categories { margin-block-start: 1.5rem; }
+.ea-footer-categories ul { display: flex; flex-wrap: wrap; gap: .15rem 1.4rem; }
+.ea-footer-categories a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: .22em; }
+@media (min-width: 42rem) {
+    .ea-home-trust, .ea-home-categories { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .ea-home-trust a { flex-direction: column; justify-content: center; gap: .1rem; }
+    .ea-home-product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 65rem) {
+    .ea-home-product-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 47.99rem) {
+    .ea-hero h1 { font-size: clamp(2rem, 8vw, 2.6rem); line-height: 1.1; }
+    .ea-hero-copy { padding: 1.65rem 1.25rem 1.1rem; }
+    .ea-hero-actions .ea-button { min-height: 44px; padding: .7rem 1rem; }
+    .ea-hero-note { margin-top: .85rem; font-size: .7rem; }
+    .ea-carousel:has(.ea-carousel-controls) .ea-catalog-photo img { bottom: 4.25rem; height: calc(100% - 4.25rem); }
+    .ea-carousel:has(.ea-catalog-photo) .ea-carousel-controls { inset-inline: 0; width: fit-content; margin-inline: auto; }
+}

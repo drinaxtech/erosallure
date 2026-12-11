@@ -342,7 +342,7 @@
             computed: {
                 imageAlt() {
                     @if (request()->routeIs('shop.home.index', 'shop.appearance.preview'))
-                        return @js(trans('shop::app.products.view.gallery.product-image')) + ' ' + this.product.id;
+                        return this.product.home_image_alt ?? (@js(trans('shop::app.products.view.gallery.product-image')) + ' ' + this.product.id);
                     @else
                         return this.product.base_image.alt;
                     @endif
