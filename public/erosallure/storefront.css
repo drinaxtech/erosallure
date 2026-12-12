@@ -251,3 +251,203 @@
         aspect-ratio: 1 / 1;
     }
 }
+
+/* Featured products: presentation only. Keep the shared Bagisto card and its actions. */
+.ea-card-cart-icon { display: none; }
+.ea-home-products .ea-home-product-grid { gap: clamp(.65rem, 1.6vw, 1.45rem); align-items: stretch; }
+.ea-home-products .ea-home-product-grid > li { display: flex; min-width: 0; }
+.ea-home-products .ea-feature-card,
+.ea-home-products .ea-home-product-grid > li > v-ea-home-card {
+    box-sizing: border-box;
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    margin: 0;
+    padding: clamp(.55rem, 1vw, .9rem);
+    border: 1px solid #e3dfe0;
+    border-radius: .9rem;
+    background: #fff;
+    box-shadow: 0 2px 5px #153a450b;
+    overflow: visible;
+    transition: box-shadow .2s ease, border-color .2s ease;
+}
+.ea-home-products .ea-feature-card:hover { border-color: #d3c5ca; box-shadow: 0 5px 15px #153a4510; }
+.ea-home-products .ea-card-media {
+    position: relative;
+    flex: 0 0 auto;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    max-height: none;
+    aspect-ratio: 1 / 1;
+    border-radius: .7rem;
+    background: #f5eeea;
+    overflow: hidden;
+}
+.ea-home-products .ea-card-image-link { display: block; width: 100%; height: 100%; }
+.ea-home-products .ea-card-image {
+    display: block;
+    position: relative;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    object-fit: contain;
+    object-position: center;
+    scale: none;
+    transform: none;
+    background: #f5eeea;
+}
+.ea-home-products .ea-card-image::after { content: none; display: none; }
+/* Preserve the lazy component's inline v-show while it loads. */
+.ea-home-products .ea-card-image-link:focus-visible { outline-offset: -4px; }
+.ea-home-products .ea-card-overlay { background: transparent; }
+.ea-home-products .ea-card-overlay-actions { opacity: 1; }
+.ea-home-products .ea-card-badge {
+    position: absolute;
+    inset-block-start: .65rem;
+    inset-inline-start: .65rem;
+    inset-inline-end: auto;
+    z-index: 1;
+    max-width: calc(100% - 4rem);
+    margin: 0;
+    padding: .25rem .6rem;
+    border-radius: 99rem;
+    font-size: .69rem;
+    font-weight: 750;
+    line-height: 1.3;
+    letter-spacing: .025em;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+}
+.ea-home-products .ea-card-sale { background: #fbe9ee; color: #8f2446; }
+.ea-home-products .ea-card-new { background: #e8f4f3; color: #174f58; }
+.ea-home-products .ea-card-wishlist-top,
+.ea-home-products .ea-card-compare-top {
+    position: absolute;
+    inset-block-start: .6rem;
+    inset-inline-end: .6rem;
+    inset-inline-start: auto;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 1px solid #fff;
+    border-radius: 50%;
+    background: #fffcf9eb;
+    font-size: 1.25rem;
+    cursor: pointer;
+}
+.ea-home-products .ea-card-compare-top,
+.ea-home-products .ea-card-wishlist-bottom { display: none; }
+.ea-home-products .ea-card-rating { z-index: 1; border-radius: .35rem; white-space: nowrap; }
+.ea-home-products .ea-card-info {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    margin: 0;
+    padding: .8rem 0 0;
+    gap: .55rem;
+    background: transparent;
+    transform: none;
+    translate: none;
+    transition: none;
+}
+.ea-home-products .ea-card-name {
+    min-height: 2.7em;
+    max-width: none;
+    margin: 0;
+    color: #17212a;
+    font-size: clamp(.875rem, 1.15vw, 1rem);
+    font-weight: 650;
+    line-height: 1.4;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+.ea-home-products .ea-card-price {
+    min-width: 0;
+    color: var(--ea-ink);
+    font-size: clamp(.95rem, 1.35vw, 1.2rem);
+    font-weight: 750;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+.ea-home-products .ea-card-actions {
+    display: flex;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: .45rem;
+    width: 100%;
+    min-width: 0;
+    margin-top: auto;
+    padding-top: .4rem;
+    opacity: 1;
+    transform: none;
+    translate: none;
+}
+.ea-home-products .ea-card-cart {
+    display: inline-flex;
+    flex: 1 1 0;
+    align-items: center;
+    justify-content: center;
+    gap: .45rem;
+    width: auto;
+    min-width: 0;
+    min-height: 44px;
+    padding: .6rem .5rem;
+    border: 1px solid #941b4c;
+    border-radius: .55rem;
+    background: #941b4c;
+    color: #fff;
+    font-size: .875rem;
+    font-weight: 650;
+    line-height: 1.25;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+.ea-home-products .ea-card-cart-icon { display: inline-block; flex: 0 0 auto; font-size: 1.1rem; }
+.ea-home-products .ea-card-cart:hover:not(:disabled) { background: #79133d; border-color: #79133d; }
+.ea-home-products .ea-card-cart:disabled { opacity: .5; cursor: not-allowed; }
+.ea-home-products .ea-card-compare-bottom {
+    display: inline-flex;
+    flex: 0 0 44px;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    min-height: 44px;
+    padding: 0;
+    border: 1px solid #dfdce0;
+    border-radius: .55rem;
+    background: #fff;
+    color: var(--ea-ink);
+    font-size: 1.2rem;
+}
+.ea-home-products .ea-card-compare-bottom:hover { background: #f8f3ef; }
+.ea-home-products .ea-home-product { flex: 1 1 auto; gap: .65rem; }
+.ea-home-products .ea-home-product img { border: 0; border-radius: .7rem; background: #f5eeea; }
+@media (max-width: 479px) {
+    .ea-home-products { padding-inline: .85rem; }
+    .ea-home-products .ea-card-name { min-height: 2.8em; }
+    .ea-home-products .ea-card-cart { font-size: .8rem; }
+    .ea-home-products .ea-card-cart-icon { display: none; }
+    .ea-home-products .ea-card-wishlist-top,
+    .ea-home-products .ea-card-compare-top { width: 2.25rem; height: 2.25rem; inset-inline-end: .35rem; inset-block-start: .35rem; font-size: 1.05rem; }
+    .ea-home-products .ea-card-compare-top { display: inline-flex; inset-block-start: 2.85rem; }
+    .ea-home-products .ea-card-compare-bottom { display: none; }
+    .ea-home-products .ea-card-badge { inset-block-start: .35rem; inset-inline-start: .35rem; max-width: calc(100% - 3rem); font-size: .6rem; padding: .2rem .4rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .ea-home-products .ea-feature-card { transition: none; }
+}
