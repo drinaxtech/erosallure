@@ -178,8 +178,30 @@
 .ea-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; margin: .75rem 0; }
 .ea-hero-actions .ea-fit-button { background: transparent; color: var(--ea-ink) !important; border: 1px solid var(--ea-ink); }
 .ea-hero-actions .ea-fit-button:hover { background: #fff; }
-.ea-hero-art.ea-catalog-photo { background: #fff; }
-.ea-hero-art.ea-catalog-photo img { position: absolute; inset: 0; margin: auto; object-fit: contain; object-position: center; max-height: 36rem; }
+/* Fill the hero image panel without stretching the original photo. */
+.ea-hero-art.ea-catalog-photo {
+    position: relative;
+    align-self: stretch;
+    width: 100%;
+    height: auto;
+    min-width: 0;
+    padding: 0;
+    overflow: hidden;
+    background: #ebddd7;
+}
+.ea-hero-art.ea-catalog-photo img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    object-fit: cover;
+    object-position: center;
+}
 .ea-home-section, .ea-home-trust, .ea-footer-categories { padding-inline: clamp(1.25rem, 5vw, 6rem); }
 .ea-home-section { max-width: 92rem; margin-inline: auto; padding-block: clamp(2rem, 5vw, 4.25rem); }
 .ea-home-section h2, .ea-fit-guide h1 { margin: 0; color: var(--ea-ink); font: 500 clamp(1.8rem, 4vw, 3rem)/1.15 Georgia, serif; }
@@ -217,6 +239,15 @@
     .ea-hero-copy { padding: 1.65rem 1.25rem 1.1rem; }
     .ea-hero-actions .ea-button { min-height: 44px; padding: .7rem 1rem; }
     .ea-hero-note { margin-top: .85rem; font-size: .7rem; }
-    .ea-carousel:has(.ea-carousel-controls) .ea-catalog-photo img { bottom: 4.25rem; height: calc(100% - 4.25rem); }
     .ea-carousel:has(.ea-catalog-photo) .ea-carousel-controls { inset-inline: 0; width: fit-content; margin-inline: auto; }
+}
+
+/* Match the existing single-column carousel breakpoint. */
+@media (max-width: 767px) {
+    .ea-hero-art.ea-catalog-photo {
+        width: 100%;
+        height: auto;
+        min-height: 0;
+        aspect-ratio: 1 / 1;
+    }
 }
