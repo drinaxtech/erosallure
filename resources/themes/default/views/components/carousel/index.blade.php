@@ -34,7 +34,11 @@
             $slide['description'] = trans('erosallure-home.hero-description');
         }
 
-        $slide['catalogPhoto'] = $slide['url'] === $photoUrl;
+        $slide['catalogPhoto'] = $slide['url'] === $photoUrl || in_array($image, [
+            'erosallure-hero-intimacy.avif',
+            'erosallure-hero-together.avif',
+            'erosallure-hero-discreet.avif',
+        ], true);
 
         return $slide;
     })->all();
