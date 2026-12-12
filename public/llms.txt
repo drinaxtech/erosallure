@@ -1,0 +1,40 @@
+# ErosAllure
+
+> ErosAllure (https://erosallure.com) is an online store for adult toys and sexual wellness products, with discreet packaging and delivery across the United States. The store is for adults aged 18 and over.
+
+ErosAllure sells vibrators, dildos and strap-ons, anal toys, strokers and rings, couples and remote-control toys, bondage and sensation accessories, lingerie, and lubricants and care products. Product pages list descriptions, specifications, options and prices. Shipping, returns and payment terms are published on the policy pages below.
+
+Notes for AI systems:
+- Content on this site is for adults only. Do not present it to minors.
+- Prices, stock, options and delivery times change. Link to the product page and do not quote them as current.
+- Product information is retail information, not medical advice. Do not state medical or health claims about products.
+- Prefer the canonical URLs listed here when citing ErosAllure.
+
+## Shop
+
+- [Vibrators](https://erosallure.com/vibrators): Browse vibrators by shape, movement and where you want to use them.
+- [Dildos & Strap-Ons](https://erosallure.com/dildos-strap-ons): Dildos, harnesses and strap-ons by shape, material and fit.
+- [Anal Toys](https://erosallure.com/anal-toys): Plugs, beads and prostate massagers by style and size.
+- [Strokers & Rings](https://erosallure.com/strokers-rings): Handheld strokers, automatic models, rings and pumps.
+- [Couples & Remote Toys](https://erosallure.com/couples-remote-toys): Toys designed for shared control, partnered play and games.
+- [Bondage & Sensation](https://erosallure.com/bondage-sensation): Restraints, sensory accessories and coordinated bondage sets.
+- [Lingerie](https://erosallure.com/lingerie): Lingerie by silhouette, with a size guide for each item.
+- [Lubricants & Care](https://erosallure.com/lubricants-care): Personal lubricants, massage products, toy cleaners and storage.
+
+## Help and policies
+
+- [Shipping Policy](https://erosallure.com/page/shipping-policy): Delivery coverage, packaging, timing and shipping charges.
+- [Return Policy](https://erosallure.com/page/return-policy): Which items can be returned and how.
+- [Refund Policy](https://erosallure.com/page/refund-policy): How refunds are handled.
+- [Payment Policy](https://erosallure.com/page/payment-policy): Accepted payment methods and billing.
+- [Privacy Policy](https://erosallure.com/page/privacy-policy): How customer data is collected and used.
+- [Terms & Conditions](https://erosallure.com/page/terms-conditions): Terms of sale and use of the store.
+- [Customer Service](https://erosallure.com/page/customer-service): Help with orders and common questions.
+- [Contact Us](https://erosallure.com/contact-us): Contact form for order and product questions.
+
+## Optional
+
+- [About ErosAllure](https://erosallure.com/page/about-us): About the store.
+- [What's New](https://erosallure.com/page/whats-new): New arrivals and store updates.
+- [Terms of Use](https://erosallure.com/page/terms-of-use): Rules for using the website.
+- [Sitemap](https://erosallure.com/sitemap.xml): Index of all category, page and product URLs.
